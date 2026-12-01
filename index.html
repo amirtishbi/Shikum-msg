@@ -13118,28 +13118,55 @@ $('brDur').addEventListener('click',function(e){const m=e.target.dataset&&e.targ
 window.brToggleSound=function(){soundOn=!soundOn;const b=$('brSnd');b.classList.toggle('br-off',!soundOn);b.setAttribute('aria-pressed',soundOn);b.textContent=soundOn?'🔔 צלילים':'🔕 בלי צלילים';if(!soundOn)stopSound();};
 function show(id){['brPick','brRun','brEnd'].forEach(function(s){$(s).classList.toggle('br-on',s===id);});}
 
-/* ===== צליל מתמשך לכל שלב: עולה בשאיפה, נשאר בעצירה, יורד בנשיפה (זמני — אפשר להחליף בקבצים) ===== */
-let ctx=null,cur=null;
-function stopSound(){
-  if(!cur||!ctx)return;const c=cur;cur=null;const t=ctx.currentTime;
-  try{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+.35);c.o.forEach(function(o){o.stop(t+.4);});}catch(e){}
+/* ===== צלילים הרמוניים: אקורד רך שמתנפח לאורך כל שלב (בלי גלישת גובה — לא "אזעקה"),
+   פעמון טיבטי עדין בתחילת כל שאיפה, ומנגינה קטנה ושמחה בסיום. הכל עובר דרך הדהוד רך ===== */
+let ctx=null,bus=null,cur=null;
+function ac(){
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const rev=ctx.createConvolver(),len=ctx.sampleRate*3,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
+    rev.buffer=ir;bus=ctx.createGain();bus.gain.value=2.5;
+    const dry=ctx.createGain(),wet=ctx.createGain();dry.gain.value=.55;wet.gain.value=.45;
+    bus.connect(dry);bus.connect(rev);rev.connect(wet);dry.connect(ctx.destination);wet.connect(ctx.destination);}
+  if(ctx.state==='suspended')ctx.resume();return ctx;
 }
+function stopSound(fade){
+  if(!cur||!ctx)return;const c=cur;cur=null;const t=ctx.currentTime,f=fade||.4;
+  try{c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+f);c.o.forEach(function(o){o.stop(t+f+.05);});}catch(e){}
+}
+/* פעמון: צלילים עיליים לא-הרמוניים עם דעיכה ארוכה, כמו קערה טיבטית */
+function bell(freq,when,vol){
+  const t=ctx.currentTime+(when||0);
+  [[1,1,4],[2.76,.35,2.2],[5.4,.12,1.2]].forEach(function(p){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq*p[0];
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((vol||.06)*p[1],t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+p[2]);
+    o.connect(g);g.connect(bus);o.start(t);o.stop(t+p[2]+.1);});
+}
+const CH={ /* אקורדים בדו מז'ור — שקט ופתוח */
+  in:[261.6,329.6,392,523.3], in2:[329.6,392,523.3,659.3], hold:[220,261.6,329.6,392],
+  out:[174.6,220,261.6,329.6], hold0:[130.8,196,261.6], prep:[196,261.6,392]};
 function sound(kind,sec){
   if(!soundOn)return;
   try{
-    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
-    stopSound();
-    const t=ctx.currentTime,F={in:[196,294],in2:[294,330],hold:[294,294],hold0:[196,196],out:[294,196],prep:[220,220]}[kind]||[220,220];
-    const vol=kind.indexOf('hold')===0?.05:kind==='prep'?.05:.09;
-    const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.8,sec/3));
-    g.gain.setValueAtTime(vol,t+Math.max(.9,sec-.7));g.gain.linearRampToValueAtTime(0,t+sec+.1);
-    const os=[[1,'sine',1],[2,'sine',.25],[1.003,'triangle',.3]].map(function(h){
-      const o=ctx.createOscillator(),og=ctx.createGain();o.type=h[1];og.gain.value=h[2];
-      o.frequency.setValueAtTime(F[0]*h[0],t);o.frequency.linearRampToValueAtTime(F[1]*h[0],t+sec);
-      o.connect(og);og.connect(lp);o.start(t);o.stop(t+sec+.2);return o;});
-    lp.connect(g);g.connect(ctx.destination);cur={g:g,o:os};
+    ac();stopSound(1.2); /* מעבר רך: הקודם נמוג בזמן שהחדש עולה */
+    const t=ctx.currentTime,notes=CH[kind]||CH.prep;
+    const peak=kind==='in'||kind==='in2'?.05:kind==='out'?.045:.028;
+    const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=kind==='out'?700:1100;lp.Q.value=.3;
+    g.gain.setValueAtTime(0,t);
+    if(kind==='out'){g.gain.linearRampToValueAtTime(peak,t+Math.min(1,sec/3));g.gain.linearRampToValueAtTime(peak*.25,t+sec);}
+    else{g.gain.linearRampToValueAtTime(peak,t+Math.max(.6,sec*.7));g.gain.setValueAtTime(peak,t+sec);}
+    const os=[];
+    notes.forEach(function(f,i){[-3,3].forEach(function(cents){
+      const o=ctx.createOscillator(),og=ctx.createGain();o.type=i===0?'triangle':'sine';o.frequency.value=f;o.detune.value=cents;
+      og.gain.value=(i===0?.7:1)/notes.length;o.connect(og);og.connect(lp);o.start(t);o.stop(t+sec+2);os.push(o);});});
+    lp.connect(g);g.connect(bus);cur={g:g,o:os};
+    if(kind==='in')bell(523.3,0,.05);
+    if(kind==='prep')bell(392,0,.05);
   }catch(e){}
+}
+function happy(){ /* פידבק חיובי בסיום: ארפג'ו עולה של פעמונים */
+  if(!soundOn)return;
+  try{ac();[523.3,659.3,784,1046.5].forEach(function(f,i){bell(f,i*.22,.05);});}catch(e){}
 }
 
 function startStep(){
@@ -13178,7 +13205,7 @@ window.brStart=function(){
   timer=setInterval(tick,1000);
   track('נשימה: התחלה',{pattern:sel.id,mins:mins,sound:soundOn});
 };
-function finish(){clearInterval(timer);stopSound();show('brEnd');track('נשימה: סיום',{pattern:sel.id});}
+function finish(){clearInterval(timer);stopSound(1.5);happy();show('brEnd');track('נשימה: סיום',{pattern:sel.id});}
 window.brTogglePause=function(){paused=!paused;$('brPauseBtn').textContent=paused?'▶ המשך':'⏸ השהיה';
   const c=$('brCircle');
   if(paused){stopSound();const m=getComputedStyle(c).transform;c.style.transition='none';c.style.transform=m;}
