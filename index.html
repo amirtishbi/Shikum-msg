@@ -2161,7 +2161,7 @@ body.sheet-open { overflow: hidden; }
   }
   /* הפרח עובר למרכז המסך (--fx/--fy מחושבים ב-JS), כך שלא ידרוס אריחים שכנים */
   .tile-wrap[data-radial] { transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.35, 1); }
-  .tile-wrap.radial-open { transform: translate(var(--fx, 0px), var(--fy, 0px)); }
+  .tile-wrap.radial-open { transform: translate(var(--fx, 0px), var(--fy, 0px)) scale(var(--fs, 1)); }
   body.radial-active .radial-overlay { opacity: 1; }
 
   .tile-wrap > .dashboard-tile {
@@ -2215,6 +2215,17 @@ body.sheet-open { overflow: hidden; }
   .radial-rays .ray-plate { fill: rgba(31, 43, 61, 0.92); stroke: #e6b94d; stroke-width: 3; }
   /* כשהפרח סגור הצלחת לא תופסת מקום (אחרת היא מגדילה את הדף ומקטינה את הגריד) */
   .tile-wrap:not(.radial-open) .radial-rays { display: none; }
+  .radial-x { display: none; }
+  .tile-wrap.radial-open .radial-x {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; left: 0; top: 0; width: 48px; height: 48px; border-radius: 50%;
+    transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py)));
+    background: #e6b94d; color: var(--navy); border: 3px solid #fff; cursor: pointer;
+    font-size: 1.35rem; font-weight: 900; line-height: 1;
+    box-shadow: 0 0 0 4px rgba(230, 185, 77, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .tile-wrap.radial-open .radial-x:hover { background: #f0c865; transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py))) scale(1.1); }
   .tile-wrap.radial-open .radial-rays { opacity: 1; }
   /* ריחוף על עיגול בודד — גדל, צל והילה מובלטים */
   .tile-petal:hover .petal-badge {
@@ -10353,11 +10364,22 @@ function dashboardTileClick(filterId, tileEl) {
         });
         radial.insertBefore(svg, radial.firstChild);
       }
+      /* איך סוגרים: כפתור ✕ בולט בקצה הצלחת */
+      if (!radial.querySelector('.radial-x')) {
+        var P = R + 82, xa = -45 * Math.PI / 180;
+        var xb = document.createElement('button');
+        xb.type = 'button'; xb.className = 'radial-x'; xb.setAttribute('aria-label', 'סגירה'); xb.textContent = '✕';
+        xb.style.setProperty('--px', (Math.cos(xa) * P).toFixed(1) + 'px');
+        xb.style.setProperty('--py', (Math.sin(xa) * P).toFixed(1) + 'px');
+        xb.addEventListener('click', function (e) { e.stopPropagation(); radialCloseAll(); });
+        radial.appendChild(xb);
+      }
     });
     function anyOpen() { return !!document.querySelector('.tile-wrap.radial-open'); }
     /* אזור הפעלה = כל שטח ה"פרח": מהמרכז עד מעבר לעיגולים. כל עוד העכבר בתוך המעגל — פתוח;
        נסגר (אחרי 200ms) רק כשהעכבר יוצא מהמעגל כולו, כך שהוא לא נסגר בדרך אל עיגול. */
     var HIT_RADIUS = R + 50, HIT_SQ = HIT_RADIUS * HIT_RADIUS;
+    var FLOWER_SCALE = window.FLOWER_SCALE_TEST || 1; /* גודל הפרח על המסך (1 = הגודל המקורי של העיצוב) */
     document.querySelectorAll('.tile-wrap[data-radial]').forEach(function (wrap) {
       var timer = null, moveHandler = null, scrollHandler = null, cx = 0, cy = 0;
       /* המרכז מחושב פעם אחת בפתיחה (ומתעדכן רק בגלילה) — כדי לא להכריח חישוב פריסה בכל תזוזת עכבר */
@@ -10372,6 +10394,8 @@ function dashboardTileClick(filterId, tileEl) {
         var dy = window.innerHeight / 2 - (r.top + r.height / 2);
         wrap.style.setProperty('--fx', (dx / z).toFixed(1) + 'px');
         wrap.style.setProperty('--fy', (dy / z).toFixed(1) + 'px');
+        /* גודל הפרח על המסך לא תלוי בהקטנת הגריד: מבטלים את ה-zoom ומכפילים בגודל הנבחר */
+        wrap.style.setProperty('--fs', (FLOWER_SCALE / z).toFixed(3));
       }
       function close() {
         if (timer) { clearTimeout(timer); timer = null; }
@@ -10397,7 +10421,7 @@ function dashboardTileClick(filterId, tileEl) {
             else if (!timer) { timer = setTimeout(close, 200); }
           };
           scrollHandler = function () { recenter(); };
-          document.addEventListener('mousemove', moveHandler);
+          /* הפרח במרכז המסך — יציאת העכבר כבר לא סוגרת אותו. סגירה: לחיצה מחוץ לפרח (על הרקע המוחשך), לחיצה חוזרת על האריח, או Esc */
           document.addEventListener('mousedown', moveHandler, true);
           document.addEventListener('keydown', moveHandler);
           window.addEventListener('scroll', scrollHandler, { passive: true });
