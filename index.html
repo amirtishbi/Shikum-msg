@@ -545,6 +545,28 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   50% { box-shadow: 0 3px 16px rgba(37,149,74,0.7); }
 }
 
+@keyframes installPromoGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(44,156,83,0.55); }
+  50% { box-shadow: 0 0 0 7px rgba(44,156,83,0); }
+}
+.install-promo-tip {
+  position: fixed; z-index: 500; width: 270px;
+  background: #fffaf0; color: #1f2b3d;
+  border: 1px solid #e6b94d; border-radius: 12px;
+  padding: 12px 34px 12px 14px; direction: rtl; text-align: right;
+  font-family: 'Heebo', sans-serif; font-size: 0.86rem; line-height: 1.55;
+  box-shadow: 0 8px 24px rgba(17,23,34,0.28); cursor: pointer;
+}
+.install-promo-tip::before {
+  content: ''; position: absolute; top: -7px; left: var(--tip-arrow-x, 50%);
+  width: 12px; height: 12px; margin-left: -6px; background: #fffaf0;
+  border-top: 1px solid #e6b94d; border-left: 1px solid #e6b94d; transform: rotate(45deg);
+}
+.install-promo-tip-close {
+  position: absolute; top: 6px; right: 8px; background: none; border: none;
+  font-size: 0.95rem; color: #6b7280; cursor: pointer; padding: 2px 4px; line-height: 1;
+}
+.install-promo-tip-close:hover { color: #1f2b3d; }
 /* ===== קיצור דרך לשולחן העבודה: כפתור בולט ליד "מה הולך פה?" ===== */
 .desktop-install-promo-btn {
   display: none;
@@ -4218,6 +4240,13 @@ body.dark-mode .ac-close{background:var(--ac-line);color:var(--ac-ink)}
     font-weight: 600; font-size: 0.8rem;
   }
   .desktop-install-promo-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(243,239,228,0.6); }
+  /* הדגשה זמנית לכפתור ההתקנה (עד 16.12) — מופעלת מ-JS עם המחלקה promo-hot */
+  .desktop-install-promo-btn.promo-hot {
+    background: linear-gradient(135deg, #2c9c53, #23803f); color: #fff;
+    border-color: transparent; font-weight: 700;
+    animation: installPromoGlow 2.8s ease-in-out infinite;
+  }
+  .desktop-install-promo-btn.promo-hot:hover { background: linear-gradient(135deg, #33ad5e, #279046); }
   .changelog-btn { height: 40px; padding: 0 22px; font-size: 0.95rem; box-shadow: 0 0 0 3px rgba(230,185,77,0.18), 0 4px 12px rgba(0,0,0,0.25); }
 }
 
@@ -7645,6 +7674,56 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     const overlay = document.getElementById('installHelpOverlay');
     if (overlay) overlay.classList.add('open');
   }
+
+  // ===== הדגשה זמנית לכפתור ההתקנה: כפתור ירוק מהבהב + בועה מתחתיו, עד 16.12 כולל =====
+  (function installPromoHighlight() {
+    const UNTIL = new Date('2026-12-17T00:00:00+02:00');
+    const KEY = 'install_promo_dismissed';
+    let tip = null;
+    function dismissed() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+    function removePromo(remember) {
+      const btn = document.getElementById('desktopInstallPromo');
+      if (btn) btn.classList.remove('promo-hot');
+      if (tip) { tip.remove(); tip = null; }
+      window.removeEventListener('resize', place);
+      if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+    }
+    function place() {
+      const btn = document.getElementById('desktopInstallPromo');
+      if (!tip || !btn) return;
+      const r = btn.getBoundingClientRect();
+      if (!r.width) { tip.style.display = 'none'; return; }
+      tip.style.display = '';
+      const w = tip.offsetWidth;
+      let left = r.left + r.width / 2 - w / 2;
+      left = Math.max(10, Math.min(left, window.innerWidth - w - 10));
+      tip.style.left = left + 'px';
+      tip.style.top = (r.bottom + 12) + 'px';
+      tip.style.setProperty('--tip-arrow-x', (r.left + r.width / 2 - left) + 'px');
+    }
+    function start() {
+      const btn = document.getElementById('desktopInstallPromo');
+      if (!btn || new Date() >= UNTIL || dismissed()) return;
+      if (window.matchMedia('(display-mode: standalone)').matches) return;
+      if (!btn.offsetWidth) return; // הכפתור מוצג רק במחשב
+      btn.classList.add('promo-hot');
+      tip = document.createElement('div');
+      tip.className = 'install-promo-tip';
+      tip.setAttribute('role', 'note');
+      tip.innerHTML = '<button type="button" class="install-promo-tip-close" aria-label="סגירה">✕</button>' +
+        'לחצו כאן והתקינו את האתר. מעכשיו הוא יחכה לכם בשולחן העבודה, בלי לחפש אותו כל פעם 🙂';
+      tip.addEventListener('click', function (e) {
+        if (e.target.closest('.install-promo-tip-close')) { removePromo(true); return; }
+        removePromo(true); showInstallHelp();
+      });
+      btn.addEventListener('click', function () { removePromo(true); });
+      document.body.appendChild(tip);
+      place();
+      window.addEventListener('resize', place);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.addEventListener('appinstalled', function () { removePromo(true); });
+  })();
 
   // כשהאתר נפתח מהאייקון (כאפליקציה מותקנת) — אין צורך בכפתור ההוספה
   (function hideInstallPromoWhenInstalled() {
