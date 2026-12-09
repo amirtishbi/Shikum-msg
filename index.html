@@ -5533,21 +5533,30 @@ https://govforms.gov.il/mw/forms/t270@btl.gov.il
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg1', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg1', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msg1">איך מקבלים החזר על הרישום לקורס: 💰
 
-שלחו אליי למייל אישור הרשמה ללימודים עם הפרטים הבאים:
+<span class="sm-swap" data-mail="שלחו אליי למייל אישור" data-site="העלו לאתר ביטוח לאומי אישור">שלחו אליי למייל אישור</span> הרשמה ללימודים עם הפרטים הבאים:
 • תאריך התחלה וסיום
 • ימי ושעות לימוד
 • עלות הקורס
 
 בנוסף צרפו קבלה על שכר הלימוד -(לחלק לתשלומים לפי מספר חודשי הלימוד)
 
-מדי חודש: שלחו אליי למייל דוח נוכחות חתום על ידכם - חשוב מאוד לצורך קבלת ההחזרים בזמן
+<span class="sm-swap" data-mail="מדי חודש: שלחו אליי למייל" data-site="מדי חודש: העלו לאתר">מדי חודש: שלחו אליי למייל</span> דוח נוכחות חתום על ידכם - חשוב מאוד לצורך קבלת ההחזרים בזמן
 
 טופס נוכחות בקישור:
 https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 
-שימו לב: יש לשלוח את כל המסמכים הנדרשים לטיפול מהיר בהחזר! ⚡</div>
+שימו לב: יש לשלוח את כל המסמכים הנדרשים לטיפול מהיר בהחזר! ⚡<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg1', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5581,23 +5590,32 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg_psycho', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg_psycho', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msg_psycho">איך מקבלים החזר על קורס פסיכומטרי: 💰
 
-שלחו אליי למייל אישור הרשמה לקורס פסיכומטרי עם הפרטים הבאים:
+<span class="sm-swap" data-mail="שלחו אליי למייל אישור" data-site="העלו לאתר ביטוח לאומי אישור">שלחו אליי למייל אישור</span> הרשמה לקורס פסיכומטרי עם הפרטים הבאים:
 • תאריך התחלה וסיום
 • ימי ושעות לימוד
 • עלות הקורס
 
 בנוסף צרפו קבלה על שכר הלימוד -(לחלק לתשלומים לפי מספר חודשי הלימוד)
 
-מדי חודש: שלחו אליי למייל דוח נוכחות חתום על ידכם - חשוב מאוד לצורך קבלת ההחזרים בזמן
+<span class="sm-swap" data-mail="מדי חודש: שלחו אליי למייל" data-site="מדי חודש: העלו לאתר">מדי חודש: שלחו אליי למייל</span> דוח נוכחות חתום על ידכם - חשוב מאוד לצורך קבלת ההחזרים בזמן
 
 טופס נוכחות בקישור:
 https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 
 שימו לב: ההחזר המקסימלי הוא עד {{trainingMax}} ש"ח.
 
-יש לשלוח את כל המסמכים הנדרשים לטיפול מהיר בהחזר! ⚡</div>
+יש לשלוח את כל המסמכים הנדרשים לטיפול מהיר בהחזר! ⚡<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg_psycho', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5632,17 +5650,26 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
-        <div class="card-body" id="msg2">👨‍🎓👩🏽‍🎓לקראת שנת הלימודים הבאה, שלחו אלי את המסמכים הבאים למייל :
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg2', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg2', 'site')">🌐 אתר</button>
+        </div>
+        <div class="card-body" id="msg2">👨‍🎓👩🏽‍🎓לקראת שנת הלימודים הבאה, <span class="sm-swap" data-mail="שלחו אלי את המסמכים הבאים למייל :" data-site="העלו לאתר ביטוח לאומי את המסמכים הבאים:">שלחו אלי את המסמכים הבאים למייל :</span>
 • גיליון ציונים (אם אתם בשנה שנייה ומעלה)
 • אישור קבלה ללימודים (למי שנמצא בשנה ראשונה)
 • מערכת שעות סמסטר א' – חשוב שיהיה כתוב כמה נ"ז/ש"ס יש
-• קבלות שכר לימוד, כל קבלה שאתם משלמים העבירו אלי למייל. החזר שנתי מקסימלי הינו עד {{tuitionYear}} ש"ח
+• קבלות שכר לימוד, כל קבלה שאתם משלמים <span class="sm-swap" data-mail="העבירו אלי למייל" data-site="העלו לאתר">העבירו אלי למייל</span>. החזר שנתי מקסימלי הינו עד {{tuitionYear}} ש"ח
 • לוח שנה אקדמי
 
 ⚠️ לגבי מערכת השעות: יש לשלוח מסמך רשמי של מקום הלימודים, שמופיעים בו שם הסטודנט/ית והלוגו של המוסד.
 לרוב אפשר להוציא את המערכת בעצמכם מתוך המערכת הממוחשבת של מקום הלימודים. אם אין אפשרות כזו, יש לבקש ממזכירות החוג להוציא מסמך כזה.
 
-מומלץ לשלוח את כל המסמכים יחד באותו מייל, כדי לזרז את הטיפול בבקשה.</div>
+<span class="sm-swap" data-mail="מומלץ לשלוח את כל המסמכים יחד באותו מייל" data-site="מומלץ להעלות את כל המסמכים יחד באותה שליחה">מומלץ לשלוח את כל המסמכים יחד באותו מייל</span>, כדי לזרז את הטיפול בבקשה.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg2', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5677,14 +5704,23 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
-        <div class="card-body" id="msg3">👨‍🎓👩🏽‍🎓לקראת סמסטר ב', שלחו אלי את המסמכים הבאים למייל :
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg3', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg3', 'site')">🌐 אתר</button>
+        </div>
+        <div class="card-body" id="msg3">👨‍🎓👩🏽‍🎓לקראת סמסטר ב', <span class="sm-swap" data-mail="שלחו אלי את המסמכים הבאים למייל :" data-site="העלו לאתר ביטוח לאומי את המסמכים הבאים:">שלחו אלי את המסמכים הבאים למייל :</span>
 • מערכת שעות סמסטר ב'– חשוב שיהיה כתוב כמה נ"ז/ש"ס יש
 • גיליון ציונים (גם אם חלקי, זה בסדר)
 
 ⚠️ לגבי מערכת השעות: יש לשלוח מסמך רשמי של מקום הלימודים, שמופיעים בו שם הסטודנט/ית והלוגו של המוסד.
 לרוב אפשר להוציא את המערכת בעצמכם מתוך המערכת הממוחשבת של מקום הלימודים. אם אין אפשרות כזו, יש לבקש ממזכירות החוג להוציא מסמך כזה.
 
-מומלץ לשלוח את כל המסמכים יחד באותו מייל, כדי לזרז את הטיפול בבקשה.</div>
+<span class="sm-swap" data-mail="מומלץ לשלוח את כל המסמכים יחד באותו מייל" data-site="מומלץ להעלות את כל המסמכים יחד באותה שליחה">מומלץ לשלוח את כל המסמכים יחד באותו מייל</span>, כדי לזרז את הטיפול בבקשה.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg3', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5719,6 +5755,11 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msgTutoring', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msgTutoring', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msgTutoring">📚 שיעורי עזר במהלך הלימודים: מה האפשרויות שלכם? 📚
 ביטוח לאומי יכול לממן לכם שיעורי עזר, כדי לעזור לכם להשלים חומר ולהצליח בלימודים. יש שתי דרכים לקבל אותם, ואתם בוחרים מה מתאים לכם.
 
@@ -5732,17 +5773,21 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 בהרבה מכללות ואוניברסיטאות יש מרכז תמיכה שנותן שיעורי עזר.
 🔸 היתרון: המורים מכירים את הקורסים ואת המרצים, והכול קורה במקום הלימודים.
 🔸 ההמלצה שלי: לפנות קודם למרכז התמיכה, כדי שיבדקו איתכם מה אתם צריכים: באילו קורסים, כמה שעות ובאיזה מחיר.
-🔸 את התכנית שהם מציעים יש להעביר אליי למייל. אבדוק אותה ואאשר לפני שמתחילים.
+🔸 את התכנית שהם מציעים <span class="sm-swap" data-mail="יש להעביר אליי למייל" data-site="יש להעלות לאתר ביטוח לאומי">יש להעביר אליי למייל</span>. אבדוק אותה ואאשר לפני שמתחילים.
 🔸 במסלול הזה אתם משלמים בעצמכם, ואנחנו מחזירים לכם את הכסף.
 
-📋 למי שבחר באפשרות 2 (מרכז התמיכה): מה שולחים אליי למייל כל חודש כדי לקבל החזר:
+📋 למי שבחר באפשרות 2 (מרכז התמיכה): <span class="sm-swap" data-mail="מה שולחים אליי למייל כל חודש" data-site="מה מעלים לאתר כל חודש">מה שולחים אליי למייל כל חודש</span> כדי לקבל החזר:
 1. קבלה חודשית מרוכזת ממרכז התמיכה על כל השיעורים של אותו חודש.
 2. טופס בל/395 (דיווח מתן שיעורי עזר). כל שיעור נרשם בשורה נפרדת עם תאריך ושעות. אתם חותמים על כל שיעור, והמורה חותם בסוף החודש.
 3. טופס בל/394 (אישור תשלום עבור שיעורי עזר). מרכז התמיכה ממלא וחותם עליו: המקצוע, החודש, מספר השעות, התעריף והסכום ששולם.
 
 📢 חשוב לדעת:
 • בוחרים מסלול אחד בלבד. אי אפשר לקבל חלק מהשיעורים מהספק וחלק ממקום הלימודים.
-• שיעורי העזר מיועדים להבנת החומר ולהשלמת פערים. הם לא מיועדים לכתיבת עבודות.</div>
+• שיעורי העזר מיועדים להבנת החומר ולהשלמת פערים. הם לא מיועדים לכתיבת עבודות.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msgTutoring', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5822,15 +5867,24 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msgLaptop', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msgLaptop', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msgLaptop">שלום,
 אם בכוונתך לרכוש מחשב נייד או אייפד לצורכי הלימודים, ניתן לקבל החזר של עד כ־{{laptop}} ₪.
 התהליך כולל שני שלבים:
 
-1️⃣ לפני הרכישה: יש למלא את טופס 267 (בקשה לסיוע במענק למכשירים בתוכנית השיקום) ולשלוח אותו אליי למייל.
+1️⃣ לפני הרכישה: יש למלא את טופס 267 (בקשה לסיוע במענק למכשירים בתוכנית השיקום) <span class="sm-swap" data-mail="ולשלוח אותו אליי למייל" data-site="ולהעלות אותו לאתר ביטוח לאומי">ולשלוח אותו אליי למייל</span>.
 🔗 https://www.btl.gov.il/%D7%98%D7%A4%D7%A1%D7%99%D7%9D%20%D7%95%D7%90%D7%99%D7%A9%D7%95%D7%A8%D7%99%D7%9D/Documents/t267.pdf
 
-2️⃣ לאחר קבלת האישור ממני: ניתן לרכוש את המחשב או האייפד ולשלוח לי את הקבלה למייל.
-לתשומת ליבך, הקבלה צריכה להיות על שמך בלבד.</div>
+2️⃣ לאחר קבלת האישור ממני: ניתן לרכוש את המחשב או האייפד <span class="sm-swap" data-mail="ולשלוח לי את הקבלה למייל" data-site="ולהעלות את הקבלה לאתר">ולשלוח לי את הקבלה למייל</span>.
+לתשומת ליבך, הקבלה צריכה להיות על שמך בלבד.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msgLaptop', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5865,15 +5919,24 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msgLaptopST', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msgLaptopST', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msgLaptopST">שלום,
 אם בכוונתך לרכוש מחשב נייד או אייפד לצורכי הלימודים, ניתן לקבל החזר של עד כ־{{laptop}} ₪.
 התהליך כולל שני שלבים:
 
-1️⃣ לפני הרכישה: יש למלא את טופס 267 (בקשה לסיוע במענק למכשירים בתוכנית השיקום) ולשלוח אותו אליי למייל.
+1️⃣ לפני הרכישה: יש למלא את טופס 267 (בקשה לסיוע במענק למכשירים בתוכנית השיקום) <span class="sm-swap" data-mail="ולשלוח אותו אליי למייל" data-site="ולהעלות אותו לאתר ביטוח לאומי">ולשלוח אותו אליי למייל</span>.
 🔗 https://www.btl.gov.il/%D7%98%D7%A4%D7%A1%D7%99%D7%9D%20%D7%95%D7%90%D7%99%D7%A9%D7%95%D7%A8%D7%99%D7%9D/Documents/t267.pdf
 
-2️⃣ לאחר קבלת האישור ממני: ניתן לרכוש את המחשב או האייפד ולשלוח לי את הקבלה למייל.
-לתשומת ליבך, הקבלה צריכה להיות על שמך בלבד.</div>
+2️⃣ לאחר קבלת האישור ממני: ניתן לרכוש את המחשב או האייפד <span class="sm-swap" data-mail="ולשלוח לי את הקבלה למייל" data-site="ולהעלות את הקבלה לאתר">ולשלוח לי את הקבלה למייל</span>.
+לתשומת ליבך, הקבלה צריכה להיות על שמך בלבד.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msgLaptopST', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -5908,9 +5971,18 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg4', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg4', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msg4">https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 
-מצורף קישור לדוח נוכחות, יש למלא דוח זה בכל סוף חודש ולשלוח אלי למייל. שימו לב שאין צורך בחתימת מקום ההכשרה, מספיקה חתימה שלכם בלבד.</div>
+מצורף קישור לדוח נוכחות, יש למלא דוח זה בכל סוף חודש <span class="sm-swap" data-mail="ולשלוח אלי למייל" data-site="ולהעלות לאתר ביטוח לאומי">ולשלוח אלי למייל</span>. שימו לב שאין צורך בחתימת מקום ההכשרה, מספיקה חתימה שלכם בלבד.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg4', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -6003,10 +6075,15 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </div>
       </div>
       <div class="card-collapsible">
+        <div class="branch-picker submit-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איך המבוטח שולח:</span>
+          <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg5', 'mail')">📧 מייל</button>
+          <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg5', 'site')">🌐 אתר</button>
+        </div>
         <div class="card-body" id="msg5">📄 הצעת מחיר – הסבר, פרמטרים והנחיות
 
 🔹 מטרת הצעת המחיר:
-כדי לאשר השתתפות בקורסים מקצועיים, יש לשלוח אליי למייל הצעת מחיר מסודרת.
+כדי לאשר השתתפות בקורסים מקצועיים, <span class="sm-swap" data-mail="יש לשלוח אליי למייל הצעת מחיר" data-site="יש להעלות לאתר ביטוח לאומי הצעת מחיר">יש לשלוח אליי למייל הצעת מחיר</span> מסודרת.
 הצעות המחיר נדרשות לצורך השוואה בין מסלולי הלימוד השונים, תוך התייחסות לתוכן הקורס, היקף הלימודים, סוג התעודה המתקבלת, העלויות הכספיות וגורמים נוספים.
 
 באופן כללי, הקורס בעל העלות הנמוכה ביותר ייבחר, אלא אם קיימות סיבות משמעותיות המצדיקות בחירה בהצעה יקרה יותר.
@@ -6036,7 +6113,11 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 🔸 מעל {{quoteTwo}} ₪ – נדרשות 3 הצעות מחיר
 
 ⚠️ שימו לב:
-חשוב לוודא שכל ההצעות כוללות את כל הפרטים שצוינו, על מנת לאפשר השוואה מדויקת בין המוסדות.</div>
+חשוב לוודא שכל ההצעות כוללות את כל הפרטים שצוינו, על מנת לאפשר השוואה מדויקת בין המוסדות.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></div>
         <div class="card-footer">
           <button class="copy-btn" onclick="copyMsg('msg5', this)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -9000,8 +9081,28 @@ function dashboardTileClick(filterId, tileEl) {
       /* פתיחת הודעה לא נמדדת — רק העתקה/שליחה (הפחתת רעש ב-Umami) */
     } catch (e) {}
   }
+
+  /* ===== בורר "איך המבוטח שולח" (מייל / אתר B2B) — שיקום מקצועי. ברירת מחדל: מייל, חוזר למייל בכל פתיחה ===== */
+  function selectSubmitMode(id, mode) {
+    const body = document.getElementById(id);
+    if (!body) return;
+    body.querySelectorAll('.sm-swap').forEach(function (sp) { sp.textContent = sp.getAttribute('data-' + mode); });
+    const card = body.closest('.card');
+    if (card) card.querySelectorAll('.submit-picker .branch-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === mode); });
+    try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('בורר הגשה: ' + (mode === 'site' ? 'אתר' : 'מייל'), { id: id }); } catch (e) {}
+  }
+  function resetSubmitMode(card) {
+    if (!card || !card.querySelector('.submit-picker')) return;
+    const body = card.querySelector('.card-body');
+    if (body && body.id) selectSubmitModeSilent(body, card);
+  }
+  function selectSubmitModeSilent(body, card) {
+    body.querySelectorAll('.sm-swap').forEach(function (sp) { sp.textContent = sp.getAttribute('data-mail'); });
+    card.querySelectorAll('.submit-picker .branch-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.mode === 'mail'); });
+  }
   function openCard(card) {
     trackCardOpen(card);
+    resetSubmitMode(card);
     if (typeof isMobileSheetActive === 'function' && isMobileSheetActive()) {
       openMobileSheetForCard(card);
       return;
