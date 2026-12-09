@@ -9655,6 +9655,8 @@ function dashboardTileClick(filterId, tileEl) {
      עדכון שנתי (ינואר): לעדכן כאן בלבד — השנה, קצבת נכות מלאה (100% אי כושר, ללא תוספות),
      וטבלת הסכומים לכל דרגה (קצבה + תוספות). דמי שיקום = סכום בדרגה מלאה פחות סכום הגמלה הקיימת. ניכוי ביטוח לאומי ובריאות לא מחושב כאן — מתבצע אוטומטית במערכת */
   const DS_CONFIG = { year: 2026, maxKids: 2,
+    /* דרגה חלקית + השתכרות מעל הסף — התוספות בגמלה הקיימת משולמות כמו בדרגה מלאה */
+    fullSuppAbove: 2891,
     /* סכומי קצבה לפי דרגת אי כושר (מאתר ביטוח לאומי): קצבה, תוספת בן/בת זוג, תוספת לכל ילד */
     rates: {
       100: { base: 4711, spouse: 1518, child: 1214 },
@@ -9700,9 +9702,11 @@ function dashboardTileClick(filterId, tileEl) {
     document.getElementById('dsDaysRow').hidden = dsState.period !== 'days';
     document.getElementById('dsWorkNote').textContent = 'ניכוי ביטוח לאומי ודמי בריאות מתבצע אוטומטית במערכת ואינו מחושב כאן';
     const kids = Math.min(dsState.kids, C.maxKids);
-    const totalOf = function (g) { const t = C.rates[g]; return t.base + (dsState.spouse ? t.spouse : 0) + kids * t.child; };
+    const salary = dsState.work ? dsNum(document.getElementById('dsSalary').value) : 0;
+    const fullSupp = dsState.pension && salary > C.fullSuppAbove; /* מעל הסף — תוספות הגמלה הקיימת בשיעור מלא */
+    const totalOf = function (g, suppG) { const t = C.rates[g], ts = C.rates[suppG || g]; return t.base + (dsState.spouse ? ts.spouse : 0) + kids * ts.child; };
     const fullTotal = totalOf(100);
-    const curTotal = dsState.pension ? totalOf(dsState.pension) : 0;
+    const curTotal = dsState.pension ? totalOf(dsState.pension, fullSupp ? 100 : 0) : 0;
     const monthly = fullTotal - curTotal;
     let gross = monthly, periodTxt = 'חודש מלא';
     if (dsState.period === 'days') {
@@ -9722,7 +9726,7 @@ function dashboardTileClick(filterId, tileEl) {
     if (dsState.spouse) h += li('תוספת בן/בת זוג', dsFmt(F.spouse));
     if (kids) h += li('תוספת ' + (kids === 1 ? 'ילד אחד' : '2 ילדים'), dsFmt(kids * F.child));
     if (fullTotal !== F.base) h += li('סה"כ בדרגה מלאה', dsFmt(fullTotal));
-    if (dsState.pension) { h += li('פחות גמלה קיימת ' + dsState.pension + '%' + (fullTotal !== F.base ? ' (כולל תוספות)' : ''), '−' + dsFmt(curTotal)); h += li('הפרש חודשי', dsFmt(monthly)); }
+    if (dsState.pension) { h += li('פחות גמלה קיימת ' + dsState.pension + '%' + (fullTotal !== F.base ? (fullSupp ? ' (תוספות בשיעור מלא)' : ' (כולל תוספות)') : ''), '−' + dsFmt(curTotal)); h += li('הפרש חודשי', dsFmt(monthly)); }
     if (dsState.period === 'days') h += li(periodTxt, dsFmt(gross));
     if (dsState.work) { const sal = dsNum(document.getElementById('dsSalary').value); if (sal) h += li('השתכרות המבוטח (לידיעה)', dsFmt(sal)); }
     document.getElementById('dsLines').innerHTML = h;
