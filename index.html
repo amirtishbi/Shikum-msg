@@ -4861,12 +4861,13 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
   <div class="install-help-panel">
     <button type="button" class="install-help-close" onclick="closeInstallHelp()">✕</button>
     <h3>💻 הוספה לשולחן העבודה</h3>
-    <p>ב-Chrome או Edge זה קל מאוד:</p>
+    <p>ב-Chrome זה לוקח כמה שניות:</p>
     <ol>
-      <li>לחצו על שלוש הנקודות <b>⋮</b> בפינה השמאלית העליונה של הדפדפן</li>
-      <li>בחרו <b>"עוד כלים"</b> ← <b>"יצירת קיצור דרך..."</b> (או <b>"התקנת האתר"</b> אם מופיע)</li>
-      <li>סמנו <b>"פתח כחלון"</b> ולחצו <b>"יצירה"</b></li>
+      <li>לחצו על שלוש הנקודות <b>⋮</b> בפינה העליונה של הדפדפן, ליד שורת הכתובת</li>
+      <li>בחרו <b>"הפעלת Cast, שמירה ושיתוף"</b></li>
+      <li>לחצו <b>"התקנת כל התבניות במקום אחד..."</b> ואז <b>"התקנה"</b></li>
     </ol>
+    <p style="font-size:.9em;opacity:.85">לא מופיעה אפשרות התקנה? כנראה שהאתר כבר מותקן אצלכם. חפשו את האייקון בשולחן העבודה או בתפריט התחל.</p>
     <p>מעכשיו האתר יופיע כאייקון נפרד בשולחן העבודה שלכם, ותוכלו לפתוח אותו בלחיצה אחת בכל פעם 🙂</p>
   </div>
 </div>
@@ -7628,13 +7629,32 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     if (btn) btn.classList.remove('visible');
   });
 
-  // אם הדפדפן תומך בהתקנה אוטומטית - נשתמש בה. אחרת, נציג הוראות ידניות פשוטות
-  /* לבקשת אמיר: הכפתור מציג תמיד את ההסבר בלבד, ולא מנסה התקנה אוטומטית */
-  function showInstallHelp() {
+  // אם Chrome מאפשר התקנה — הכפתור מקפיץ ישר את חלון ההתקנה. אחרת (כבר מותקן / לא נתמך) — מוצג ההסבר הידני
+  async function showInstallHelp() {
     umTrack('התקנה: הוספה לשולחן העבודה');
+    if (deferredInstallPrompt) {
+      try {
+        const ev = deferredInstallPrompt;
+        deferredInstallPrompt = null; // אפשר להשתמש בכל אירוע פעם אחת בלבד
+        ev.prompt();
+        const { outcome } = await ev.userChoice;
+        umTrack(outcome === 'accepted' ? 'התקנה: אושרה' : 'התקנה: בוטלה');
+        return;
+      } catch (err) { /* נופלים להסבר הידני */ }
+    }
     const overlay = document.getElementById('installHelpOverlay');
     if (overlay) overlay.classList.add('open');
   }
+
+  // כשהאתר נפתח מהאייקון (כאפליקציה מותקנת) — אין צורך בכפתור ההוספה
+  (function hideInstallPromoWhenInstalled() {
+    function apply() {
+      const promo = document.getElementById('desktopInstallPromo');
+      if (promo && window.matchMedia('(display-mode: standalone)').matches) promo.style.display = 'none';
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+    window.addEventListener('appinstalled', apply);
+  })();
 
   function closeInstallHelp(e) {
     if (e && e.target && e.target.id !== 'installHelpOverlay' && !e.target.classList.contains('install-help-close')) return;
