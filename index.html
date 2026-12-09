@@ -4107,6 +4107,52 @@ body.dark-mode .am-notice{background:#e0b53c;color:#2a1e00}
 body.dark-mode .am-report{background:#4fd1ad;color:#0b1916}
 @media (max-width:600px){ .am-row{grid-template-columns:1fr auto} .am-row .am-date{grid-column:1 / -1;justify-self:start;margin-top:-4px} }
 
+/* ===== מחשבון דמי שיקום — נכות כללית (כלי נסתר, נפתח רק מחיפוש "ליאתוש"; הכל בתחילית ds-) ===== */
+.ds-overlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,24,22,.55);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px}
+.ds-overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.ds-modal{--ds-surface:#fff;--ds-ink:#14302b;--ds-muted:#5b726d;--ds-line:#d3dedb;--ds-accent:#0f7a63;--ds-on-accent:#fff;--ds-soft:#d8efe8;--ds-warn:#b4570f;
+  position:relative;width:100%;max-width:460px;margin:0 auto;border-radius:20px;background:#eef2f1;
+  border:1px solid rgba(0,0,0,.08);padding:14px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.45);
+  color:var(--ds-ink);font-family:'Heebo','Assistant',system-ui,sans-serif;font-size:16px;line-height:1.35;
+  display:flex;flex-direction:column;gap:7px}
+body.dark-mode .ds-modal{--ds-surface:#172623;--ds-ink:#e3efec;--ds-muted:#93aaa4;--ds-line:#2a3d39;--ds-accent:#4fd1ad;--ds-on-accent:#0b1916;--ds-soft:#1d3a33;--ds-warn:#f0a35e;
+  background:#0f1a18;border-color:rgba(255,255,255,.08)}
+.ds-modal *{box-sizing:border-box}
+.ds-close{position:absolute;top:10px;left:10px;width:34px;height:34px;border:0;border-radius:50%;
+  background:var(--ds-line);color:var(--ds-ink);font-size:1rem;font-weight:800;cursor:pointer}
+.ds-modal h1{font-size:1.25rem;font-weight:800;margin:0;padding-left:44px}
+.ds-sub{margin:-4px 0 0;color:var(--ds-muted);font-size:.88rem}
+.ds-year{background:#f2c94c;color:#3d2c00;border-radius:12px;padding:6px 12px;font-weight:800;font-size:.95rem}
+body.dark-mode .ds-year{background:#e0b53c;color:#2a1e00}
+.ds-box{background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:14px;padding:7px 12px;display:flex;flex-direction:column;gap:5px}
+.ds-lbl{font-weight:700;font-size:.95rem}
+.ds-seg{display:flex;flex-wrap:wrap;gap:6px}
+.ds-seg button{flex:1 1 auto;font:inherit;font-weight:700;font-size:.92rem;border:1px solid var(--ds-line);border-radius:10px;
+  background:transparent;color:var(--ds-ink);padding:5px 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ds-seg button.on{background:var(--ds-accent);border-color:var(--ds-accent);color:var(--ds-on-accent)}
+.ds-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ds-row[hidden]{display:none}
+.ds-in{font:inherit;font-weight:700;width:120px;padding:6px 10px;border:1px solid var(--ds-line);border-radius:10px;
+  background:var(--ds-surface);color:var(--ds-ink);text-align:center}
+.ds-in.ds-sm{width:70px}
+.ds-in:focus{outline:2px solid var(--ds-accent);outline-offset:1px}
+select.ds-in{width:auto}
+.ds-note{color:var(--ds-muted);font-size:.84rem;margin:0}
+.ds-hero{background:var(--ds-accent);color:var(--ds-on-accent);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.ds-hero .ds-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.ds-hero .ds-lbl{opacity:.9}
+.ds-total{font-size:2.3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;direction:ltr}
+.ds-lines{list-style:none;margin:4px 0 0;padding:6px 0 0;border-top:1px solid rgba(255,255,255,.3);font-size:.9rem;display:flex;flex-direction:column;gap:2px}
+.ds-lines li{display:flex;justify-content:space-between;gap:10px}
+.ds-grid,.ds-col{display:flex;flex-direction:column;gap:7px}
+@media (min-width:900px){
+  .ds-modal{max-width:860px}
+  .ds-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:start}
+  .ds-hero{position:sticky;top:0}
+}
+.ds-lines b{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
 /* ===== שעון נוכחות (כלי מודאלי, הכל בתחילית ac-) ===== */
 .ac-overlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(20,24,22,.55);
   overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px}
@@ -8512,6 +8558,23 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       return;
     }
 
+    /* כלי נסתר — מופיע רק במחשב, וכשמקלידים בדיוק "ליאתוש" (לא נשלח ל-Umami כחיפוש) */
+    if (rawq === DS_SECRET && !window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches) {
+      if (box) {
+        box.innerHTML = '<div class="sr-meta">נמצאה תוצאה אחת</div>'
+          + '<div class="sr-card sr-card-tool" style="--rc:var(--navy)" onclick="srExitToHome(); setTimeout(openDsCalc, 60)">'
+          + '<div class="sr-head"><div class="sr-top">'
+          + '<span class="sr-dyn-ico">🧮</span><span class="sr-title">חישוב דמי שיקום</span>'
+          + '<span class="sr-tag" style="background:var(--navy)">כלי</span>'
+          + '<span class="sr-acts"><button class="quick-btn sr-q sr-tool-open" title="פתיחת הכלי" aria-label="פתיחת הכלי" onclick="event.stopPropagation(); srExitToHome(); setTimeout(openDsCalc, 60)">פתח</button></span>'
+          + '</div></div></div>';
+        box.hidden = false;
+      }
+      document.body.classList.add('search-mode');
+      clearTimeout(_searchTrackTimer);
+      return;
+    }
+
     const words = q.split(/\s+/).filter(Boolean);
     const matches = [];
     Array.from(document.querySelectorAll('section.category .card')).forEach(card => {
@@ -9586,6 +9649,100 @@ function dashboardTileClick(filterId, tileEl) {
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { const o = document.getElementById('amountsOverlay'); if (o && o.classList.contains('open')) closeAmounts(); }
+  });
+
+  /* ===== מחשבון דמי שיקום — נכות כללית (נסתר; נפתח רק מחיפוש "ליאתוש") =====
+     עדכון שנתי (ינואר): לעדכן כאן בלבד — השנה, קצבת נכות מלאה (100% אי כושר, ללא תוספות),
+     ותוספות בן/בת זוג וילד בדרגה מלאה. ניכוי ביטוח לאומי ובריאות לא מחושב כאן — מתבצע אוטומטית במערכת */
+  const DS_CONFIG = { year: 2026, full: 4711, spouse: 1518, child: 1214, maxKids: 2 }; /* spouse/child — תוספות בדרגה מלאה; משולם עבור 2 ילדים ראשונים בלבד */
+  const DS_SECRET = 'ליאתוש';
+  const dsState = { work: false, pension: 0, period: 'month', spouse: false, kids: 0 };
+  function dsFmt(n) { return n.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₪'; }
+  function dsNum(v) { const n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; }
+  function dsInit() {
+    const root = document.getElementById('dsCalcOverlay');
+    if (!root || root.dataset.inited) return;
+    root.dataset.inited = '1';
+    document.getElementById('dsSub').textContent = 'נכות כללית · לפי נתוני ' + DS_CONFIG.year;
+    document.getElementById('dsYearNote').textContent = '⚠️ החישוב תקף לשנת ' + DS_CONFIG.year + ' בלבד. לא ניתן לחשב באמצעותו שנים קודמות.';
+    const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+    const sel = document.getElementById('dsMonth');
+    const now = new Date();
+    MONTHS.forEach(function (m, i) { const o = document.createElement('option'); o.value = i; o.textContent = m + ' ' + DS_CONFIG.year; sel.appendChild(o); });
+    sel.value = now.getFullYear() === DS_CONFIG.year ? now.getMonth() : 0;
+    function seg(id, key, conv) {
+      document.getElementById(id).addEventListener('click', function (e) {
+        const b = e.target.closest('button'); if (!b) return;
+        this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        dsState[key] = conv(b.dataset.v); dsRender();
+      });
+    }
+    seg('dsWorkSeg', 'work', function (v) { return v === '1'; });
+    seg('dsPensionSeg', 'pension', Number);
+    seg('dsPeriodSeg', 'period', String);
+    seg('dsSpouseSeg', 'spouse', function (v) { return v === '1'; });
+    seg('dsKidsSeg', 'kids', Number);
+    ['dsSalary', 'dsDays', 'dsMonth'].forEach(function (id) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', dsRender); el.addEventListener('change', dsRender);
+    });
+  }
+  function dsRender() {
+    const C = DS_CONFIG;
+    document.getElementById('dsSalaryRow').hidden = !dsState.work;
+    document.getElementById('dsDaysRow').hidden = dsState.period !== 'days';
+    document.getElementById('dsWorkNote').textContent = 'ניכוי ביטוח לאומי ודמי בריאות מתבצע אוטומטית במערכת ואינו מחושב כאן';
+    const pct = 100 - dsState.pension;
+    const kids = Math.min(dsState.kids, C.maxKids);
+    const fullTotal = C.full + (dsState.spouse ? C.spouse : 0) + kids * C.child;
+    const monthly = fullTotal * pct / 100;
+    let gross = monthly, periodTxt = 'חודש מלא';
+    if (dsState.period === 'days') {
+      const m = Number(document.getElementById('dsMonth').value), y = C.year;
+      const dim = new Date(y, m + 1, 0).getDate();
+      const daysEl = document.getElementById('dsDays');
+      let d = Math.round(dsNum(daysEl.value));
+      if (d > dim) { d = dim; daysEl.value = dim; }
+      document.getElementById('dsDaysOf').textContent = 'ימים מתוך ' + dim;
+      gross = monthly / dim * d;
+      periodTxt = d + ' ימים מתוך ' + dim;
+    }
+    document.getElementById('dsTotal').textContent = dsFmt(gross);
+    const li = function (a, b) { return '<li><span>' + a + '</span><b>' + b + '</b></li>'; };
+    let h = li('קצבה מלאה (100%)', dsFmt(C.full));
+    if (dsState.spouse) h += li('תוספת בן/בת זוג', dsFmt(C.spouse));
+    if (kids) h += li('תוספת ' + (kids === 1 ? 'ילד אחד' : '2 ילדים'), dsFmt(kids * C.child));
+    if (fullTotal !== C.full) h += li('סה"כ בדרגה מלאה', dsFmt(fullTotal));
+    if (dsState.pension) h += li('הפרש: 100% פחות ' + dsState.pension + '% = ' + pct + '%', dsFmt(monthly));
+    if (dsState.period === 'days') h += li(periodTxt, dsFmt(gross));
+    if (dsState.work) { const sal = dsNum(document.getElementById('dsSalary').value); if (sal) h += li('השתכרות המבוטח (לידיעה)', dsFmt(sal)); }
+    document.getElementById('dsLines').innerHTML = h;
+  }
+  /* כל פתיחה מתחילה מברירת המחדל: לא עובד, ללא בן/בת זוג, 0 ילדים, אין גמלה, חודש מלא */
+  function dsReset() {
+    Object.assign(dsState, { work: false, pension: 0, period: 'month', spouse: false, kids: 0 });
+    [['dsWorkSeg', '0'], ['dsPensionSeg', '0'], ['dsPeriodSeg', 'month'], ['dsSpouseSeg', '0'], ['dsKidsSeg', '0']].forEach(function (x) {
+      document.querySelectorAll('#' + x[0] + ' button').forEach(function (btn) { btn.classList.toggle('on', btn.dataset.v === x[1]); });
+    });
+    document.getElementById('dsSalary').value = '';
+    document.getElementById('dsDays').value = '1';
+    const now = new Date();
+    document.getElementById('dsMonth').value = now.getFullYear() === DS_CONFIG.year ? now.getMonth() : 0;
+  }
+  function openDsCalc() {
+    dsInit();
+    dsReset();
+    dsRender();
+    document.getElementById('dsCalcOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    umTrack('כלי: חישוב דמי שיקום');
+  }
+  function closeDsCalc() {
+    document.getElementById('dsCalcOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { const o = document.getElementById('dsCalcOverlay'); if (o && o.classList.contains('open')) closeDsCalc(); }
   });
 
   /* ===== שעון נוכחות (מודאל) ===== */
@@ -11964,6 +12121,72 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
         </div>
         <p class="ac-hint" id="acBalHint"></p>
       </section>
+    </div>
+  </div>
+</div>
+
+<div class="ds-overlay" id="dsCalcOverlay" onclick="if(event.target===this)closeDsCalc()">
+  <div class="ds-modal" role="dialog" aria-modal="true" aria-label="חישוב דמי שיקום" dir="rtl">
+    <button type="button" class="ds-close" onclick="closeDsCalc()" aria-label="סגירה">✕</button>
+    <h1>🧮 חישוב דמי שיקום</h1>
+    <p class="ds-sub" id="dsSub"></p>
+    <div class="ds-year" id="dsYearNote"></div>
+    <div class="ds-grid"><div class="ds-col">
+    <section class="ds-box">
+      <span class="ds-lbl">האם המבוטח עובד?</span>
+      <div class="ds-seg" id="dsWorkSeg">
+        <button type="button" data-v="0" class="on">לא עובד</button>
+        <button type="button" data-v="1">עובד</button>
+      </div>
+      <div class="ds-row" id="dsSalaryRow" hidden>
+        <span>השתכרות חודשית</span>
+        <input class="ds-in" id="dsSalary" inputmode="decimal" autocomplete="off" placeholder="₪" aria-label="השתכרות חודשית">
+      </div>
+      <p class="ds-note" id="dsWorkNote"></p>
+    </section>
+    <section class="ds-box">
+      <span class="ds-lbl">תלויים</span>
+      <div class="ds-row">
+        <div class="ds-seg" id="dsSpouseSeg" style="flex:1 1 140px">
+          <button type="button" data-v="0" class="on">ללא בן/בת זוג</button>
+          <button type="button" data-v="1">בן/בת זוג</button>
+        </div>
+        <div class="ds-seg" id="dsKidsSeg" style="flex:1 1 160px">
+          <button type="button" data-v="0" class="on">0 ילדים</button>
+          <button type="button" data-v="1">1</button>
+          <button type="button" data-v="2">2 ומעלה</button>
+        </div>
+      </div>
+    </section>
+    <section class="ds-box">
+      <span class="ds-lbl">גמלת נכות קיימת</span>
+      <div class="ds-seg" id="dsPensionSeg">
+        <button type="button" data-v="0" class="on">אין</button>
+        <button type="button" data-v="60">60%</button>
+        <button type="button" data-v="65">65%</button>
+        <button type="button" data-v="74">74%</button>
+      </div>
+    </section>
+    <section class="ds-box">
+      <span class="ds-lbl">תקופה</span>
+      <div class="ds-seg" id="dsPeriodSeg">
+        <button type="button" data-v="month" class="on">חודש מלא</button>
+        <button type="button" data-v="days">ימים בודדים</button>
+      </div>
+      <div class="ds-row" id="dsDaysRow" hidden>
+        <select class="ds-in" id="dsMonth" aria-label="חודש"></select>
+        <input class="ds-in ds-sm" id="dsDays" inputmode="numeric" autocomplete="off" value="1" aria-label="מספר ימים">
+        <span id="dsDaysOf"></span>
+      </div>
+    </section>
+    </div>
+    <section class="ds-hero" aria-live="polite">
+      <div class="ds-top">
+        <span class="ds-lbl" id="dsTotalLbl">דמי שיקום לתשלום</span>
+        <span class="ds-total" id="dsTotal">--</span>
+      </div>
+      <ul class="ds-lines" id="dsLines"></ul>
+    </section>
     </div>
   </div>
 </div>
