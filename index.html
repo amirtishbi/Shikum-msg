@@ -7639,6 +7639,14 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
+    // Chrome מציע התקנה רק כשהאתר לא מותקן — אז אם הוסר, מוחקים את הסימון ומחזירים את כפתור ההוספה
+    try {
+      if (!window.matchMedia('(display-mode: standalone)').matches) {
+        localStorage.removeItem('installed_as_app');
+        const promo = document.getElementById('desktopInstallPromo');
+        if (promo) promo.style.display = '';
+      }
+    } catch (err) {}
     const btn = document.getElementById('installBtn');
     if (btn) btn.classList.add('visible');
   });
@@ -7704,7 +7712,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     function start() {
       const btn = document.getElementById('desktopInstallPromo');
       if (!btn || new Date() >= UNTIL || dismissed()) return;
-      if (window.matchMedia('(display-mode: standalone)').matches) return;
+      if (appInstalledOnDevice()) return;
       if (!btn.offsetWidth) return; // הכפתור מוצג רק במחשב
       btn.classList.add('promo-hot');
       tip = document.createElement('div');
@@ -7725,14 +7733,40 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     window.addEventListener('appinstalled', function () { removePromo(true); });
   })();
 
-  // כשהאתר נפתח מהאייקון (כאפליקציה מותקנת) — אין צורך בכפתור ההוספה
+  // ===== זיהוי אפליקציה מותקנת =====
+  // נפתח מהאייקון (כאפליקציה) → נספר ב-Umami, ונשמר סימון במכשיר. מעכשיו כפתור ההוספה וההדגשה
+  // לא יוצגו במכשיר הזה — לא באפליקציה ולא כשנכנסים דרך Chrome הרגיל
+  const APP_FLAG_KEY = 'installed_as_app';
+  function isAppMode() {
+    try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+    catch (e) { return false; }
+  }
+  function appInstalledOnDevice() {
+    if (isAppMode()) return true;
+    try { return localStorage.getItem(APP_FLAG_KEY) === '1'; } catch (e) { return false; }
+  }
+  function markAppInstalled() { try { localStorage.setItem(APP_FLAG_KEY, '1'); } catch (e) {} }
   (function hideInstallPromoWhenInstalled() {
+    function device() {
+      try { return window.matchMedia('(hover: none) and (pointer: coarse)').matches ? 'טלפון' : 'מחשב'; } catch (e) { return 'מחשב'; }
+    }
     function apply() {
       const promo = document.getElementById('desktopInstallPromo');
-      if (promo && window.matchMedia('(display-mode: standalone)').matches) promo.style.display = 'none';
+      if (promo && appInstalledOnDevice()) promo.style.display = 'none';
+    }
+    if (isAppMode()) {
+      markAppInstalled();
+      // נשלח אחרי טעינת הדף, כשהגדרות Umami כבר מוכנות
+      window.addEventListener('load', function () {
+        try { umTrackNav('כניסה מהאפליקציה (' + device() + ')'); } catch (e) {}
+      });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
-    window.addEventListener('appinstalled', apply);
+    window.addEventListener('appinstalled', function () {
+      markAppInstalled();
+      try { umTrackNav('התקנה: האתר הותקן (' + device() + ')'); } catch (e) {}
+      apply();
+    });
   })();
 
   function closeInstallHelp(e) {
