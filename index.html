@@ -639,48 +639,54 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   /* פאנל התודה הצף ו"חדש במערכת" הישן מוחלפים בכרטיס הזה (הקוד נשמר — להחזרה: למחוק את שתי השורות) */
 
 .home-new.has-items {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: fixed;
     right: 14px;
     bottom: 226px; /* מעל העצלן (200px + 14px + מרווח) */
     width: 292px;
     max-height: calc(100vh - 250px);
-    overflow-y: auto;
+    overflow: hidden;
     z-index: 60;
-    background: linear-gradient(160deg, #24344d 0%, var(--navy) 55%, #18222f 100%);
-    color: #fff;
-    border: 2px solid #e6b94d;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--rule);
     border-radius: 18px;
-    box-shadow: 0 14px 34px rgba(31, 43, 61, 0.32);
+    box-shadow: 0 6px 22px rgba(31, 43, 61, 0.1);
     direction: rtl;
     text-align: right;
     font-family: 'Heebo', sans-serif;
   }
-  .home-new-inner { position: relative; padding: 13px 14px 12px; }
-  .home-new-title { font-weight: 900; color: #fff; font-size: 1.12rem; line-height: 1.25; margin: 0 0 9px; }
-  .home-new .join-hero { margin-bottom: 7px; }
-  .home-new .join-env { width: 38px; height: 38px; font-size: 1.3rem; border-radius: 12px; }
-  .home-new-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .home-new-inner { position: relative; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  .hn-head { flex: 0 0 auto; display: flex; align-items: baseline; gap: 10px; background: var(--navy); color: #fff; padding: 11px 18px; }
+  .hn-title { font-weight: 800; font-size: 1.08rem; line-height: 1.2; }
+  .hn-sub { font-size: 0.78rem; font-weight: 600; color: #e6b94d; }
+  .home-new-list { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #d8cfbb transparent; }
+  .home-new-list > li + li { border-top: 1px solid #efe9dc; }
   .home-new-item {
-    display: flex; align-items: flex-start; gap: 10px; width: 100%;
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px; padding: 6px 9px;
-    font-family: 'Heebo', sans-serif; color: #fff; text-align: right; cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    display: flex; align-items: flex-start; gap: 11px; width: 100%;
+    background: transparent; border: 0; border-radius: 0; padding: 11px 16px;
+    font-family: 'Heebo', sans-serif; color: var(--navy); text-align: right; cursor: pointer;
+    transition: background 0.15s ease;
   }
-  .home-new-item:hover { background: rgba(230, 185, 77, 0.16); border-color: rgba(230, 185, 77, 0.6); transform: translateX(-3px); }
+  .home-new-item:hover { background: #faf6ec; }
   .home-new-ico {
-    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px;
+    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 1.05rem; background: rgba(255, 255, 255, 0.1);
+    font-size: 1rem; background: #f4efe3;
   }
   .home-new-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .home-new-name { font-size: 0.95rem; font-weight: 800; line-height: 1.25; }
-  .home-new-where { font-size: 0.7rem; font-weight: 700; color: #e6b94d; }
-  .home-new-blurb { font-size: 0.8rem; font-weight: 500; color: rgba(255, 255, 255, 0.78); line-height: 1.35; margin-top: 1px; }
-  .home-new-go { flex: 0 0 auto; align-self: center; color: #e6b94d; font-weight: 900; transition: transform 0.2s ease; }
+  .home-new-name { font-size: 0.96rem; font-weight: 800; line-height: 1.25; }
+  .home-new-where { font-size: 0.72rem; font-weight: 700; color: #9a6b12; }
+  .home-new-blurb { font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); line-height: 1.4; margin-top: 1px; }
+  .home-new-go { flex: 0 0 auto; align-self: center; color: #b58a2a; font-weight: 900; transition: transform 0.2s ease; }
   .home-new-item:hover .home-new-go { transform: translateX(-3px); }
+  body.dark-mode .home-new.has-items { background: #1d2a3d; border-color: rgba(255, 255, 255, 0.12); }
+  body.dark-mode .home-new-item { color: #eef2f7; }
+  body.dark-mode .home-new-item:hover { background: rgba(255, 255, 255, 0.05); }
+  body.dark-mode .home-new-list > li + li { border-top-color: rgba(255, 255, 255, 0.08); }
+  body.dark-mode .home-new-ico { background: rgba(255, 255, 255, 0.08); }
+  body.dark-mode .home-new-where { color: #e6b94d; }
   body.search-mode .home-new { display: none !important; }
 }
 
@@ -2149,10 +2155,13 @@ body.sheet-open { overflow: hidden; }
   /* שכבת כהייה ברקע כשהתפריט פתוח (מצב פוקוס) — בלי טשטוש, לבקשת אמיר */
   .radial-overlay {
     display: block; position: fixed; inset: 0; z-index: 108;
-    background: rgba(18, 22, 30, 0.32);
+    background: rgba(15, 21, 32, 0.62);
     opacity: 0; pointer-events: none;
     transition: opacity 0.28s ease;
   }
+  /* הפרח עובר למרכז המסך (--fx/--fy מחושבים ב-JS), כך שלא ידרוס אריחים שכנים */
+  .tile-wrap[data-radial] { transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.35, 1); }
+  .tile-wrap.radial-open { transform: translate(var(--fx, 0px), var(--fy, 0px)); }
   body.radial-active .radial-overlay { opacity: 1; }
 
   .tile-wrap > .dashboard-tile {
@@ -2176,11 +2185,9 @@ body.sheet-open { overflow: hidden; }
     width: 70px; height: 70px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-size: 1.85rem; line-height: 1;
-    background: radial-gradient(circle at 34% 28%, #ffffff 0%, color-mix(in srgb, var(--tile-color) 10%, #ffffff) 100%);
-    border: 1.5px solid color-mix(in srgb, var(--tile-color) 45%, #fff);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12),
-                0 0 10px rgba(255, 255, 255, 0.8),
-                0 0 18px color-mix(in srgb, var(--tile-color) 25%, transparent);
+    background: #fff;
+    border: 2px solid var(--navy);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
   }
   .petal-badge { position: relative; }
@@ -2190,9 +2197,10 @@ body.sheet-open { overflow: hidden; }
   .petal-label {
     font-family: 'Heebo', sans-serif; font-size: 0.88rem; font-weight: 700;
     letter-spacing: 0.01em; text-align: center;
-    color: var(--ink); background: rgba(255, 255, 255, 0.96);
+    color: #fff; background: var(--navy);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     padding: 2px 11px; border-radius: 999px; white-space: nowrap;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
   }
   /* קרני השמש — קווי SVG רציפים, דקים מאוד וחצי-שקופים בצבע הקטגוריה */
   .radial-rays {
@@ -2201,20 +2209,21 @@ body.sheet-open { overflow: hidden; }
     overflow: visible; pointer-events: none;
     opacity: 0; transition: opacity 0.35s ease; z-index: -1;
   }
-  .radial-rays line { stroke: #ffffff; stroke-opacity: 0.6; stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; }
-  .radial-rays .ray-orbit { stroke: #ffffff; stroke-opacity: 0.8; stroke-width: 2.25; stroke-dasharray: 7 8; }
+  .radial-rays line { stroke: #ffffff; stroke-opacity: 0.35; stroke-width: 1.5; stroke-dasharray: 4 6; stroke-linecap: round; }
+  .radial-rays .ray-orbit { stroke: #e6b94d; stroke-opacity: 0.55; stroke-width: 1.5; stroke-dasharray: 6 8; }
+  /* צלחת נייבי עם מסגרת זהב מאחורי הפרח */
+  .radial-rays .ray-plate { fill: rgba(31, 43, 61, 0.92); stroke: #e6b94d; stroke-width: 3; }
+  /* כשהפרח סגור הצלחת לא תופסת מקום (אחרת היא מגדילה את הדף ומקטינה את הגריד) */
+  .tile-wrap:not(.radial-open) .radial-rays { display: none; }
   .tile-wrap.radial-open .radial-rays { opacity: 1; }
   /* ריחוף על עיגול בודד — גדל, צל והילה מובלטים */
   .tile-petal:hover .petal-badge {
-    transform: scale(1.15);
-    border-color: var(--tile-color);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2),
-                0 0 12px rgba(255, 255, 255, 0.9),
-                0 0 26px color-mix(in srgb, var(--tile-color) 45%, transparent);
+    transform: scale(1.12);
+    border-color: #e6b94d;
+    box-shadow: 0 0 0 3px rgba(230, 185, 77, 0.45), 0 12px 26px rgba(0, 0, 0, 0.3);
   }
   /* נקודת "סניף אחר" — נבדלת במסגרת מקווקוות וגוון עדין */
   .tile-petal.petal-add .petal-badge { border-style: dashed; font-size: 1.5rem; color: var(--navy); }
-  .tile-petal.petal-add .petal-label { color: var(--navy); }
   .tile-wrap.radial-open { z-index: 112; }
   .tile-wrap.radial-open .tile-radial { pointer-events: auto; }
   .tile-wrap.radial-open .tile-petal {
@@ -2225,16 +2234,18 @@ body.sheet-open { overflow: hidden; }
   .tile-wrap.radial-open > .dashboard-tile {
     width: 172px;
     border-radius: 48px;
-    background: #fffdf7;
-    box-shadow: 0 0 30px 2px color-mix(in srgb, var(--tile-color) 34%, transparent),
-                0 0 62px 12px color-mix(in srgb, var(--tile-color) 22%, transparent),
-                0 16px 40px rgba(0, 0, 0, 0.26);
+    background: #fff;
+    border: 3px solid #e6b94d;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    position: relative; z-index: 121; /* מעל הצלחת של הפרח */
   }
   .tile-wrap.radial-open > .dashboard-tile .dashboard-tile-icon {
     width: 54px; height: 54px; font-size: 1.68rem;
     transition: width 0.25s ease, height 0.25s ease, font-size 0.25s ease;
   }
   .tile-wrap.radial-open > .dashboard-tile .dashboard-tile-label { font-size: 1.1rem; }
+  .mobile-dashboard-grid .tile-wrap.radial-open > .dashboard-tile:hover { transform: none; border-color: #e6b94d; background: #fff; }
+  #mobileDashboardGrid > .tile-wrap.radial-open > .dashboard-tile { min-height: 0; height: 138px; align-self: center; }
 }
 
 /* ===== סרגל ניווט תחתון קבוע (מובייל בלבד) ===== */
@@ -4504,7 +4515,7 @@ body.m-flower-open { overflow: hidden; }
   body.desk-compact .side-pill-left { left: 16px; }
   .side-pill-n { background: #e6b94d; color: #1f2b3d; border-radius: 999px; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
   body.desk-compact #homeNew { display: none !important; }
-  body.desk-compact #homeNew.side-expanded { display: block !important; bottom: 70px !important; right: 16px !important; z-index: 120; max-height: calc(100vh - 160px); }
+  body.desk-compact #homeNew.side-expanded { display: flex !important; bottom: 70px !important; right: 16px !important; z-index: 120; max-height: calc(100vh - 160px); }
   body.desk-compact #leftStack { display: none !important; }
   body.desk-compact #leftStack.side-expanded { display: flex !important; bottom: 70px !important; left: 16px !important; z-index: 120; }
   body.search-mode .side-pill { display: none !important; }
@@ -4964,11 +4975,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
 <!-- ===== "חדש באתר" — כרטיס בולט מעל העצלן (מחשב), במקום פאנל התודה הצף ===== -->
 <div class="home-new" id="homeNew" aria-label="חדש באתר">
   <div class="home-new-inner">
-    <div class="join-hero">
-      <span class="join-env" aria-hidden="true">🎁</span>
-      <span class="join-kicker">חדש באתר</span>
-    </div>
-    <div class="home-new-title">מה חדש? רק יצא מהתנור 🔥</div>
+    <div class="hn-head"><span class="hn-title">מה חדש?</span><span class="hn-sub">רק יצא מהתנור</span></div>
     <ul class="home-new-list" id="homeNewList"></ul>
   </div>
 </div>
@@ -10322,7 +10329,7 @@ function dashboardTileClick(filterId, tileEl) {
       });
       /* קרני שמש: SVG עם קו מהמרכז (0,0) אל כל עיגול בנפרד */
       if (!radial.querySelector('.radial-rays')) {
-        var S = R + 60;
+        var S = R + 92;
         var svg = document.createElementNS(SVGNS, 'svg');
         svg.setAttribute('class', 'radial-rays');
         svg.setAttribute('viewBox', (-S) + ' ' + (-S) + ' ' + (2 * S) + ' ' + (2 * S));
@@ -10332,6 +10339,10 @@ function dashboardTileClick(filterId, tileEl) {
         ring.setAttribute('class', 'ray-orbit');
         ring.setAttribute('cx', 0); ring.setAttribute('cy', 0); ring.setAttribute('r', R.toFixed(0));
         ring.setAttribute('fill', 'none');
+        var plate = document.createElementNS(SVGNS, 'circle');
+        plate.setAttribute('class', 'ray-plate');
+        plate.setAttribute('cx', 0); plate.setAttribute('cy', 0); plate.setAttribute('r', (R + 82).toFixed(0));
+        svg.appendChild(plate);
         svg.appendChild(ring);
         /* קרניים מהמרכז אל כל עיגול בנפרד */
         coords.forEach(function (c) {
@@ -10350,7 +10361,18 @@ function dashboardTileClick(filterId, tileEl) {
     document.querySelectorAll('.tile-wrap[data-radial]').forEach(function (wrap) {
       var timer = null, moveHandler = null, scrollHandler = null, cx = 0, cy = 0;
       /* המרכז מחושב פעם אחת בפתיחה (ומתעדכן רק בגלילה) — כדי לא להכריח חישוב פריסה בכל תזוזת עכבר */
-      function recenter() { var r = wrap.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+      /* הפרח נפתח במרכז המסך: מזיזים את האריח (translate) מהתא שלו למרכז. בגריד יש zoom — לכן מחלקים בו */
+      function recenter() { cx = window.innerWidth / 2; cy = window.innerHeight / 2; }
+      function centerFlower() {
+        wrap.style.removeProperty('--fx'); wrap.style.removeProperty('--fy');
+        var grid = wrap.closest('.mobile-dashboard-grid');
+        var z = grid ? (parseFloat(grid.style.zoom) || 1) : 1;
+        var r = wrap.getBoundingClientRect();
+        var dx = window.innerWidth / 2 - (r.left + r.width / 2);
+        var dy = window.innerHeight / 2 - (r.top + r.height / 2);
+        wrap.style.setProperty('--fx', (dx / z).toFixed(1) + 'px');
+        wrap.style.setProperty('--fy', (dy / z).toFixed(1) + 'px');
+      }
       function close() {
         if (timer) { clearTimeout(timer); timer = null; }
         if (moveHandler) { document.removeEventListener('mousemove', moveHandler); document.removeEventListener('mousedown', moveHandler, true); document.removeEventListener('keydown', moveHandler); moveHandler = null; }
@@ -10361,6 +10383,7 @@ function dashboardTileClick(filterId, tileEl) {
       wrap._radialClose = close;
       function open() {
         if (timer) { clearTimeout(timer); timer = null; }
+        centerFlower();
         wrap.classList.add('radial-open');
         document.body.classList.add('radial-active');
         if (!moveHandler) {
@@ -10535,7 +10558,9 @@ function dashboardTileClick(filterId, tileEl) {
     const L = document.getElementById('leftStack');
     const R = document.getElementById('homeNew');
     const lh = L ? L.scrollHeight : 0;
-    const rh = R ? R.scrollHeight : 0;
+    /* ב"מה חדש?" הרשימה נגללת בתוך הכרטיס — מודדים את הגובה הטבעי שלה */
+    const RL = document.getElementById('homeNewList'), RH = R ? R.querySelector('.hn-head') : null;
+    const rh = R ? (RL && RH ? RH.offsetHeight + RL.scrollHeight + 10 : R.scrollHeight) : 0;
     const rightBottom = withSloth ? 226 : 20;
     return (lh + 24 + top + 8 <= window.innerHeight) && (rh + rightBottom + top + 8 <= window.innerHeight);
   }
