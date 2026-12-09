@@ -3935,6 +3935,9 @@ body.dark-mode .fr-again { color: #eef2f7; border-color: rgba(238,242,247,0.4); 
 .wk-rest { border: none; background: #e6b94d; color: var(--navy); margin-bottom: 8px; }
 .wk-work { border: 1.5px solid rgba(26,37,56,0.25); background: transparent; color: var(--navy); }
 .wk-reply { font-family: 'Heebo', sans-serif; font-weight: 900; font-size: 1.15rem; padding: 10px 0 6px; }
+/* ===== הזמנה לקבוצת הוואטסאפ השקטה (טלפון בלבד, תחילית wa-, משתמש בעיצוב של חלון הסופ"ש) ===== */
+.wa-join { display: block; width: 100%; padding: 12px; border-radius: 999px; border: none; background: #25d366; color: #fff; font-family: 'Heebo', sans-serif; font-weight: 800; font-size: 1rem; text-decoration: none; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(37,211,102,0.35); }
+.wa-done { display: block; margin: 10px auto 0; padding: 2px 6px; background: none; border: 0; color: #6b7280; font-family: 'Heebo', sans-serif; font-size: .85rem; text-decoration: underline; cursor: pointer; }
 /* ===== סיור עם העצלן (מחשב בלבד, תחילית tour-) ===== */
 .tour-block { position: fixed; inset: 0; z-index: 3500; display: none; background: transparent; }
 .tour-ring { position: fixed; z-index: 3501; pointer-events: none; border-radius: 20px; border: 3px solid #e6b94d; display: none;
@@ -12295,6 +12298,17 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
     <div class="wk-reply" id="wkReply" hidden></div>
   </div>
 </div>
+<!-- הזמנה לקבוצת הוואטסאפ השקטה (טלפון) -->
+<div class="wk-overlay" id="waOverlay" role="dialog" aria-labelledby="waTitle">
+  <div class="wk-card">
+    <img class="wk-sloth" id="waSloth" alt="">
+    <div class="wk-title" id="waTitle">רוצים לדעת ראשונים? 🦥</div>
+    <p class="wk-text">פתחתי קבוצת וואטסאפ שקטה לעדכוני האתר. רק אני כותב, אתם רק קוראים. תבניות חדשות, שינויים וכלים חדשים, בלי חפירות ובלי רעש.</p>
+    <a class="wa-join" href="https://chat.whatsapp.com/ITXXnSXQEWEBEO8UdJAmIg" target="_blank" rel="noopener" onclick="waJoin('הצטרפות')">הצטרפות לקבוצה</a>
+    <button type="button" class="wk-btn wk-work" onclick="waLater()">אולי אחר כך</button>
+    <button type="button" class="wa-done" onclick="waJoin('כבר בקבוצה')">כבר בקבוצה ✓</button>
+  </div>
+</div>
 <!-- סיור עם העצלן (מחשב) -->
 <div class="tour-block" id="tourBlock" aria-hidden="true"></div>
 <div class="tour-ring" id="tourRing" aria-hidden="true"></div>
@@ -13207,6 +13221,48 @@ window.closeTrumPrograms = function(){
     setTimeout(function () { document.getElementById('wkOverlay').classList.remove('open'); }, 1500);
   };
   window.addEventListener('load', function () { setTimeout(function () { wkShow(false); }, 1200); });
+})();
+</script>
+<script>
+/* ===== הזמנה לקבוצת הוואטסאפ השקטה — טלפון בלבד, בכל כניסה לאתר עד שמסמנים הצטרפות ===== */
+(function () {
+  var JOINED = 'shikum_wa_joined', LAST = 'shikum_wa_last', GAP = 30 * 60 * 1000;   /* לא יותר מפעם בחצי שעה, כדי שרענון אוטומטי לא יקפיץ שוב */
+  function phone() { return window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches; }
+  function get(st, k) { try { return st.getItem(k); } catch (e) { return null; } }
+  function set(st, k, v) { try { st.setItem(k, v); } catch (e) {} }
+  function busy() {
+    var B = document.body;
+    return B.classList.contains('tour-on') || B.classList.contains('sheet-open') || B.classList.contains('search-mode') || B.classList.contains('m-flower-open') ||
+      !!document.querySelector('#wkOverlay.open, #brOverlay.open, .changelog-overlay.open, .rem-overlay.open, .am-overlay.open, .fr-overlay.open, .install-help-overlay.open, .settings-overlay.open, .contact-popup-overlay.open');
+  }
+  function close() { document.getElementById('waOverlay').classList.remove('open'); }
+  window.waShow = function (force) {
+    if (!force) {
+      if (!phone() || get(localStorage, JOINED)) return;
+      if (Date.now() - (+get(localStorage, LAST) || 0) < GAP) return;
+      if (!get(localStorage, 'shikum_tour_done')) return;           /* עובד חדש — קודם הסיור */
+    }
+    set(localStorage, LAST, String(Date.now()));
+    document.getElementById('waSloth').src = (window.slothPose && slothPose.wave) || '';
+    document.getElementById('waOverlay').classList.add('open');
+  };
+  window.waJoin = function (how) {
+    set(localStorage, JOINED, '1');
+    umTrack('וואטסאפ: ' + how);
+    setTimeout(close, 300);
+  };
+  window.waLater = function () { close(); };
+  /* מחכים שחלונות אחרים (סיור, סופ"ש וכו') ייסגרו — עד דקה */
+  var tries = 0, timer = null;
+  function attempt() {
+    timer = null;
+    if (busy()) { if (++tries < 20) timer = setTimeout(attempt, 3000); return; }
+    waShow(false);
+  }
+  function schedule() { if (timer) return; tries = 0; timer = setTimeout(attempt, 2500); }
+  window.addEventListener('load', schedule, { once: true });
+  /* חזרה לאתר מאפליקציה אחרת / מלשונית אחרת נחשבת כניסה חדשה */
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') schedule(); });
 })();
 </script>
 
