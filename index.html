@@ -13807,6 +13807,9 @@ window.closeTrumPrograms = function(){
     window.removeEventListener('resize', place);
     if (how === 'finish') umTrack('סיור: סיום');
     else if (i > 0) umTrack('סיור: דילוג', { step: i });
+
+    /* טלפון: אחרי הסיור (סיום או דילוג) — הזמנה לקבוצת הוואטסאפ השקטה, לא משנה כמה זמן הסיור לקח */
+    if (!desk()) setTimeout(function () { if (typeof waShow === 'function') waShow(false); }, 2000);
   };
   document.addEventListener('keydown', function (e) {
     if (!document.body.classList.contains('tour-on')) return;
