@@ -189,6 +189,10 @@ header p {
   margin-top: 2px;
   letter-spacing: 0.02em;
 }
+/* מונה "עמיתים כאן היום" (מ-Umami) — מופיע רק כשהנתון הגיע בהצלחה */
+.today-count { white-space: nowrap; }
+.today-count .tc-num { color: #e6b94d; font-weight: 700; }
+.today-count .tc-short { display: none; }
 
 @media (max-width: 400px) {
   header h1 { font-size: 1rem; }
@@ -4742,7 +4746,9 @@ html, body, body *, body *::before, body *::after, input, textarea, select, butt
   .header-titles { flex: 1 1 auto !important; min-width: 0 !important; margin: 0 !important; }
   header h1 { font-size: 1.02rem !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; margin: 0 !important; }
   header h1 .h1-br { display: none !important; }
-  header p { font-size: 0.7rem !important; margin: 1px 0 0 !important; }
+  header p { font-size: 0.7rem !important; margin: 1px 0 0 !important; white-space: nowrap; }
+  .today-count .tc-long { display: none; }
+  .today-count .tc-short { display: inline; }
   .changelog-btn { flex: 0 0 auto !important; margin-inline-start: auto !important; height: 34px !important; padding: 0 12px !important; font-size: 0.8rem !important; white-space: nowrap !important; }
 }
 
@@ -4963,7 +4969,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
     </div>
     <div class="header-titles" onclick="crumbHome()" title="למסך הבית" role="button">
       <h1>כל התבניות<br class="h1-br"> במקום אחד!</h1>
-      <p>שיקום מקצועי</p>
+      <p>שיקום מקצועי<span class="today-count" id="todayCount" hidden> · <span class="tc-long">היום כבר <span class="tc-num"></span> עמיתים כאן</span><span class="tc-short"><span class="tc-num"></span> עמיתים היום</span></span></p>
     </div>
     <button type="button" class="br-head-btn" id="brHeadBtn" onclick="brOpen()" aria-label="דקה לנשום" title="דקה לנשום"><img alt="" id="brHeadBtnImg"></button>
     <button type="button" class="changelog-btn" onclick="openChangelog()" aria-label="מה הולך פה?">
@@ -9395,6 +9401,52 @@ function dashboardTileClick(filterId, tileEl) {
   var IS_ANDROID = (function () {
     try { return /android/i.test(navigator.userAgent || ''); }
     catch (e) { return false; }
+  })();
+
+
+  /* ===== מונה "עמיתים כאן היום" — מספר המבקרים מתחילת היום, מקישור השיתוף הציבורי של Umami
+     (קישור צפייה בלבד, בלי מפתח API). אם משהו נכשל — השורה פשוט לא מוצגת. שמירה במטמון ל-5 דקות ===== */
+  (function () {
+    var SHARE_ID = 'q4hxx6QNVmyeoB8g';
+    var BASES = ['https://cloud.umami.is/analytics/eu/api', 'https://cloud.umami.is/api', 'https://cloud.umami.is/analytics/us/api'];
+    var MIN_SHOW = 3; /* מתחת לזה לא מציגים (בוקר מוקדם, "1 עמיתים" נראה עצוב) */
+    var CACHE_KEY = 'todayCountCache';
+    function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    function show(n) {
+      var el = document.getElementById('todayCount');
+      if (!el) return;
+      if (!(n >= MIN_SHOW)) { el.hidden = true; return; }
+      var txt = Number(n).toLocaleString('he-IL');
+      el.querySelectorAll('.tc-num').forEach(function (x) { x.textContent = txt; });
+      el.hidden = false;
+    }
+    function num(v) { return (v && typeof v === 'object') ? Number(v.value) : Number(v); }
+    function tryBase(i) {
+      if (i >= BASES.length) return Promise.reject(new Error('no base'));
+      var base = BASES[i];
+      return fetch(base + '/share/' + SHARE_ID).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (sh) {
+          if (!sh || !sh.token || !sh.websiteId) throw 0;
+          var start = new Date(); start.setHours(0, 0, 0, 0);
+          var q = '?startAt=' + start.getTime() + '&endAt=' + Date.now();
+          return fetch(base + '/websites/' + sh.websiteId + '/stats' + q, { headers: { 'x-umami-share-token': sh.token } });
+        })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (st) { var n = num(st && st.visitors); if (!isFinite(n)) throw 0; return n; })
+        .catch(function () { return tryBase(i + 1); });
+    }
+    function load(force) {
+      try {
+        var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+        if (!force && c && c.day === todayKey() && Date.now() - c.t < 5 * 60 * 1000) { show(c.n); return; }
+      } catch (e) {}
+      tryBase(0).then(function (n) {
+        show(n);
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ n: n, t: Date.now(), day: todayKey() })); } catch (e) {}
+      }).catch(function () { /* שקט — השורה נשארת מוסתרת */ });
+    }
+    function start() { load(false); setInterval(function () { if (!document.hidden) load(true); }, 10 * 60 * 1000); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
 
   /* ===== זיהוי מבקר ייחודי ל-Umami =====
