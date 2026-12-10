@@ -9800,7 +9800,9 @@ function dashboardTileClick(filterId, tileEl) {
     document.getElementById('dsWorkNote').textContent = 'ניכוי ביטוח לאומי ודמי בריאות מתבצע אוטומטית במערכת ואינו מחושב כאן';
     const kids = Math.min(dsState.kids, C.maxKids);
     const salary = dsState.work ? dsNum(document.getElementById('dsSalary').value) : 0;
-    const fullSupp = dsState.pension && salary > C.fullSuppAbove; /* מעל הסף — תוספות הגמלה הקיימת בשיעור מלא */
+    /* גמלה 100% — דמי השיקום מחליפים אותה (אין הפרש להפחית); רק דרגה חלקית מקבלת השלמה */
+    const pen = dsState.pension === 100 ? 0 : dsState.pension;
+    const fullSupp = pen && salary > C.fullSuppAbove; /* מעל הסף — תוספות הגמלה הקיימת בשיעור מלא */
     /* תוספות בדרגה חלקית = תוספת מלאה × אחוז הדרגה, והסכום הכולל מעוגל לשקל (כמו בטבלאות ביטוח לאומי) */
     const totalOf = function (g, suppG) { const sg = suppG || g, F = C.rates[100], f = sg / 100; return Math.round(C.rates[g].base + (dsState.spouse ? F.spouse * f : 0) + kids * F.child * f); };
     const fullBefore = totalOf(100);
@@ -9808,9 +9810,9 @@ function dashboardTileClick(filterId, tileEl) {
     let fullCut = Math.min(fullBefore, dsLaronCut(100, salary));
     if (fullCut && fullBefore - fullCut < C.laron.minPay) fullCut = fullBefore;
     const fullTotal = fullBefore - fullCut;
-    const curBefore = dsState.pension ? totalOf(dsState.pension, fullSupp ? 100 : 0) : 0;
-    let cut = dsState.pension ? Math.min(curBefore, dsLaronCut(dsState.pension, salary)) : 0;
-    if (dsState.pension && cut && curBefore - cut < C.laron.minPay) cut = curBefore;
+    const curBefore = pen ? totalOf(pen, fullSupp ? 100 : 0) : 0;
+    let cut = pen ? Math.min(curBefore, dsLaronCut(pen, salary)) : 0;
+    if (pen && cut && curBefore - cut < C.laron.minPay) cut = curBefore;
     const curTotal = curBefore - cut;
     const monthly = fullTotal - curTotal;
     let gross = monthly, periodTxt = 'חודש מלא';
@@ -9832,8 +9834,9 @@ function dashboardTileClick(filterId, tileEl) {
     if (kids) h += li('תוספת ' + (kids === 1 ? 'ילד אחד' : '2 ילדים'), dsFmt(kids * F.child));
     if (fullBefore !== F.base) h += li('סה"כ בדרגה מלאה', dsFmt(fullBefore));
     if (fullCut) { h += li('הפחתה בגין הכנסה מעבודה', '−' + dsFmt(fullCut)); h += li('זכאות בדרגה מלאה אחרי הפחתה', dsFmt(fullTotal)); }
-    if (dsState.pension) {
-      const pl = 'גמלה קיימת ' + dsState.pension + '%' + (fullBefore !== F.base ? (fullSupp ? ' (תוספות בשיעור מלא)' : ' (כולל תוספות)') : '');
+    if (dsState.pension === 100) h += li('גמלה 100% — דמי השיקום משולמים במקומה', '');
+    if (pen) {
+      const pl = 'גמלה קיימת ' + pen + '%' + (fullBefore !== F.base ? (fullSupp ? ' (תוספות בשיעור מלא)' : ' (כולל תוספות)') : '');
       if (cut) { h += li(pl + ' לפני הפחתה', dsFmt(curBefore)); h += li('הפחתה בגין הכנסה מעבודה', '−' + dsFmt(cut)); h += li('פחות גמלה בפועל', '−' + dsFmt(curTotal)); }
       else h += li('פחות ' + pl, '−' + dsFmt(curTotal));
       h += li('הפרש חודשי', dsFmt(monthly));
