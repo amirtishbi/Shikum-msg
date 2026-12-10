@@ -578,7 +578,7 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  background: rgba(0,0,0,0.82);
   z-index: 600;
   align-items: center;
   justify-content: center;
@@ -618,18 +618,44 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
 .install-help-arrow {
   display: none;
   position: fixed;
-  top: 6px;
-  left: 10px;
+  top: 4px;
+  left: 4px;
   z-index: 601;
-  font-size: 54px;
-  line-height: 1;
-  color: #f2c14e;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  direction: ltr;
+  flex-direction: column;
+  align-items: flex-start;
   pointer-events: none;
   animation: installArrowBounce 1.1s ease-in-out infinite;
 }
-.install-help-arrow.ltr { left: auto; right: 10px; }
-.install-help-overlay.open .install-help-arrow { display: block; }
+.install-help-arrow-icon {
+  font-size: 78px;
+  line-height: 1;
+  color: #f2c14e;
+  filter: drop-shadow(0 0 14px rgba(242,193,78,0.85));
+}
+.install-help-arrow-label {
+  margin-top: 4px;
+  background: #f2c14e;
+  color: #1f2b3d;
+  font-family: 'Heebo', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 0 18px rgba(242,193,78,0.7);
+}
+.install-help-arrow.ltr { left: auto; right: 4px; align-items: flex-end; }
+.install-help-overlay.open .install-help-arrow { display: flex; }
+.install-help-dots {
+  display: inline-block;
+  background: #f2c14e;
+  color: #1f2b3d;
+  font-weight: 800;
+  padding: 0 9px;
+  border-radius: 6px;
+  margin: 0 2px;
+}
 @keyframes installArrowBounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-12px); }
@@ -4941,12 +4967,12 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
 <!-- ===== הוראות ליצירת קיצור דרך לשולחן העבודה (מחשב) — במקום התקנה כאפליקציה,
      שנמחקת במחשבי המשרד כשהפרופיל של Chrome מתנקה. חץ מקפץ מצביע על ⋮ של Chrome ===== -->
 <div class="install-help-overlay" id="installHelpOverlay" onclick="closeInstallHelp(event)">
-  <div class="install-help-arrow" id="installHelpArrow" aria-hidden="true">⬆</div>
+  <div class="install-help-arrow" id="installHelpArrow" aria-hidden="true"><span class="install-help-arrow-icon">⬆</span><span class="install-help-arrow-label">לוחצים כאן ⋮</span></div>
   <div class="install-help-panel">
     <button type="button" class="install-help-close" onclick="closeInstallHelp()">✕</button>
     <h3>💻 קיצור דרך לשולחן העבודה</h3>
     <ol>
-      <li>לחצו על שלוש הנקודות <b>⋮</b> בפינה העליונה של הדפדפן (החץ מראה איפה)</li>
+      <li>לחצו על שלוש הנקודות <span class="install-help-dots">⋮</span> בפינה העליונה של הדפדפן (החץ מראה איפה)</li>
       <li>בחרו <b>"הפעלת Cast, שמירה ושיתוף"</b></li>
       <li>לחצו <b>"יצירת קיצור דרך..."</b></li>
       <li>בחלון שנפתח לחצו <b>"יצירה"</b>, בלי לסמן פתיחה כחלון</li>
@@ -7901,6 +7927,8 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       arrow.classList.toggle('ltr', !rtlUi);
     }
     const overlay = document.getElementById('installHelpOverlay');
+    // מעבירים לגוף הדף כדי שההחשכה תכסה את כל האתר (בתוך sticky-top חלק מהאתר נשאר מעליה)
+    if (overlay && overlay.parentElement !== document.body) document.body.appendChild(overlay);
     if (overlay) overlay.classList.add('open');
   }
 
