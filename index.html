@@ -4969,7 +4969,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
     </div>
     <div class="header-titles" onclick="crumbHome()" title="למסך הבית" role="button">
       <h1>כל התבניות<br class="h1-br"> במקום אחד!</h1>
-      <p>שיקום מקצועי<span class="today-count" id="todayCount" hidden> · <span class="tc-long">היום כבר <span class="tc-num"></span> עמיתים כאן</span><span class="tc-short"><span class="tc-num"></span> עמיתים היום</span></span></p>
+      <p>שיקום מקצועי<span class="today-count" id="todayCount" hidden> · <span class="tc-long">היום כבר <span class="tc-num"></span> צפיות באתר</span><span class="tc-short"><span class="tc-num"></span> צפיות היום</span></span></p>
     </div>
     <button type="button" class="br-head-btn" id="brHeadBtn" onclick="brOpen()" aria-label="דקה לנשום" title="דקה לנשום"><img alt="" id="brHeadBtnImg"></button>
     <button type="button" class="changelog-btn" onclick="openChangelog()" aria-label="מה הולך פה?">
@@ -9404,13 +9404,13 @@ function dashboardTileClick(filterId, tileEl) {
   })();
 
 
-  /* ===== מונה "עמיתים כאן היום" — מספר המבקרים מתחילת היום, מקישור השיתוף הציבורי של Umami
+  /* ===== מונה "צפיות היום" — מספר הצפיות באתר מתחילת היום, מקישור השיתוף הציבורי של Umami
      (קישור צפייה בלבד, בלי מפתח API). אם משהו נכשל — השורה פשוט לא מוצגת. שמירה במטמון ל-5 דקות ===== */
   (function () {
     var SHARE_ID = 'q4hxx6QNVmyeoB8g';
     var BASES = ['https://cloud.umami.is/analytics/eu/api', 'https://cloud.umami.is/api', 'https://cloud.umami.is/analytics/us/api'];
-    var MIN_SHOW = 3; /* מתחת לזה לא מציגים (בוקר מוקדם, "1 עמיתים" נראה עצוב) */
-    var CACHE_KEY = 'todayCountCache';
+    var MIN_SHOW = 3; /* מתחת לזה לא מציגים (בוקר מוקדם) */
+    var CACHE_KEY = 'todayViewsCache';
     function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
     function show(n) {
       var el = document.getElementById('todayCount');
@@ -9432,7 +9432,7 @@ function dashboardTileClick(filterId, tileEl) {
           return fetch(base + '/websites/' + sh.websiteId + '/stats' + q, { headers: { 'x-umami-share-token': sh.token } });
         })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (st) { var n = num(st && st.visitors); if (!isFinite(n)) throw 0; return n; })
+        .then(function (st) { var n = num(st && st.pageviews); if (!isFinite(n)) throw 0; return n; })
         .catch(function () { return tryBase(i + 1); });
     }
     function load(force) {
