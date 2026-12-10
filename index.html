@@ -4747,8 +4747,7 @@ html, body, body *, body *::before, body *::after, input, textarea, select, butt
   header h1 { font-size: 1.02rem !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; margin: 0 !important; }
   header h1 .h1-br { display: none !important; }
   header p { font-size: 0.7rem !important; margin: 1px 0 0 !important; white-space: nowrap; }
-  .today-count .tc-long { display: none; }
-  .today-count .tc-short { display: inline; }
+  .today-count { display: none !important; } /* מונה הצפיות — מחשב בלבד */
   .changelog-btn { flex: 0 0 auto !important; margin-inline-start: auto !important; height: 34px !important; padding: 0 12px !important; font-size: 0.8rem !important; white-space: nowrap !important; }
 }
 
@@ -9445,7 +9444,9 @@ function dashboardTileClick(filterId, tileEl) {
         try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ n: n, t: Date.now(), day: todayKey() })); } catch (e) {}
       }).catch(function () { /* שקט — השורה נשארת מוסתרת */ });
     }
-    function start() { load(false); setInterval(function () { if (!document.hidden) load(true); }, 10 * 60 * 1000); }
+    function start() {
+      if (window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches) return; /* מחשב בלבד */
+      load(false); setInterval(function () { if (!document.hidden) load(true); }, 10 * 60 * 1000); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
 
