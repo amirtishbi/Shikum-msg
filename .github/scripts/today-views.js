@@ -3,6 +3,7 @@
 const fs = require('fs');
 const SHARE_ID = 'q4hxx6QNVmyeoB8g';
 const BASES = [
+  // (ניסוי)
   'https://cloud.umami.is/analytics/eu/api',
   'https://cloud.umami.is/api',
   'https://cloud.umami.is/analytics/us/api',
@@ -24,7 +25,7 @@ const num = v => (v && typeof v === 'object') ? Number(v.value) : Number(v);
 async function tryBase(base, start, end) {
   const r1 = await fetch(`${base}/share/${SHARE_ID}`, { headers: { accept: 'application/json' } });
   const t1 = await r1.text();
-  log.push(`${base}/share -> ${r1.status} ${t1.slice(0, 160)}`);
+  log.push(`${base}/share -> ${r1.status} ${t1.slice(0, 1200)}`);
   if (!r1.ok) return null;
   let sh; try { sh = JSON.parse(t1); } catch { return null; }
   if (!sh.token || !sh.websiteId) return null;
