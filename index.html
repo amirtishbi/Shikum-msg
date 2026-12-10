@@ -9403,14 +9403,14 @@ function dashboardTileClick(filterId, tileEl) {
   })();
 
 
-  /* ===== מונה "צפיות היום" — מספר הצפיות באתר מתחילת היום, מקישור השיתוף הציבורי של Umami
-     (קישור צפייה בלבד, בלי מפתח API). אם משהו נכשל — השורה פשוט לא מוצגת. שמירה במטמון ל-5 דקות ===== */
+  /* ===== מונה "צפיות היום" (מחשב בלבד) — GitHub Actions שולף כל חצי שעה מ-Umami את מספר הצפיות
+     מתחילת היום ושומר ל-today-views.json באתר; כאן רק קוראים את הקובץ. אם משהו לא תקין — השורה לא מוצגת ===== */
   (function () {
-    var SHARE_ID = 'q4hxx6QNVmyeoB8g';
-    var BASES = ['https://cloud.umami.is/analytics/eu/api', 'https://cloud.umami.is/api', 'https://cloud.umami.is/analytics/us/api'];
-    var MIN_SHOW = 3; /* מתחת לזה לא מציגים (בוקר מוקדם) */
-    var CACHE_KEY = 'todayViewsCache';
-    function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    var MIN_SHOW = 3;
+    function israelToday() {
+      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+      catch (e) { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    }
     function show(n) {
       var el = document.getElementById('todayCount');
       if (!el) return;
@@ -9419,34 +9419,17 @@ function dashboardTileClick(filterId, tileEl) {
       el.querySelectorAll('.tc-num').forEach(function (x) { x.textContent = txt; });
       el.hidden = false;
     }
-    function num(v) { return (v && typeof v === 'object') ? Number(v.value) : Number(v); }
-    function tryBase(i) {
-      if (i >= BASES.length) return Promise.reject(new Error('no base'));
-      var base = BASES[i];
-      return fetch(base + '/share/' + SHARE_ID).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (sh) {
-          if (!sh || !sh.token || !sh.websiteId) throw 0;
-          var start = new Date(); start.setHours(0, 0, 0, 0);
-          var q = '?startAt=' + start.getTime() + '&endAt=' + Date.now();
-          return fetch(base + '/websites/' + sh.websiteId + '/stats' + q, { headers: { 'x-umami-share-token': sh.token } });
-        })
+    function load() {
+      fetch('today-views.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (st) { var n = num(st && st.pageviews); if (!isFinite(n)) throw 0; return n; })
-        .catch(function () { return tryBase(i + 1); });
-    }
-    function load(force) {
-      try {
-        var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-        if (!force && c && c.day === todayKey() && Date.now() - c.t < 5 * 60 * 1000) { show(c.n); return; }
-      } catch (e) {}
-      tryBase(0).then(function (n) {
-        show(n);
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ n: n, t: Date.now(), day: todayKey() })); } catch (e) {}
-      }).catch(function () { /* שקט — השורה נשארת מוסתרת */ });
+        .then(function (d) { show(d && d.date === israelToday() ? Number(d.pageviews) : 0); })
+        .catch(function () { /* שקט — השורה נשארת מוסתרת */ });
     }
     function start() {
       if (window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches) return; /* מחשב בלבד */
-      load(false); setInterval(function () { if (!document.hidden) load(true); }, 10 * 60 * 1000); }
+      load();
+      setInterval(function () { if (!document.hidden) load(); }, 10 * 60 * 1000);
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
 
