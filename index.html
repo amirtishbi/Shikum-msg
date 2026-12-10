@@ -4601,7 +4601,9 @@ body.m-flower-open { overflow: hidden; }
   body.desk-compact #homeNew { display: none !important; }
   body.desk-compact #homeNew.side-expanded { display: flex !important; bottom: 70px !important; right: 16px !important; z-index: 120; max-height: calc(100vh - 160px); }
   body.desk-compact #leftStack { display: none !important; }
-  body.desk-compact #leftStack.side-expanded { display: flex !important; bottom: 70px !important; left: 16px !important; z-index: 120; }
+  /* כשהערימה השמאלית פתוחה — הכפתורים הקטנים שמתחתיה מוסתרים (לא כפילות), והערימה יורדת למקומם. סגירה ב-✕ או בלחיצה בחוץ */
+  body.desk-compact #leftStack.side-expanded { display: flex !important; bottom: 16px !important; left: 16px !important; z-index: 120; }
+  body.desk-compact:has(#leftStack.side-expanded) .side-pill-left { display: none !important; }
   body.search-mode .side-pill { display: none !important; }
 }
 
