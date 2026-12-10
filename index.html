@@ -190,9 +190,6 @@ header p {
   letter-spacing: 0.02em;
 }
 /* מונה "עמיתים כאן היום" (מ-Umami) — מופיע רק כשהנתון הגיע בהצלחה */
-.today-count { white-space: nowrap; }
-.today-count .tc-num { color: #e6b94d; font-weight: 700; }
-.today-count .tc-short { display: none; }
 
 @media (max-width: 400px) {
   header h1 { font-size: 1rem; }
@@ -4764,7 +4761,6 @@ html, body, body *, body *::before, body *::after, input, textarea, select, butt
   header h1 { font-size: 1.02rem !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; margin: 0 !important; }
   header h1 .h1-br { display: none !important; }
   header p { font-size: 0.7rem !important; margin: 1px 0 0 !important; white-space: nowrap; }
-  .today-count { display: none !important; } /* מונה הצפיות — מחשב בלבד */
   .changelog-btn { flex: 0 0 auto !important; margin-inline-start: auto !important; height: 34px !important; padding: 0 12px !important; font-size: 0.8rem !important; white-space: nowrap !important; }
 }
 
@@ -4985,7 +4981,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
     </div>
     <div class="header-titles" onclick="crumbHome()" title="למסך הבית" role="button">
       <h1>כל התבניות<br class="h1-br"> במקום אחד!</h1>
-      <p>שיקום מקצועי<span class="today-count" id="todayCount" hidden> · <span class="tc-long">היום כבר <span class="tc-num"></span> צפיות באתר</span><span class="tc-short"><span class="tc-num"></span> צפיות היום</span></span></p>
+      <p>שיקום מקצועי</p>
     </div>
     <button type="button" class="br-head-btn" id="brHeadBtn" onclick="brOpen()" aria-label="דקה לנשום" title="דקה לנשום"><img alt="" id="brHeadBtnImg"></button>
     <button type="button" class="changelog-btn" onclick="openChangelog()" aria-label="מה הולך פה?">
@@ -9423,36 +9419,6 @@ function dashboardTileClick(filterId, tileEl) {
     catch (e) { return false; }
   })();
 
-
-  /* ===== מונה "צפיות היום" (מחשב בלבד) — GitHub Actions שולף כל חצי שעה מ-Umami את מספר הצפיות
-     מתחילת היום ושומר ל-today-views.json באתר; כאן רק קוראים את הקובץ. אם משהו לא תקין — השורה לא מוצגת ===== */
-  (function () {
-    var MIN_SHOW = 3;
-    function israelToday() {
-      try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
-      catch (e) { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-    }
-    function show(n) {
-      var el = document.getElementById('todayCount');
-      if (!el) return;
-      if (!(n >= MIN_SHOW)) { el.hidden = true; return; }
-      var txt = Number(n).toLocaleString('he-IL');
-      el.querySelectorAll('.tc-num').forEach(function (x) { x.textContent = txt; });
-      el.hidden = false;
-    }
-    function load() {
-      fetch('today-views.json?t=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) { show(d && d.date === israelToday() ? Number(d.pageviews) : 0); })
-        .catch(function () { /* שקט — השורה נשארת מוסתרת */ });
-    }
-    function start() {
-      if (window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches) return; /* מחשב בלבד */
-      load();
-      setInterval(function () { if (!document.hidden) load(); }, 10 * 60 * 1000);
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  })();
 
   /* ===== זיהוי מבקר ייחודי ל-Umami =====
      Umami בונה מזהה מבקר לפי IP+דפדפן+מערכת הפעלה, בלי עוגיות. כשכמה עובדות נכנסות מאותה כתובת IP

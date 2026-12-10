@@ -1,12 +1,8 @@
 # מונה "צפיות היום" — כל חצי שעה שולף מ-Umami את מספר הצפיות מתחילת היום ושומר ל-today-views.json
 name: מונה צפיות היום
+# מושבת כרגע (דצמבר 2026) — השורה הוסרה מהאתר. להחזרה: להחזיר את schedule ואת הקוד ב-index.html
 on:
-  schedule:
-    - cron: '7,37 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/scripts/today-views.js', '.github/workflows/today-views.yml']
 permissions:
   contents: write
 concurrency: today-views
