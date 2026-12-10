@@ -9740,6 +9740,9 @@ function dashboardTileClick(filterId, tileEl) {
   const DS_CONFIG = { year: 2026, maxKids: 2,
     /* דרגה חלקית + השתכרות מעל הסף — התוספות בגמלה הקיימת משולמות כמו בדרגה מלאה */
     fullSuppAbove: 2891,
+    /* חוק לרון — הפחתת הגמלה הקיימת לפי הכנסה מעבודה (טבלאות ביטוח לאומי 2026):
+       עד הסף אין הפחתה; מעל הסף — 30% עד b30 (דרגה מלאה בלבד), 40% עד b40, ו-60% מעל b40. חישוב יחסי לכל שקל */
+    laron: { thr: { 100: 6916, 74: 11278, 65: 12071, 60: 12511 }, b30: 9363, b40: 12805, minPay: 304 }, /* minPay — גמלה שנותרה מתחת לסכום זה אינה משולמת ("קצבת מינימום") */
     /* סכומי קצבה לפי דרגת אי כושר (מאתר ביטוח לאומי): קצבה, תוספת בן/בת זוג, תוספת לכל ילד */
     rates: {
       100: { base: 4711, spouse: 1518, child: 1214 },
@@ -9751,6 +9754,17 @@ function dashboardTileClick(filterId, tileEl) {
   const dsState = { work: false, pension: 0, period: 'month', spouse: false, kids: 0 };
   function dsFmt(n) { return n.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₪'; }
   function dsNum(v) { const n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; }
+  /* הפחתת לרון — יחסית לכל שקל מעל הסף, מעוגל לשקל כמו בטבלאות */
+  function dsLaronCut(g, inc) {
+    const L = DS_CONFIG.laron, thr = L.thr[g];
+    if (!thr || inc <= thr) return 0;
+    let cut = 0;
+    const seg = function (from, to, rate) { if (inc > from && to > from) cut += (Math.min(inc, to) - from) * rate; };
+    if (g === 100) seg(thr, L.b30, 0.3);
+    seg(Math.max(thr, g === 100 ? L.b30 : thr), L.b40, 0.4);
+    seg(Math.max(thr, L.b40), Infinity, 0.6);
+    return Math.round(cut);
+  }
   function dsInit() {
     const root = document.getElementById('dsCalcOverlay');
     if (!root || root.dataset.inited) return;
@@ -9787,9 +9801,13 @@ function dashboardTileClick(filterId, tileEl) {
     const kids = Math.min(dsState.kids, C.maxKids);
     const salary = dsState.work ? dsNum(document.getElementById('dsSalary').value) : 0;
     const fullSupp = dsState.pension && salary > C.fullSuppAbove; /* מעל הסף — תוספות הגמלה הקיימת בשיעור מלא */
-    const totalOf = function (g, suppG) { const t = C.rates[g], ts = C.rates[suppG || g]; return t.base + (dsState.spouse ? ts.spouse : 0) + kids * ts.child; };
+    /* תוספות בדרגה חלקית = תוספת מלאה × אחוז הדרגה, והסכום הכולל מעוגל לשקל (כמו בטבלאות ביטוח לאומי) */
+    const totalOf = function (g, suppG) { const sg = suppG || g, F = C.rates[100], f = sg / 100; return Math.round(C.rates[g].base + (dsState.spouse ? F.spouse * f : 0) + kids * F.child * f); };
     const fullTotal = totalOf(100);
-    const curTotal = dsState.pension ? totalOf(dsState.pension, fullSupp ? 100 : 0) : 0;
+    const curBefore = dsState.pension ? totalOf(dsState.pension, fullSupp ? 100 : 0) : 0;
+    let cut = dsState.pension ? Math.min(curBefore, dsLaronCut(dsState.pension, salary)) : 0;
+    if (dsState.pension && cut && curBefore - cut < C.laron.minPay) cut = curBefore;
+    const curTotal = curBefore - cut;
     const monthly = fullTotal - curTotal;
     let gross = monthly, periodTxt = 'חודש מלא';
     if (dsState.period === 'days') {
@@ -9809,7 +9827,12 @@ function dashboardTileClick(filterId, tileEl) {
     if (dsState.spouse) h += li('תוספת בן/בת זוג', dsFmt(F.spouse));
     if (kids) h += li('תוספת ' + (kids === 1 ? 'ילד אחד' : '2 ילדים'), dsFmt(kids * F.child));
     if (fullTotal !== F.base) h += li('סה"כ בדרגה מלאה', dsFmt(fullTotal));
-    if (dsState.pension) { h += li('פחות גמלה קיימת ' + dsState.pension + '%' + (fullTotal !== F.base ? (fullSupp ? ' (תוספות בשיעור מלא)' : ' (כולל תוספות)') : ''), '−' + dsFmt(curTotal)); h += li('הפרש חודשי', dsFmt(monthly)); }
+    if (dsState.pension) {
+      const pl = 'גמלה קיימת ' + dsState.pension + '%' + (fullTotal !== F.base ? (fullSupp ? ' (תוספות בשיעור מלא)' : ' (כולל תוספות)') : '');
+      if (cut) { h += li(pl + ' לפני הפחתה', dsFmt(curBefore)); h += li('הפחתה בגין הכנסה מעבודה', '−' + dsFmt(cut)); h += li('פחות גמלה בפועל', '−' + dsFmt(curTotal)); }
+      else h += li('פחות ' + pl, '−' + dsFmt(curTotal));
+      h += li('הפרש חודשי', dsFmt(monthly));
+    }
     if (dsState.period === 'days') h += li(periodTxt, dsFmt(gross));
     if (dsState.work) { const sal = dsNum(document.getElementById('dsSalary').value); if (sal) h += li('השתכרות המבוטח (לידיעה)', dsFmt(sal)); }
     document.getElementById('dsLines').innerHTML = h;
@@ -12292,6 +12315,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
         <button type="button" data-v="60">60%</button>
         <button type="button" data-v="65">65%</button>
         <button type="button" data-v="74">74%</button>
+        <button type="button" data-v="100">100%</button>
       </div>
     </section>
     <section class="ds-box">
