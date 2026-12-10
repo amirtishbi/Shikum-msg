@@ -614,6 +614,26 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   color: var(--ink);
   line-height: 1.8;
 }
+/* חץ מקפץ שמצביע על שלוש הנקודות של Chrome (מעל הדף, בפינה העליונה) */
+.install-help-arrow {
+  display: none;
+  position: fixed;
+  top: 6px;
+  left: 10px;
+  z-index: 601;
+  font-size: 54px;
+  line-height: 1;
+  color: #f2c14e;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  pointer-events: none;
+  animation: installArrowBounce 1.1s ease-in-out infinite;
+}
+.install-help-arrow.ltr { left: auto; right: 10px; }
+.install-help-overlay.open .install-help-arrow { display: block; }
+@keyframes installArrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
 .install-help-close {
   position: absolute;
   top: 14px;
@@ -4918,19 +4938,20 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
       </div>
 </header>
 
-<!-- ===== הסבר ידידותי להוספת האתר לשולחן העבודה (מחשב, כשההתקנה האוטומטית לא זמינה) ===== -->
+<!-- ===== הוראות ליצירת קיצור דרך לשולחן העבודה (מחשב) — במקום התקנה כאפליקציה,
+     שנמחקת במחשבי המשרד כשהפרופיל של Chrome מתנקה. חץ מקפץ מצביע על ⋮ של Chrome ===== -->
 <div class="install-help-overlay" id="installHelpOverlay" onclick="closeInstallHelp(event)">
+  <div class="install-help-arrow" id="installHelpArrow" aria-hidden="true">⬆</div>
   <div class="install-help-panel">
     <button type="button" class="install-help-close" onclick="closeInstallHelp()">✕</button>
-    <h3>💻 הוספה לשולחן העבודה</h3>
-    <p>ב-Chrome זה לוקח כמה שניות:</p>
+    <h3>💻 קיצור דרך לשולחן העבודה</h3>
     <ol>
-      <li>לחצו על שלוש הנקודות <b>⋮</b> בפינה העליונה של הדפדפן, ליד שורת הכתובת</li>
+      <li>לחצו על שלוש הנקודות <b>⋮</b> בפינה העליונה של הדפדפן (החץ מראה איפה)</li>
       <li>בחרו <b>"הפעלת Cast, שמירה ושיתוף"</b></li>
-      <li>לחצו <b>"התקנת כל התבניות במקום אחד..."</b> ואז <b>"התקנה"</b></li>
+      <li>לחצו <b>"יצירת קיצור דרך..."</b></li>
+      <li>בחלון שנפתח לחצו <b>"יצירה"</b>, בלי לסמן פתיחה כחלון</li>
     </ol>
-    <p style="font-size:.9em;opacity:.85">לא מופיעה אפשרות התקנה? כנראה שהאתר כבר מותקן אצלכם. חפשו את האייקון בשולחן העבודה או בתפריט התחל.</p>
-    <p>מעכשיו האתר יופיע כאייקון נפרד בשולחן העבודה שלכם, ותוכלו לפתוח אותו בלחיצה אחת בכל פעם 🙂</p>
+    <p>זהו! האייקון יופיע על שולחן העבודה ויפתח את האתר בלחיצה 🙂</p>
   </div>
 </div>
 
@@ -4940,7 +4961,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
 <button type="button" class="ask-card install-card" id="installCard" onclick="showInstallHelp()">
   <span class="ask-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span>
   <span class="ask-body">
-    <span class="ask-title">התקינו את האתר</span>
+    <span class="ask-title">קיצור דרך לאתר</span>
     <span class="ask-sub">ישר לשולחן העבודה <span class="ask-arrow" aria-hidden="true">←</span></span>
   </span>
 </button>
@@ -7869,18 +7890,15 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     if (btn) btn.classList.remove('visible');
   });
 
-  // אם Chrome מאפשר התקנה — הכפתור מקפיץ ישר את חלון ההתקנה. אחרת (כבר מותקן / לא נתמך) — מוצג ההסבר הידני
-  async function showInstallHelp() {
-    umTrack('התקנה: הוספה לשולחן העבודה');
-    if (deferredInstallPrompt) {
-      try {
-        const ev = deferredInstallPrompt;
-        deferredInstallPrompt = null; // אפשר להשתמש בכל אירוע פעם אחת בלבד
-        ev.prompt();
-        const { outcome } = await ev.userChoice;
-        umTrack(outcome === 'accepted' ? 'התקנה: אושרה' : 'התקנה: בוטלה');
-        return;
-      } catch (err) { /* נופלים להסבר הידני */ }
+  // במחשב: במקום התקנה כאפליקציה (נמחקת במחשבי המשרד) — הוראות ליצירת קיצור דרך עם חץ ל-⋮.
+  // ב-Chrome בעברית שלוש הנקודות בפינה השמאלית, בממשק באנגלית — בימנית
+  function showInstallHelp() {
+    umTrack('קיצור דרך: פתיחת הוראות');
+    const arrow = document.getElementById('installHelpArrow');
+    if (arrow) {
+      let rtlUi = true;
+      try { rtlUi = /^(he|iw|ar)/i.test(navigator.language || 'he'); } catch (e) {}
+      arrow.classList.toggle('ltr', !rtlUi);
     }
     const overlay = document.getElementById('installHelpOverlay');
     if (overlay) overlay.classList.add('open');
