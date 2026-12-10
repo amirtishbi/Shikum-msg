@@ -25,13 +25,23 @@ const num = v => (v && typeof v === 'object') ? Number(v.value) : Number(v);
 async function tryBase(base, start, end) {
   const r1 = await fetch(`${base}/share/${SHARE_ID}`, { headers: { accept: 'application/json' } });
   const t1 = await r1.text();
-  log.push(`${base}/share -> ${r1.status} ${t1.slice(0, 1200)}`);
+  log.push(`${base}/share -> ${r1.status} ${t1.slice(0, 60)}`);
   if (!r1.ok) return null;
   let sh; try { sh = JSON.parse(t1); } catch { return null; }
   if (!sh.token || !sh.websiteId) return null;
-  const r2 = await fetch(`${base}/websites/${sh.websiteId}/stats?startAt=${start}&endAt=${end}`, { headers: { 'x-umami-share-token': sh.token, accept: 'application/json' } });
-  const t2 = await r2.text();
-  log.push(`${base}/stats -> ${r2.status} ${t2.slice(0, 200)}`);
+  const variants = [
+    { 'x-umami-share-token': sh.token },
+    { authorization: 'Bearer ' + sh.token },
+    { 'x-umami-share-token': sh.token, authorization: 'Bearer ' + sh.token },
+    { 'x-umami-share-token': sh.token, 'x-umami-share-context': '1' },
+  ];
+  let r2, t2;
+  for (const h of variants) {
+    r2 = await fetch(`${base}/websites/${sh.websiteId}/stats?startAt=${start}&endAt=${end}`, { headers: { ...h, accept: 'application/json' } });
+    t2 = await r2.text();
+    log.push(`${base}/stats [${Object.keys(h).join('+')}] -> ${r2.status} ${t2.slice(0, 200)}`);
+    if (r2.ok) break;
+  }
   if (!r2.ok) return null;
   let st; try { st = JSON.parse(t2); } catch { return null; }
   const n = num(st.pageviews);
