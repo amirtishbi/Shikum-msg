@@ -28,10 +28,19 @@
   .alt { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(31,43,61,0.2); font-size: .9rem; }
   .copy { margin-top: 8px; padding: 9px 16px; border: 1.5px solid rgba(31,43,61,0.25); border-radius: 999px; background: transparent;
     color: var(--navy); font-family: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+  .done { display: none; }
+  body.sent .ask { display: none; }
+  body.sent .done { display: block; }
+  .step-ok { font-size: 1.3rem; font-weight: 900; color: #15803d; margin: 0 0 18px; }
+  .step-next { background: #fff; border: 2px solid var(--gold); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; }
+  .step-next .lbl { font-size: .9rem; font-weight: 800; color: #9a6b12; margin-bottom: 4px; }
+  .step-next .txt { font-size: 1.25rem; font-weight: 900; line-height: 1.4; }
+  .again { padding: 6px 10px; background: none; border: 0; color: #6b7280; font-family: inherit; font-size: .86rem; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
 <main class="card">
+ <div class="ask">
   <div class="ico" aria-hidden="true">📧</div>
   <h1>שולחים לעצמכם את הקישור</h1>
   <p>ככה האתר מחכה לכם במייל במחשב, ומשם שומרים קיצור דרך על שולחן העבודה.</p>
@@ -43,6 +52,16 @@
     מעדיפים להעתיק?
     <br><button type="button" class="copy" id="copyBtn" onclick="copyLink()">העתקת הקישור 🔗</button>
   </div>
+ </div>
+ <div class="done" aria-live="polite">
+  <div class="ico" aria-hidden="true">✅</div>
+  <p class="step-ok">צעד ראשון בוצע בהצלחה!</p>
+  <div class="step-next">
+    <div class="lbl">צעד שני</div>
+    <div class="txt">פתחו את המייל בטרמינל 🖥️</div>
+  </div>
+  <button type="button" class="again" onclick="document.body.classList.remove('sent')">המייל לא נפתח? נסו שוב</button>
+ </div>
 </main>
 <script>
   var SITE = 'https://amirtishbi.github.io/Shikum-msg/';
@@ -53,9 +72,10 @@
     var to = document.getElementById('to').value.trim();
     try { if (to) localStorage.setItem(KEY, to); } catch (e) {}
     var subject = 'הקישור לאתר התבניות';
-    var body = 'הקישור לאתר "כל התבניות במקום אחד":\n' + SITE + '?ref=mail' +
-      '\n\nבמחשב בעבודה: נכנסים לטרמינל ומשם פועלים. פותחים את המייל הזה בתוך הטרמינל, לוחצים על הקישור כדי לפתוח את האתר בכרום, ושומרים קיצור דרך על שולחן העבודה. בצד שמאל של האתר יש כפתור ירוק "קיצור דרך לאתר" שמסביר בדיוק איך עושים את זה (בקיצור: שלוש הנקודות ⋮ למעלה ← שמירה ושיתוף ← יצירת קיצור דרך).\nמעכשיו האתר במרחק לחיצה אחת.';
+    var body = 'יאללה, אתם בצעד האחרון להפוך את האתר לנגיש 🙌\n\n' + SITE + '?ref=mail' +
+      '\n\nבאתר, לחצו על הכפתור הירוק בצד שמאל: "קיצור דרך לאתר".';
     track('קישור למייל: פתיחת מייל');
+    setTimeout(function () { document.body.classList.add('sent'); window.scrollTo(0, 0); }, 600);
     location.href = 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') +
       '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
