@@ -74,7 +74,8 @@
     var subject = 'הקישור לאתר התבניות';
     var body = 'מעולה, שלחו את המייל ופתחו אותו בטרמינל.\n\n' +
       'בטרמינל: לחצו על הקישור לאתר\n' + SITE + '?ref=mail' +
-      '\nובאתר לחצו על הכפתור הירוק בצד שמאל: "קיצור דרך לאתר".';
+      '\nובאתר לחצו על הכפתור הירוק בצד שמאל: "קיצור דרך לאתר", ועקבו אחר ההוראות.' +
+      '\n\nאם יש בעיה, פנו אליי בשמחה.\nאמיר';
     track('קישור למייל: פתיחת מייל');
     setTimeout(function () { document.body.classList.add('sent'); window.scrollTo(0, 0); }, 600);
     location.href = 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') +
