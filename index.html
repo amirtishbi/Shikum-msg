@@ -13667,7 +13667,7 @@ window.closeTrumPrograms = function(){
     { sel: '[data-radial="tools"]', pose: 'point', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, תזכורת ליומן, סכומים ותאריכים מעודכנים, ועוד.' },
     { sel: '#homeNew, #pillNew', pose: 'point', title: 'מה חדש?', text: 'כאן מופיעות ההודעות והכלים שנוספו לאחרונה, כדי שלא תפספסו.' },
     { sel: '#leftStack, #pillJoin', pose: 'point', title: 'אני כאן בשבילכם', text: 'חסרה לכם הודעה? כתבו לי. ורוצים לשמוע ראשונים על כל עדכון? סרקו את הקוד והצטרפו לקבוצת הווצאפ השקטה.' },
-    { pose: 'thumbs', title: 'זהו, אתם מוכנים! 🎉', text: 'אפשר לחזור לסיור בכל רגע דרך הכפתור "מה הולך פה?" למעלה.', next: 'סיימתי', skip: null }
+    { pose: 'thumbs', title: 'זהו, אתם מוכנים! 🎉', text: 'צעד אחרון: שמרו את האתר על שולחן העבודה, והוא יחכה לכם במרחק לחיצה. לחצו כאן 👇', next: 'יצירת קיצור דרך', skip: 'סיימתי', action: 'shortcut' }
   ];
   var STEPS_M = [
     STEPS[0],
@@ -13676,9 +13676,9 @@ window.closeTrumPrograms = function(){
     { sel: '#bottomNavGuides', pose: 'down', title: 'מדריכים למבוטח', text: 'מדריכים מוכנים לשליחה: איך להעלות קבלות, אילו מסמכים צריך, ועוד.' },
     { sel: '#bottomNavTools', pose: 'down', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, תזכורת ליומן, סכומים ותאריכים מעודכנים.' },
     { sel: '.changelog-btn', pose: 'point', title: 'מה הולך פה?', text: 'כאן מחכים העדכונים האחרונים, הסבר על האתר, וגם הסיור הזה, אם תרצו לחזור אליו.' },
-    { pose: 'thumbs', title: STEPS[6].title, text: STEPS[6].text, next: 'הבא', skip: null },
+    { pose: 'thumbs', title: STEPS[6].title, text: 'אפשר לחזור לסיור בכל רגע דרך הכפתור "מה הולך פה?" למעלה.', next: 'הבא', skip: null },
     /* חלון אחרון בטלפון: המלצה חמה לפתוח את האתר גם במחשב במשרד */
-    { pose: 'wave', title: 'נתראה גם במשרד? 💻', text: 'בטלפון אני חמוד, אבל במחשב אני ממש מבריק. פתחו את האתר במחשב בעבודה, והתשובות למבוטחים ייצאו מהר יותר ממה שעצלן מספיק למצמץ.', next: 'סגור, נתראה במשרד!', skip: null }
+    { pose: 'wave', title: 'נתראה גם במשרד? 💻', text: 'בטלפון אני חמוד, אבל במחשב אני ממש מבריק. שלחו לעצמכם את הקישור למייל, פתחו אותו במחשב בעבודה, והתשובות למבוטחים ייצאו מהר יותר ממה שעצלן מספיק למצמץ.', next: 'שליחת הקישור לעצמי', skip: 'אולי אחר כך', action: 'mail' }
   ];
   var DESK_STEPS = STEPS;
   window.slothPose = POSE;   /* משמש גם את חלון הסופ"ש */
@@ -13786,18 +13786,26 @@ window.closeTrumPrograms = function(){
   };
   window.tourNext = function () {
     if (i === 0) umTrack('סיור: התחלה', { from: 'הצעה ראשונה' });
-    if (i >= STEPS.length - 1) { tourEnd('finish'); return; }
+    if (i >= STEPS.length - 1) {
+      var act = STEPS[i].action;
+      tourEnd('finish', act);
+      /* סוף הסיור: במחשב — הוראות קיצור הדרך; בטלפון — שליחת הקישור לעצמי במייל */
+      if (act === 'shortcut' && typeof showInstallHelp === 'function') setTimeout(showInstallHelp, 250);
+      else if (act === 'mail') location.href = 'mail.html?ref=tour';
+      return;
+    }
     i++; render(true);
   };
-  window.tourEnd = function (how) {
+  window.tourEnd = function (how, act) {
     mark();
+    if (how === 'skip' && i === STEPS.length - 1) how = 'finish';   /* "סיימתי"/"אולי אחר כך" בחלון האחרון = סיום */
     document.body.classList.remove('tour-on');
     window.removeEventListener('resize', place);
-    if (how === 'finish') umTrack('סיור: סיום');
+    if (how === 'finish') umTrack('סיור: סיום', act ? { action: act === 'mail' ? 'שליחת קישור' : 'קיצור דרך' } : undefined);
     else if (i > 0) umTrack('סיור: דילוג', { step: i });
 
     /* טלפון: אחרי הסיור (סיום או דילוג) — הזמנה לקבוצת הוואטסאפ השקטה, לא משנה כמה זמן הסיור לקח */
-    if (!desk()) setTimeout(function () { if (typeof waShow === 'function') waShow(false); }, 2000);
+    if (!desk() && act !== 'mail') setTimeout(function () { if (typeof waShow === 'function') waShow(false); }, 2000);
   };
   document.addEventListener('keydown', function (e) {
     if (!document.body.classList.contains('tour-on')) return;
