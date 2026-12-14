@@ -13546,8 +13546,8 @@ function drawerHTML(p,withX){
         ${fact(IC.clock,'משך התוכנית',p.duration)}
         ${fact(IC.pin,'מקום ההכשרה',p.location)}
       </div>
-      ${p.url?`<button class="t-copybtn"><svg viewBox="0 0 24 24">${IC.copy}</svg><span>העתקת טקסט למבוטח</span></button>
-      <a class="dr-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><svg class="g" viewBox="0 0 24 24">${IC.globe}</svg><span>לאתר הרשמי של התוכנית</span><svg class="e" viewBox="0 0 24 24">${IC.ext}</svg></a>`:''}
+      <button class="t-copybtn"><svg viewBox="0 0 24 24">${IC.copy}</svg><span>העתקת טקסט למבוטח</span></button>
+      ${p.url?`<a class="dr-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><svg class="g" viewBox="0 0 24 24">${IC.globe}</svg><span>לאתר הרשמי של התוכנית</span><svg class="e" viewBox="0 0 24 24">${IC.ext}</svg></a>`:''}
       ${p.population?`<div class="block"><div class="block-l">אוכלוסיית היעד</div><p>${esc(p.population)}</p></div>`:''}
       ${p.goal?`<div class="block"><div class="block-l">מטרת התוכנית</div><p>${esc(p.goal)}</p></div>`:''}
       ${withX?'':`<details class="tm-prev"><summary>תצוגה מקדימה של ההודעה שתועתק למבוטח</summary><div class="tm-prev-t">${esc(buildClientText(p))}</div></details>`}
