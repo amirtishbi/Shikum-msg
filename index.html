@@ -8821,12 +8821,17 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         return -1;
       };
       let score = 0, reason = '', kwHit = '', hitCount = 0;
-      let inTitle = false, inSub = false, inKw = false;
+      let inTitle = false, inSub = false, inKw = false, phraseHit = false;
       if (title.indexOf(q) === 0 || titleL.indexOf(qL) === 0) { score += 120; inTitle = true; }
       else if (title.includes(q) || titleL.includes(qL)) { score += 100; inTitle = true; }
       else if (words.length > 1 && ((nsub + ' ' + catText).includes(q) || (subL + ' ' + catL).includes(qL))) { score += 70; inSub = true; }
       else if (words.length > 1 && (head.includes(q) || headL.includes(qL))) { score += 70; inSub = true; }
-      else if (words.length > 1 && (nbody.includes(q) || nkw.join(' ').includes(q))) score += 45; /* הביטוי המלא ברצף (בטקסט או במילות המפתח) גובר על מילה בודדת בכותרת */
+      else if (words.length > 1 && (nbody.includes(q) || nkw.join(' ').includes(q))) {
+        /* הביטוי המלא ברצף (בטקסט או במילות המפתח) גובר על מילה בודדת בכותרת */
+        score += 45; phraseHit = true;
+        /* הביטוי פותח שורה/סעיף ("• מערכת שעות...") — ההודעה עוסקת בו ישירות, לא רק מזכירה אותו בדרך אגב */
+        if (bodyText.split('\n').some(function (ln) { return sNorm(ln).replace(/^[^a-z0-9\u05d0-\u05ea]+/, '').indexOf(q) === 0; })) score += 10;
+      }
       words.forEach(function (w) {
         const ws = sStem(w);
         let ws2 = 0;
@@ -8839,6 +8844,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
           if (ki !== -1) { ws2 = 12; inKw = true; if (!kwHit) kwHit = rawKw[ki] || nkw[ki]; }
           else if (nbody.includes(w)) ws2 = 4; /* בטקסט עצמו — רק התאמה מדויקת (כתיב רופף יוצר רעש) */
         }
+        if (phraseHit && ws2 && ws2 <= 12) ws2 = 4; /* הביטוי כבר נספר — מילות מפתח לא מוסיפות עליו */
         if (ws2) { score += ws2; hitCount++; if (ws2 > 4 && nbody.includes(w)) score += 1; /* שובר שוויון: המילה מופיעה גם בטקסט */ }
       });
       if (hitCount && hitCount < words.length) score = Math.round(score * 0.35); /* לא כל המילים נמצאו — יורד למטה */
