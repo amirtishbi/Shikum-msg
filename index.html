@@ -8861,6 +8861,12 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     });
 
     matches.sort((a, b) => b.score - a.score);
+    /* חיפוש של כמה מילים: כשיש תוצאות חזקות, מסננים את ה"זנב" — כרטיסים שרק מזכירים מילה אחת בדרך אגב
+       (למשל "שכר לימוד" לא יביא את "שכר טרחה" או "שכר דירה") */
+    if (words.length > 1 && matches.length && matches[0].score >= 40) {
+      const minScore = matches[0].score * 0.1;
+      for (let i = matches.length - 1; i >= 0; i--) { if (matches[i].score < minScore) matches.splice(i, 1); }
+    }
 
     /* הסרת כפילויות — אותה הודעה שמופיעה בכמה תת-קטגוריות (למשל "הקרן לנפגעי טרור") תוצג פעם אחת */
     const _seen = {};
