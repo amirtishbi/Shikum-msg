@@ -3864,6 +3864,14 @@ body.trum-lock { overflow: hidden; }
 .tm-tile-n { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
 .tm-tile-c { font-size: 0.75rem; color: var(--ink-soft); }
 .tm-all { display: block; width: 100%; margin-top: 12px; padding: 13px; border-radius: 14px; border: 1.5px dashed var(--rule-strong); background: none; color: var(--navy); font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+.tm-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; margin: 0 -14px 4px; padding-inline: 14px; scrollbar-width: none; }
+.tm-chips::-webkit-scrollbar { display: none; }
+.tm-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--rule-strong); background: var(--paper-card); color: var(--ink); font-weight: 700; font-size: 0.88rem; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+.tm-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--ct); }
+.tm-chip b { font-weight: 600; font-size: 0.75rem; color: var(--ink-soft); }
+.tm-chip.on { background: var(--ct); border-color: var(--ct); color: #fff; }
+.tm-chip.on i { background: #fff; }
+.tm-chip.on b { color: rgba(255,255,255,0.85); }
 .tm-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .tm-count { font-size: 0.85rem; color: var(--ink-soft); }
 .tm-reg { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--rule-strong); background: var(--paper-card); color: var(--navy); font-weight: 700; font-size: 0.85rem; }
@@ -3889,6 +3897,50 @@ body.trum-lock { overflow: hidden; }
   .tm-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tm-row:hover { background: var(--paper); border-color: var(--rule-strong); }
   .tm-all { max-width: 320px; margin-inline: auto; }
+  .tm-bar, .tm-search, .tm-body { max-width: 1360px; }
+  .tm-body { display: grid; grid-template-columns: 215px minmax(0,370px) minmax(0,1fr); column-gap: 18px; align-items: start; padding-bottom: 24px; }
+  .tm-chips { grid-column: 1; grid-row: 1 / span 3; position: sticky; top: 150px; flex-direction: column; gap: 2px; overflow: visible; margin: 0; padding: 8px; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 16px; }
+  .tm-chip { width: 100%; justify-content: flex-start; border: none; border-radius: 10px; padding: 8px 10px; background: none; font-size: 0.88rem; white-space: normal; text-align: start; line-height: 1.3; }
+  .tm-chip b { margin-inline-start: auto; }
+  .tm-chip:hover { background: var(--paper); }
+  .tm-chip.on:hover { background: var(--ct); }
+  .tm-tools { grid-column: 2; grid-row: 1; }
+  .tm-body > .tm-list, .tm-body > .tm-empty { grid-column: 2; grid-row: 2; }
+  .tm-body .tm-list { display: flex; flex-direction: column; gap: 6px; }
+  .tm-row { padding: 11px 13px; }
+  .tm-row-n { font-size: 0.95rem; }
+  .tm-row.sel { background: var(--paper); border-color: var(--ct); box-shadow: inset 0 0 0 1px var(--ct); }
+  .tm-detail { grid-column: 3; grid-row: 1 / span 3; position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow-y: auto; background: var(--paper-card); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 2px 10px rgba(43,38,32,0.06); }
+  .tm-detail .dr-top { padding: 20px 24px 16px; }
+  .tm-detail .dr-top h2 { font-size: 24px; padding: 0; }
+  .tm-detail .dr-body { display: flex; flex-direction: column; padding: 18px 24px 22px; overflow: visible; }
+  .tm-detail .t-copybtn { order: -3; margin-bottom: 10px; }
+  .tm-detail .dr-link { order: -2; margin-bottom: 18px; background: none; color: var(--navy); border: 1.5px solid var(--rule-strong); box-shadow: none; }
+  .tm-detail .dr-link .g, .tm-detail .dr-link .e { stroke: var(--navy); }
+  .tm-detail .dr-link:hover { background: var(--paper); transform: none; }
+  .tm-detail .dr-facts { order: -1; }
+  .tm-detail .block p { font-size: 15.5px; line-height: 1.7; }
+  .tm-detail .t-copybtn { align-self: flex-start; width: auto; padding: 9px 18px; font-size: 14.5px; border-radius: 10px; box-shadow: none; }
+  .tm-detail .dr-link { align-self: flex-start; padding: 8px 14px; font-size: 13.5px; border-radius: 10px; gap: 8px; }
+  .tm-pick { flex: none; width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--rule-strong); background: var(--paper-card); display: grid; place-items: center; cursor: pointer; transition: background .12s, border-color .12s; }
+  .tm-pick:hover { border-color: var(--navy); }
+  .tm-pick.on { background: var(--navy); border-color: var(--navy); }
+  .tm-pick.on::after { content: ''; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px,-1px); }
+  .tm-picks { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 140%); z-index: 70; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; background: var(--navy); color: #f3efe4; border-radius: 14px; box-shadow: 0 10px 30px rgba(17,23,34,0.35); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .25s cubic-bezier(.22,.75,.28,1), opacity .2s, visibility .25s; }
+  .tm-picks.open { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; }
+  .tm-picks-n { font-weight: 700; font-size: 0.92rem; padding-inline-end: 4px; }
+  .tm-picks-copy { border: none; border-radius: 10px; padding: 9px 16px; background: var(--stamp-red); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .tm-picks-copy.ok { background: var(--cat-studies); }
+  .tm-picks-clear { border: 1.5px solid rgba(243,239,228,0.35); border-radius: 10px; padding: 8px 12px; background: none; color: #f3efe4; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+  .tm-disc { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(20,18,14,.5); }
+  .tm-disc.open { display: flex; }
+  .tm-disc-card { width: min(520px, 92vw); background: var(--paper-card); border-radius: 18px; padding: 26px 28px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .tm-disc-t { font-weight: 800; font-size: 1.3rem; color: var(--ink); margin-bottom: 14px; }
+  .tm-disc-note { background: rgba(194,111,10,0.1); color: var(--cat-routing); border-radius: 12px; padding: 15px 17px; font-size: 17px; line-height: 1.65; font-weight: 600; }
+  .tm-disc-ok { display: block; margin: 20px 0 0 auto; margin-inline: auto 0; border: none; border-radius: 11px; padding: 11px 22px; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .tm-prev { margin: 4px 0 12px; border: 1px solid var(--rule); border-radius: 11px; background: var(--paper); }
+  .tm-prev summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 0.88rem; color: var(--navy); }
+  .tm-prev-t { white-space: pre-wrap; padding: 0 14px 14px; font-size: 14px; line-height: 1.65; color: var(--ink); }
 }
 @media (hover: none) and (pointer: coarse), (max-width: 699px) {
   .trum-drawer { width: 100vw; }
@@ -13461,12 +13513,11 @@ drawer.addEventListener('click',e=>{ const cb=e.target.closest('.t-copybtn');
   if(cb && curProg) copyClientText(curProg, cb); });
 function fact(icon,label,val){ if(!val)return'';
   return `<div class="fact full"><div class="fl"><svg viewBox="0 0 24 24">${icon}</svg>${label}</div><div class="fv">${esc(val)}</div></div>`; }
-function openDrawer(p){
-  curProg=p;
+function drawerHTML(p,withX){
   const t=META[p.category].t;
-  drawer.innerHTML=`
+  return `
     <div class="dr-top">
-      <button class="dr-x" id="trum-drx" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${IC.x}</svg></button>
+      ${withX?`<button class="dr-x" id="trum-drx" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${IC.x}</svg></button>`:''}
       <span class="dr-cat" style="background:${t}"><svg viewBox="0 0 24 24">${META[p.category].i}</svg>${esc(p.category)}</span>
       <h2 id="trum-drTitle">${esc(p.name)}</h2>
       ${p.tags.length?`<div class="dr-tags">${p.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
@@ -13480,8 +13531,8 @@ function openDrawer(p){
       <button class="t-copybtn"><svg viewBox="0 0 24 24">${IC.copy}</svg><span>העתקת טקסט למבוטח</span></button>`:''}
       ${p.population?`<div class="block"><div class="block-l">אוכלוסיית היעד</div><p>${esc(p.population)}</p></div>`:''}
       ${p.goal?`<div class="block"><div class="block-l">מטרת התוכנית</div><p>${esc(p.goal)}</p></div>`:''}
-      <div class="dr-note"><svg viewBox="0 0 24 24">${IC.info}</svg>
-        <span>לנתונים המלאים, לחוזרים ולפרטי ההתקשרות — ראו את קובץ המקור של ריכוז התוכניות.</span></div>
+      ${withX?'':`<details class="tm-prev"><summary>תצוגה מקדימה של ההודעה שתועתק למבוטח</summary><div class="tm-prev-t">${esc(buildClientText(p))}</div></details>`}
+
       <div class="dr-report">
         <div class="dr-report-h"><svg viewBox="0 0 24 24">${IC.flag}</svg>מצאתם אי-דיוק? דווחו לאמיר</div>
         <div class="dr-report-btns">
@@ -13490,6 +13541,10 @@ function openDrawer(p){
         </div>
       </div>
     </div>`;
+}
+function openDrawer(p){
+  curProg=p;
+  drawer.innerHTML=drawerHTML(p,true);;
   drawer.classList.add('open');scrim.classList.add('open');
   document.getElementById('trum-drx').onclick=closeDrawer;drawer.querySelector('.dr-body').scrollTop=0;
 }
@@ -13528,31 +13583,72 @@ function tmMatch(p){
 function tmShortLoc(l){ l=(l||'').replace(/\s+/g,' ').trim(); return l.length>38? l.slice(0,36)+'…' : l; }
 function tmRow(p,i){
   const sub=[p.tags.join(' · '), tmShortLoc(p.location)].filter(Boolean).join(' · ');
-  return `<button type="button" class="tm-row" style="--ct:${META[p.category].t}" data-i="${i}"><span class="tm-row-t"><span class="tm-row-n">${esc(p.name)}</span>${sub?`<span class="tm-row-s">${esc(sub)}</span>`:''}</span>${CHEV}</button>`;
+  return `<button type="button" class="tm-row" style="--ct:${META[p.category].t}" data-i="${i}">${tmDesk.matches?`<span class="tm-pick${tm.picks.has(i)?' on':''}" role="checkbox" aria-checked="${tm.picks.has(i)}" aria-label="בחירה להעתקה משותפת" title="בחירה להעתקה של כמה תוכניות יחד"></span>`:''}<span class="tm-row-t"><span class="tm-row-n">${esc(p.name)}</span>${sub?`<span class="tm-row-s">${esc(sub)}</span>`:''}</span>${CHEV}</button>`;
+}
+const tmDesk=window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)');
+tm.sel=null; tm.picks=new Set();
+function tmPicksBar(){
+  let bar=document.getElementById('tmPicks');
+  if(!bar){ bar=document.createElement('div'); bar.id='tmPicks'; bar.className='tm-picks';
+    document.getElementById('trumOverlay').appendChild(bar);
+    bar.addEventListener('click',e=>{
+      if(e.target.closest('.tm-picks-clear')){tm.picks.clear();tmRender();return;}
+      const cb=e.target.closest('.tm-picks-copy'); if(cb) tmCopyMany(cb);
+    }); }
+  const n=tm.picks.size;
+  bar.classList.toggle('open', n>0);
+  if(n) bar.innerHTML=`<span class="tm-picks-n">${n===1?'נבחרה תוכנית אחת':'נבחרו '+n+' תוכניות'}</span><button type="button" class="tm-picks-copy"><span>${n===1?'העתקת התוכנית למבוטח':'העתקת '+n+' התוכניות למבוטח'}</span></button><button type="button" class="tm-picks-clear">ניקוי</button>`;
+}
+function tmCopyMany(btn){
+  const progs=[...tm.picks].map(i=>DATA[i]);
+  const END='אפשר ליצור קשר עם התוכנית לקבלת פרטים נוספים ולשאלות.';
+  const parts=progs.map(p=>buildClientText(p).replace('\n\n'+END,'').trim());
+  const text=(progs.length>1?'מצורפות תוכניות טרום שיקום שיכולות להתאים לך:\n\n':'')+parts.join('\n\n―――――\n\n')+'\n\n'+(progs.length>1?'אפשר ליצור קשר עם כל אחת מהתוכניות לקבלת פרטים נוספים ולשאלות.':END);
+  try { umTrack('העתקה: כמה תוכניות טרום שיקום', { count: progs.length, programs: progs.map(p=>String(p.name||'').replace(/"/g,'').trim()).join(' | ').slice(0,200) }); } catch (e) {}
+  const span=btn.querySelector('span'); const orig=span.textContent;
+  const done=(ok)=>{ span.textContent= ok?'הועתק ✓':'העתקה נכשלה'; btn.classList.toggle('ok',ok); setTimeout(()=>{ span.textContent=orig; btn.classList.remove('ok'); },1900); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(()=>done(true)).catch(()=>fallbackCopy(text,done)); } else fallbackCopy(text,done);
+}
+window._trumDisclaimer=function(){
+  if(!tmDesk.matches) return;
+  let d=document.getElementById('tmDisc');
+  if(!d){ d=document.createElement('div'); d.id='tmDisc'; d.className='tm-disc';
+    d.innerHTML='<div class="tm-disc-card" role="dialog" aria-modal="true" aria-labelledby="tmDiscT"><div class="tm-disc-t" id="tmDiscT">לפני שמתחילים</div><div class="tm-disc-note">הכלי מרכז את עיקרי המידע על התוכניות. לנתונים המלאים, לחוזרים ולפרטי ההתקשרות — ראו את קובץ המקור של ריכוז התוכניות.</div><button type="button" class="tm-disc-ok">הבנתי, ממשיכים</button></div>';
+    document.getElementById('trumOverlay').appendChild(d);
+    d.querySelector('.tm-disc-ok').onclick=()=>d.classList.remove('open'); }
+  d.classList.add('open'); setTimeout(()=>{try{d.querySelector('.tm-disc-ok').focus();}catch(e){}},50);
+};
+function tmShowDetail(){
+  const box=document.getElementById('tmDetail'); if(!box) return;
+  box.innerHTML = tm.sel==null ? '<div class="tm-empty">בחרו תוכנית מהרשימה</div>' : drawerHTML(DATA[tm.sel],false);
+  box.scrollTop=0;
+  tmBody.querySelectorAll('.tm-row').forEach(r=>r.classList.toggle('sel',+r.dataset.i===tm.sel));
 }
 function tmRender(){
-  const searching=!!tm.q.trim();
-  if(tm.view==='home' && !searching){
-    tmTitle.innerHTML='תוכניות טרום שיקום<small>ריכוז ארצי · מעודכן אוגוסט 2025</small>';
-    tmBody.innerHTML='<p class="tm-hint">בוחרים אוכלוסייה, ואז תוכנית — ומעתיקים את הפרטים למבוטח.</p><div class="tm-grid">'+
-      cats.map(c=>{const n=DATA.filter(p=>p.category===c).length;
-        return `<button type="button" class="tm-tile" style="--ct:${META[c].t}" data-c="${esc(c)}"><span class="tm-ic"><svg viewBox="0 0 24 24">${META[c].i}</svg></span><span class="tm-tile-n">${esc(c)}</span><span class="tm-tile-c">${n===1?'תוכנית אחת':n+' תוכניות'}</span></button>`;}).join('')+
-      `</div><button type="button" class="tm-all" data-all="1">כל ${DATA.length} התוכניות</button>`;
-    return;
-  }
-  tmTitle.innerHTML = '<button type="button" class="tm-crumb" data-home="1">תוכניות טרום שיקום <span>‹</span></button><div>'+(searching ? 'תוצאות חיפוש' : esc(tm.cat||'כל התוכניות'))+'</div>';
+  tmTitle.innerHTML='תוכניות טרום שיקום<small>ריכוז ארצי · מעודכן אוגוסט 2025</small>';
   const list=DATA.map((p,i)=>({p,i})).filter(o=>tmMatch(o.p));
+  const chip=(c,label,n,color)=>`<button type="button" class="tm-chip${(tm.cat||'')===c?' on':''}" data-c="${esc(c)}" style="--ct:${color}"><i></i>${esc(label)}<b>${n}</b></button>`;
+  const chips='<div class="tm-chips">'+chip('','הכל',DATA.length,'var(--navy)')+
+    cats.map(c=>chip(c,c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div>';
   const regOpts='<option value="">כל הארץ</option>'+regs.map(r=>`<option value="${esc(r)}"${r===tm.reg?' selected':''}>${esc(r)}</option>`).join('');
-  tmBody.innerHTML=`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
+  tmBody.innerHTML=chips+`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
     <label class="tm-reg${tm.reg?' on':''}">📍 ${esc(tm.reg||'כל הארץ')}<select id="tmReg" aria-label="אזור">${regOpts}</select></label></div>`+
-    (list.length? `<div class="tm-list">${list.map(o=>tmRow(o.p,o.i)).join('')}</div>` : '<div class="tm-empty">לא נמצאו תוכניות. נסו מילה אחרת או "כל הארץ".</div>');
+    (list.length? `<div class="tm-list">${list.map(o=>tmRow(o.p,o.i)).join('')}</div>` : '<div class="tm-empty">לא נמצאו תוכניות. נסו מילה אחרת, "הכל" או "כל הארץ".</div>')+
+    (tmDesk.matches? '<div class="tm-detail" id="tmDetail"></div>' : '');
   const sel=document.getElementById('tmReg');
   sel.onchange=()=>{tm.reg=sel.value;tmRender();};
+  if(tmDesk.matches){
+    if(!list.some(o=>o.i===tm.sel)) tm.sel=list.length?list[0].i:null;
+    tmShowDetail();
+    tmPicksBar();
+  }
 }
 tmBody.addEventListener('click',e=>{
-  const t=e.target.closest('.tm-tile'); if(t){tm.view='list';tm.cat=t.dataset.c;tmRender();document.getElementById('trumOverlay').scrollTop=0;return;}
-  if(e.target.closest('.tm-all')){tm.view='list';tm.cat=null;tmRender();document.getElementById('trumOverlay').scrollTop=0;return;}
-  const r=e.target.closest('.tm-row'); if(r) openDrawer(DATA[+r.dataset.i]);
+  const ch=e.target.closest('.tm-chip'); if(ch){tm.cat=ch.dataset.c||null;tmRender();return;}
+  const pk=e.target.closest('.tm-pick'); if(pk){const i=+pk.closest('.tm-row').dataset.i; tm.picks.has(i)?tm.picks.delete(i):tm.picks.add(i); pk.classList.toggle('on',tm.picks.has(i)); pk.setAttribute('aria-checked',tm.picks.has(i)); tmPicksBar(); return;}
+  const cb=e.target.closest('.tm-detail .t-copybtn'); if(cb && tm.sel!=null){copyClientText(DATA[tm.sel],cb);return;}
+  const r=e.target.closest('.tm-row'); if(!r) return;
+  if(tmDesk.matches){tm.sel=+r.dataset.i;tmShowDetail();} else openDrawer(DATA[+r.dataset.i]);
 });
 tmTitle.addEventListener('click',e=>{
   if(!e.target.closest('.tm-crumb')) return;
@@ -13560,7 +13656,7 @@ tmTitle.addEventListener('click',e=>{
 });
 document.getElementById('tmClose').onclick=()=>window.closeTrumPrograms();
 tmQ.addEventListener('input',()=>{tm.q=tmQ.value;tmRender();});
-window._trumMReset=function(){tm.view='home';tm.cat=null;tm.reg='';tm.q='';tmQ.value='';tmRender();};
+window._trumMReset=function(){if(tm.picks)tm.picks.clear();var pb=document.getElementById('tmPicks');if(pb)pb.classList.remove('open');tm.view='home';tm.cat=null;tm.reg='';tm.q='';tmQ.value='';tmRender();};
 tmRender();
 
 
@@ -13574,6 +13670,7 @@ window.openTrumPrograms = function(){
   try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('כלי: תוכניות טרום שיקום'); } catch (e) {}
   ov.scrollTop = 0;
   if (window._trumMReset) window._trumMReset();
+  if (window._trumDisclaimer) window._trumDisclaimer();
   var q = document.getElementById('tmQ');
   var isPhone = window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches;
   if(q && !isPhone){ try{ q.focus(); }catch(e){} }
