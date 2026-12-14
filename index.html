@@ -396,6 +396,12 @@ body.search-mode .join-banner { display: none !important; }
   .sr-top .sr-title { flex: 1 1 calc(100% - 60px); }
   .sr-top .sr-acts { margin-inline-start: auto; }
 }
+/* משוב על תוצאת חיפוש — "לא קשור" (דצמ' 2026) */
+.sr-fb-row { display: flex; justify-content: flex-end; padding: 2px 0 4px; }
+.sr-bad { border: none; background: none; padding: 3px 6px; font-family: 'Heebo', sans-serif; font-size: 0.72rem; font-weight: 600; color: #a39a8a; cursor: pointer; border-radius: 6px; }
+.sr-bad:hover { color: #b3453b; background: color-mix(in srgb, #b3453b 8%, transparent); }
+.sr-bad.done { color: var(--ink-soft); cursor: default; background: none; }
+.sr-card.sr-marked { opacity: 0.6; }
 .sr-none { text-align: center; color: var(--ink-soft); padding: 34px 20px 40px; max-width: 540px; margin: 0 auto; }
 .sr-none .big { font-size: 2.6rem; }
 .sr-none p { margin: 10px 0 0; line-height: 1.55; }
@@ -8302,7 +8308,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
 
   function searchNoResultsWa() {
     const query = document.getElementById('searchInput')?.value || '';
-    umTrackNav('חיפוש · כתבו לאמיר: ' + query);
+    umTrackNav('חיפוש-לא מצאתי: ' + query, { 'חיפוש': query });
     const text = `שלום אמיר, חיפשתי "${query}" בכלי ולא מצאתי. אפשר להוסיף הודעה כזו?`;
     if (isDesktopDevice()) { openMailToAmir('', ''); return; }
     openMailToAmir('בקשה להוספת הודעה', text);
@@ -8683,8 +8689,33 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   }
 
   /* העתקה מתוצאת חיפוש — לאחר ההעתקה חוזרים למסך הבית (אישור ההעתקה עדיין מוצג) */
+  /* מילת החיפוש הנוכחית ומיקום התוצאה ברשימה — לאירועי משוב ב-Umami */
+  function srCtx(el) {
+    var c = el && el.closest ? el.closest('.sr-card') : null;
+    return { 'חיפוש': (document.getElementById('searchInput')?.value || '').trim(), 'מיקום': c && c.dataset.pos ? Number(c.dataset.pos) : 0 };
+  }
+  /* "לא קשור" — נרשם פעם אחת לכל מכשיר לכל צירוף חיפוש+הודעה */
+  function srMarkBad(id, btn) {
+    var ctx = srCtx(btn);
+    var key = 'sr_bad|' + sNorm(ctx['חיפוש']) + '|' + id;
+    var seen = false;
+    try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (e) {}
+    if (!seen) umTrack('חיפוש-לא קשור: ' + cardTitleOf(id), ctx);
+    btn.textContent = 'תודה, נרשם ✓';
+    btn.classList.add('done');
+    btn.disabled = true;
+    var c = btn.closest('.sr-card'); if (c) c.classList.add('sr-marked');
+  }
+  function srBadDone(id) {
+    try { return !!localStorage.getItem('sr_bad|' + sNorm((document.getElementById('searchInput')?.value || '').trim()) + '|' + id); } catch (e) { return false; }
+  }
+  function srBadRow(id) {
+    var done = srBadDone(id);
+    return '<div class="sr-fb-row"><button type="button" class="sr-bad' + (done ? ' done' : '') + '"' + (done ? ' disabled' : '')
+      + ' title="התוצאה לא קשורה לחיפוש" onclick="event.stopPropagation(); srMarkBad(\'' + id + '\', this)">' + (done ? 'סומן כלא קשור ✓' : '✕ לא קשור') + '</button></div>';
+  }
   async function srCopyMsg(id, btn) {
-    umTrack('מחיפוש · העתקה: ' + cardTitleOf(id));
+    umTrack('חיפוש-העתקה: ' + cardTitleOf(id), srCtx(btn));
     try { await copyMsg(id, btn); } catch (e) {}
     setTimeout(srExitToHome, 600);
   }
@@ -8914,7 +8945,9 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       toolHits.filter(toolStrong).forEach(function (t) { html += toolHtml(t); });
       const weakTools = toolHits.filter(function (t) { return !toolStrong(t); });
       let weakDone = !weakTools.length;
+      let srPos = 0;
       matches.forEach(m => {
+        srPos++;
         if (!weakDone && m.score < 30) { weakTools.forEach(function (t) { html += toolHtml(t); }); weakDone = true; }
         const ci = srCatInfo(m.card);
         /* שיקום מקצועי — מציגים רק את שם הקטגוריה בלי תת; באיבה כן מראים תת */
@@ -8931,7 +8964,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
 
         if (m.dynamic) {
           /* הודעה דינמית — נבנית לפי בחירה; לא מעתיקים טקסט סטטי אלא פותחים את ההודעה למילוי */
-          html += '<div class="sr-card sr-card-dyn" style="--rc:' + ci.color + '">'
+          html += '<div class="sr-card sr-card-dyn" data-pos="' + srPos + '" style="--rc:' + ci.color + '">'
             + '<div class="sr-head" onclick="srOpenCard(\'' + m.bodyId + '\')">'
               + '<div class="sr-top">'
                 + '<span class="sr-dyn-ico">✏️</span>'
@@ -8944,6 +8977,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
             + '<div class="card-footer">'
               + '<button class="copy-btn sr-open-btn" onclick="srOpenCard(\'' + m.bodyId + '\')">' + SR_SVG_EDIT + '<span class="btn-label">פתח לבחירה</span></button>'
             + '</div>'
+            + srBadRow(m.bodyId)
           + '</div>';
           return;
         }
@@ -8951,9 +8985,9 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         const fullText = escHtml((m.bodyText || '').replace(/\s+$/, ''));
         const srActs = '<span class="sr-acts">'
           + '<button class="quick-btn quick-copy sr-q" title="העתקה" aria-label="העתקה" onclick="event.stopPropagation(); srCopyMsg(\'' + m.bodyId + '\', this)">' + SR_SVG_COPY + '</button>'
-          + '<button class="quick-btn quick-wa sr-q" title="שליחה בוואטסאפ" aria-label="שליחה בוואטסאפ" onclick="event.stopPropagation(); umTrackNav(\'מחיפוש · וואטסאפ: \' + cardTitleOf(\'' + m.bodyId + '\')); sendWhatsapp(\'' + m.bodyId + '\')">' + SR_SVG_WA + '</button>'
+          + '<button class="quick-btn quick-wa sr-q" title="שליחה בוואטסאפ" aria-label="שליחה בוואטסאפ" onclick="event.stopPropagation(); umTrackNav(\'חיפוש-וואטסאפ: \' + cardTitleOf(\'' + m.bodyId + '\'), srCtx(this)); sendWhatsapp(\'' + m.bodyId + '\')">' + SR_SVG_WA + '</button>'
           + '</span>';
-        html += '<div class="sr-card" style="--rc:' + ci.color + '">'
+        html += '<div class="sr-card" data-pos="' + srPos + '" style="--rc:' + ci.color + '">'
           + '<div class="sr-head" onclick="srToggle(this)">'
             + '<div class="sr-top">'
               + SR_SVG_CHEV
@@ -8967,6 +9001,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
           + '<div class="sr-full">' + fullText + '</div>'
           /* כשההודעה פתוחה — אותם כפתורים גם בתחתית, בלי לגלול למעלה */
           + '<div class="sr-bottom-acts">' + srActs + '</div>'
+          + srBadRow(m.bodyId)
         + '</div>';
       });
       if (!weakDone) weakTools.forEach(function (t) { html += toolHtml(t); });
