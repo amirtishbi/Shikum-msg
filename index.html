@@ -8821,7 +8821,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         return -1;
       };
       let score = 0, reason = '', kwHit = '', hitCount = 0;
-      let inTitle = false, inSub = false, inKw = false, phraseHit = false;
+      let inTitle = false, inSub = false, inKw = false, phraseHit = false, strongWord = false;
       if (title.indexOf(q) === 0 || titleL.indexOf(qL) === 0) { score += 120; inTitle = true; }
       else if (title.includes(q) || titleL.includes(qL)) { score += 100; inTitle = true; }
       else if (words.length > 1 && ((nsub + ' ' + catText).includes(q) || (subL + ' ' + catL).includes(qL))) { score += 70; inSub = true; }
@@ -8845,8 +8845,10 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
           else if (nbody.includes(w)) ws2 = 4; /* בטקסט עצמו — רק התאמה מדויקת (כתיב רופף יוצר רעש) */
         }
         if (phraseHit && ws2 && ws2 <= 12) ws2 = 4; /* הביטוי כבר נספר — מילות מפתח לא מוסיפות עליו */
+        if (ws2 && ws2 !== 18 && ws2 > 4) strongWord = true; /* מילה שנמצאה בשם/תת-קטגוריה/מילות מפתח (לא רק שם הקטגוריה או אזכור בטקסט) */
         if (ws2) { score += ws2; hitCount++; if (ws2 > 4 && nbody.includes(w)) score += 1; /* שובר שוויון: המילה מופיעה גם בטקסט */ }
       });
+      if (words.length > 1 && !phraseHit && !strongWord && score < 100) score = Math.round(score * 0.35); /* רק קטגוריה + אזכור בדרך אגב ("קבלות איבה" → כרטיס איבה שמזכיר קבלה) — יורד */
       if (hitCount && hitCount < words.length) score = Math.round(score * 0.35); /* לא כל המילים נמצאו — יורד למטה */
       if (!hitCount && score) hitCount = 1;
       reason = inTitle ? 'title' : inSub ? 'sub' : inKw ? 'kw' : 'body';
@@ -8856,7 +8858,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         var isDyn = card.classList.contains('refund-toggle-card')
           || !!card.querySelector('input, select, textarea, [contenteditable="true"]')
           || !!card.querySelector('[onclick*="selectUploadDevice"], [onclick*="selectBranch"], [onclick*="selectDept"], [onclick*="toggleConsentType"]');
-        matches.push({ card, bodyId, titleRaw, bodyText, score, reason, kwHit, sub: subLabel, dynamic: isDyn });
+        matches.push({ card, bodyId, titleRaw, bodyText, score, reason, kwHit, sub: subLabel, dynamic: isDyn, full: phraseHit || hitCount >= words.length });
       }
     });
 
@@ -8864,8 +8866,8 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     /* חיפוש של כמה מילים: כשיש תוצאות חזקות, מסננים את ה"זנב" — כרטיסים שרק מזכירים מילה אחת בדרך אגב
        (למשל "שכר לימוד" לא יביא את "שכר טרחה" או "שכר דירה") */
     if (words.length > 1 && matches.length && matches[0].score >= 40) {
-      const minScore = matches[0].score * 0.1;
-      for (let i = matches.length - 1; i >= 0; i--) { if (matches[i].score < minScore) matches.splice(i, 1); }
+      const minScore = matches[0].score * 0.2;
+      for (let i = matches.length - 1; i >= 0; i--) { if (matches[i].score < minScore || !matches[i].full) matches.splice(i, 1); } /* גם כרטיסים שלא נמצאו בהם כל המילים */
     }
 
     /* הסרת כפילויות — אותה הודעה שמופיעה בכמה תת-קטגוריות (למשל "הקרן לנפגעי טרור") תוצג פעם אחת */
