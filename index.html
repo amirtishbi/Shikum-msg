@@ -13421,7 +13421,7 @@ function buildClientText(p){
   if(p.duration)   t += `\n\nמשך התוכנית: ${p.duration}`;
   if(p.location)   t += `\nמקום ההכשרה: ${p.location}`;
   if(p.url)        t += `\n\nאתר התוכנית: ${p.url}`;
-  t += `\n\nאפשר ליצור קשר עם התוכנית לקבלת פרטים נוספים ולשאלות.`;
+  t += p.url ? `\n\nאפשר ליצור קשר עם התוכנית לקבלת פרטים נוספים ולשאלות.` : `\n\nלפרטים נוספים ולשאלות אפשר לפנות אליי.`;
   return t;
 }
 function fallbackCopy(text, done){
@@ -13620,9 +13620,11 @@ function tmPicksBar(){
 }
 function tmCopyMany(btn){
   const progs=[...tm.picks].map(i=>DATA[i]);
-  const END='אפשר ליצור קשר עם התוכנית לקבלת פרטים נוספים ולשאלות.';
-  const parts=progs.map(p=>buildClientText(p).replace('\n\n'+END,'').trim());
-  const text=(progs.length>1?'מצורפות תוכניות טרום שיקום שיכולות להתאים לך:\n\n':'')+parts.join('\n\n―――――\n\n')+'\n\n'+(progs.length>1?'אפשר ליצור קשר עם כל אחת מהתוכניות לקבלת פרטים נוספים ולשאלות.':END);
+  const ENDS=['אפשר ליצור קשר עם התוכנית לקבלת פרטים נוספים ולשאלות.','לפרטים נוספים ולשאלות אפשר לפנות אליי.'];
+  const parts=progs.map(p=>{let t=buildClientText(p); ENDS.forEach(e=>{t=t.replace('\n\n'+e,'');}); return t.trim();});
+  const allUrl=progs.every(p=>p.url);
+  const end = progs.length===1 ? (allUrl?ENDS[0]:ENDS[1]) : (allUrl ? 'אפשר ליצור קשר עם כל אחת מהתוכניות לקבלת פרטים נוספים ולשאלות.' : 'לפרטים נוספים ולשאלות אפשר לפנות אליי.');
+  const text=(progs.length>1?'מצורפות תוכניות טרום שיקום שיכולות להתאים לך:\n\n':'')+parts.join('\n\n―――――\n\n')+'\n\n'+end;
   try { umTrack('העתקה: כמה תוכניות טרום שיקום', { count: progs.length, programs: progs.map(p=>String(p.name||'').replace(/"/g,'').trim()).join(' | ').slice(0,200) }); } catch (e) {}
   const span=btn.querySelector('span'); const orig=span.textContent;
   const done=(ok)=>{ span.textContent= ok?'הועתק ✓':'העתקה נכשלה'; btn.classList.toggle('ok',ok); setTimeout(()=>{ span.textContent=orig; btn.classList.remove('ok'); },1900); };
