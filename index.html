@@ -13571,6 +13571,7 @@ window.openTrumPrograms = function(){
   ov.classList.add('open');
   ov.setAttribute('aria-hidden','false');
   document.body.classList.add('trum-lock');
+  try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('כלי: תוכניות טרום שיקום'); } catch (e) {}
   ov.scrollTop = 0;
   if (window._trumMReset) window._trumMReset();
   var q = document.getElementById('tmQ');
