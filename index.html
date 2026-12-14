@@ -13617,7 +13617,9 @@ window._trumDisclaimer=function(){
   if(!d){ d=document.createElement('div'); d.id='tmDisc'; d.className='tm-disc';
     d.innerHTML='<div class="tm-disc-card" role="dialog" aria-modal="true" aria-labelledby="tmDiscT"><div class="tm-disc-t" id="tmDiscT">לפני שמתחילים</div><div class="tm-disc-note">הכלי מרכז את עיקרי המידע על התוכניות. לנתונים המלאים, לחוזרים ולפרטי ההתקשרות — ראו את קובץ המקור של ריכוז התוכניות.</div><button type="button" class="tm-disc-ok">הבנתי, ממשיכים</button></div>';
     document.getElementById('trumOverlay').appendChild(d);
-    d.querySelector('.tm-disc-ok').onclick=()=>d.classList.remove('open'); }
+    d.querySelector('.tm-disc-ok').onclick=()=>{d.classList.remove('open');
+      if(!tmDesk.matches){const ch=tmBody.querySelector('.tm-chips'); if(ch && ch.scrollWidth>ch.clientWidth+4){
+        setTimeout(()=>{ch.scrollBy({left:-90,behavior:'smooth'}); setTimeout(()=>ch.scrollTo({left:0,behavior:'smooth'}),650);},250);}}}; }
   d.classList.add('open'); setTimeout(()=>{try{d.querySelector('.tm-disc-ok').focus();}catch(e){}},50);
 };
 function tmShowDetail(){
@@ -13629,9 +13631,10 @@ function tmShowDetail(){
 function tmRender(){
   tmTitle.innerHTML='תוכניות טרום שיקום<small>ריכוז ארצי · מעודכן אוגוסט 2025</small>';
   const list=DATA.map((p,i)=>({p,i})).filter(o=>tmMatch(o.p));
+  const TM_SHORT={'על הרצף האוטיסטי':'אוטיזם','לקות למידה קשה':'לקות למידה','מחלימים מסרטן':'מחלימי סרטן','ליקויי שמיעה':'שמיעה','הכנה לעיסוק ייחודי כטרום שיקום':'עיסוק ייחודי','תקיעות/ הכנה לשיקום':'תקיעות','נפגעות תקיפה מינית':'נפגעות תקיפה','יוצאות ממעגל הזנות':'יציאה מזנות'};
   const chip=(c,label,n,color)=>`<button type="button" class="tm-chip${(tm.cat||'')===c?' on':''}" data-c="${esc(c)}" style="--ct:${color}"><i></i>${esc(label)}<b>${n}</b></button>`;
   const chips='<div class="tm-chips">'+chip('','הכל',DATA.length,'var(--navy)')+
-    cats.map(c=>chip(c,c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div>';
+    cats.map(c=>chip(c,TM_SHORT[c]||c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div>';
   const regOpts='<option value="">כל הארץ</option>'+regs.map(r=>`<option value="${esc(r)}"${r===tm.reg?' selected':''}>${esc(r)}</option>`).join('');
   tmBody.innerHTML=chips+`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
     <label class="tm-reg${tm.reg?' on':''}">📍 ${esc(tm.reg||'כל הארץ')}<select id="tmReg" aria-label="אזור">${regOpts}</select></label></div>`+
