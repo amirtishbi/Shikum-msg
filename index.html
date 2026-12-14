@@ -3872,6 +3872,22 @@ body.trum-lock { overflow: hidden; }
 .tm-chip.on { background: var(--ct); border-color: var(--ct); color: #fff; }
 .tm-chip.on i { background: #fff; }
 .tm-chip.on b { color: rgba(255,255,255,0.85); }
+.tm-tools-btns { display: inline-flex; gap: 8px; align-items: center; }
+.tm-popbtn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid var(--rule-strong); background: var(--paper-card); color: var(--navy); font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+.tm-popbtn.on { background: var(--navy); color: #f3efe4; border-color: var(--navy); }
+.tm-popbtn span { font-size: 0.7rem; }
+.tm-sheet { position: fixed; inset: 0; z-index: 75; background: rgba(20,18,14,0); visibility: hidden; transition: background .25s, visibility .3s; }
+.tm-sheet.open { background: rgba(20,18,14,.45); visibility: visible; }
+.tm-sheet-p { position: absolute; inset-inline: 0; bottom: 0; max-height: 78vh; display: flex; flex-direction: column; background: var(--paper-card); border-radius: 20px 20px 0 0; transform: translateY(100%); transition: transform .3s cubic-bezier(.22,.75,.28,1); padding-bottom: env(safe-area-inset-bottom); }
+.tm-sheet.open .tm-sheet-p { transform: translateY(0); }
+.tm-sheet-h { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.tm-sheet-x { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--rule-strong); background: none; color: var(--ink-soft); font-size: 15px; cursor: pointer; }
+.tm-sheet-l { overflow-y: auto; padding: 0 10px 14px; }
+.tm-sheet-it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 12px; border: none; border-radius: 12px; background: none; color: var(--ink); font-family: inherit; font-size: 1rem; font-weight: 600; text-align: start; cursor: pointer; }
+.tm-sheet-it i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ct); }
+.tm-sheet-it span { flex: 1; }
+.tm-sheet-it b { font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
+.tm-sheet-it.on { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ct); }
 .tm-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .tm-count { font-size: 0.85rem; color: var(--ink-soft); }
 .tm-reg { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--rule-strong); background: var(--paper-card); color: var(--navy); font-weight: 700; font-size: 0.85rem; }
@@ -13636,8 +13652,9 @@ function tmRender(){
   const chips='<div class="tm-chips">'+chip('','הכל',DATA.length,'var(--navy)')+
     cats.map(c=>chip(c,TM_SHORT[c]||c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div>';
   const regOpts='<option value="">כל הארץ</option>'+regs.map(r=>`<option value="${esc(r)}"${r===tm.reg?' selected':''}>${esc(r)}</option>`).join('');
-  tmBody.innerHTML=chips+`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
-    <label class="tm-reg${tm.reg?' on':''}">📍 ${esc(tm.reg||'כל הארץ')}<select id="tmReg" aria-label="אזור">${regOpts}</select></label></div>`+
+  const popBtn = tmDesk.matches ? '' : `<button type="button" class="tm-popbtn${tm.cat?' on':''}" aria-haspopup="dialog">${esc(tm.cat?(TM_SHORT[tm.cat]||tm.cat):'כל האוכלוסיות')}<span aria-hidden="true">▾</span></button>`;
+  tmBody.innerHTML=(tmDesk.matches?chips:'')+`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
+    <span class="tm-tools-btns">${popBtn}<label class="tm-reg${tm.reg?' on':''}">📍 ${esc(tm.reg||'כל הארץ')}<select id="tmReg" aria-label="אזור">${regOpts}</select></label></span></div>`+
     (list.length? `<div class="tm-list">${list.map(o=>tmRow(o.p,o.i)).join('')}</div>` : '<div class="tm-empty">לא נמצאו תוכניות. נסו מילה אחרת, "הכל" או "כל הארץ".</div>')+
     (tmDesk.matches? '<div class="tm-detail" id="tmDetail"></div>' : '');
   const sel=document.getElementById('tmReg');
@@ -13648,8 +13665,23 @@ function tmRender(){
     tmPicksBar();
   }
 }
+function tmOpenSheet(){
+  let sh=document.getElementById('tmSheet');
+  if(!sh){ sh=document.createElement('div'); sh.id='tmSheet'; sh.className='tm-sheet';
+    document.getElementById('trumOverlay').appendChild(sh);
+    sh.addEventListener('click',e=>{
+      if(e.target===sh || e.target.closest('.tm-sheet-x')){sh.classList.remove('open');return;}
+      const it=e.target.closest('.tm-sheet-it'); if(!it) return;
+      tm.cat=it.dataset.c||null; sh.classList.remove('open'); tmRender(); document.getElementById('trumOverlay').scrollTop=0;
+    }); }
+  const it=(c,label,n,color)=>`<button type="button" class="tm-sheet-it${(tm.cat||'')===c?' on':''}" data-c="${esc(c)}" style="--ct:${color}"><i></i><span>${esc(label)}</span><b>${n}</b></button>`;
+  sh.innerHTML='<div class="tm-sheet-p" role="dialog" aria-modal="true" aria-label="בחירת אוכלוסייה"><div class="tm-sheet-h"><span>בחירת אוכלוסייה</span><button type="button" class="tm-sheet-x" aria-label="סגירה">✕</button></div><div class="tm-sheet-l">'+
+    it('','כל האוכלוסיות',DATA.length,'var(--navy)')+cats.map(c=>it(c,c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div></div>';
+  requestAnimationFrame(()=>sh.classList.add('open'));
+}
 tmBody.addEventListener('click',e=>{
-  const ch=e.target.closest('.tm-chip'); if(ch){tm.cat=ch.dataset.c||null;tmRender();return;}
+  const ch=e.target.closest('.tm-chip');
+  if(e.target.closest('.tm-popbtn')){tmOpenSheet();return;} if(ch){tm.cat=ch.dataset.c||null;tmRender();return;}
   const pk=e.target.closest('.tm-pick'); if(pk){const i=+pk.closest('.tm-row').dataset.i; tm.picks.has(i)?tm.picks.delete(i):tm.picks.add(i); pk.classList.toggle('on',tm.picks.has(i)); pk.setAttribute('aria-checked',tm.picks.has(i)); tmPicksBar(); return;}
   const cb=e.target.closest('.tm-detail .t-copybtn'); if(cb && tm.sel!=null){copyClientText(DATA[tm.sel],cb);return;}
   const r=e.target.closest('.tm-row'); if(!r) return;
