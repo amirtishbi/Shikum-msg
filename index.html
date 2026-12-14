@@ -8826,7 +8826,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       else if (title.includes(q) || titleL.includes(qL)) { score += 100; inTitle = true; }
       else if (words.length > 1 && ((nsub + ' ' + catText).includes(q) || (subL + ' ' + catL).includes(qL))) { score += 70; inSub = true; }
       else if (words.length > 1 && (head.includes(q) || headL.includes(qL))) { score += 70; inSub = true; }
-      else if (words.length > 1 && nbody.includes(q)) score += 12;
+      else if (words.length > 1 && (nbody.includes(q) || nkw.join(' ').includes(q))) score += 45; /* הביטוי המלא ברצף (בטקסט או במילות המפתח) גובר על מילה בודדת בכותרת */
       words.forEach(function (w) {
         const ws = sStem(w);
         let ws2 = 0;
