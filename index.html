@@ -3932,16 +3932,16 @@ body.trum-lock { overflow: hidden; }
   .tm-picks-copy { border: none; border-radius: 10px; padding: 9px 16px; background: var(--stamp-red); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
   .tm-picks-copy.ok { background: var(--cat-studies); }
   .tm-picks-clear { border: 1.5px solid rgba(243,239,228,0.35); border-radius: 10px; padding: 8px 12px; background: none; color: #f3efe4; font-weight: 700; font-size: 0.85rem; cursor: pointer; font-family: inherit; }
-  .tm-disc { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(20,18,14,.5); }
-  .tm-disc.open { display: flex; }
-  .tm-disc-card { width: min(520px, 92vw); background: var(--paper-card); border-radius: 18px; padding: 26px 28px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-  .tm-disc-t { font-weight: 800; font-size: 1.3rem; color: var(--ink); margin-bottom: 14px; }
-  .tm-disc-note { background: rgba(194,111,10,0.1); color: var(--cat-routing); border-radius: 12px; padding: 15px 17px; font-size: 17px; line-height: 1.65; font-weight: 600; }
-  .tm-disc-ok { display: block; margin: 20px 0 0 auto; margin-inline: auto 0; border: none; border-radius: 11px; padding: 11px 22px; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
   .tm-prev { margin: 4px 0 12px; border: 1px solid var(--rule); border-radius: 11px; background: var(--paper); }
   .tm-prev summary { cursor: pointer; padding: 11px 14px; font-weight: 700; font-size: 0.88rem; color: var(--navy); }
   .tm-prev-t { white-space: pre-wrap; padding: 0 14px 14px; font-size: 14px; line-height: 1.65; color: var(--ink); }
 }
+.tm-disc { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(20,18,14,.5); }
+.tm-disc.open { display: flex; }
+.tm-disc-card { width: min(520px, 92vw); box-sizing: border-box; background: var(--paper-card); border-radius: 18px; padding: 26px 28px 24px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.tm-disc-t { font-weight: 800; font-size: 1.3rem; color: var(--ink); margin-bottom: 14px; }
+.tm-disc-note { background: rgba(194,111,10,0.1); color: var(--cat-routing); border-radius: 12px; padding: 15px 17px; font-size: 17px; line-height: 1.65; font-weight: 600; }
+.tm-disc-ok { display: block; margin: 20px 0 0 auto; margin-inline: auto 0; border: none; border-radius: 11px; padding: 11px 22px; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
 @media (hover: none) and (pointer: coarse), (max-width: 699px) {
   .trum-drawer { width: 100vw; }
   .dr-top { padding: 18px 18px 16px; }
@@ -13610,7 +13610,6 @@ function tmCopyMany(btn){
   if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(()=>done(true)).catch(()=>fallbackCopy(text,done)); } else fallbackCopy(text,done);
 }
 window._trumDisclaimer=function(){
-  if(!tmDesk.matches) return;
   let d=document.getElementById('tmDisc');
   if(!d){ d=document.createElement('div'); d.id='tmDisc'; d.className='tm-disc';
     d.innerHTML='<div class="tm-disc-card" role="dialog" aria-modal="true" aria-labelledby="tmDiscT"><div class="tm-disc-t" id="tmDiscT">לפני שמתחילים</div><div class="tm-disc-note">הכלי מרכז את עיקרי המידע על התוכניות. לנתונים המלאים, לחוזרים ולפרטי ההתקשרות — ראו את קובץ המקור של ריכוז התוכניות.</div><button type="button" class="tm-disc-ok">הבנתי, ממשיכים</button></div>';
