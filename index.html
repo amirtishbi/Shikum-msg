@@ -3119,7 +3119,7 @@ body.dark-mode .card-toggle-title.upload-guide-title { color: #4fd1ad; }
 .kids-card.open    .card-body { background: color-mix(in srgb, var(--cat-kids) 6%, transparent); }
 .therapists-card.open .card-body { background: color-mix(in srgb, var(--cat-therapists) 6%, transparent); }
 
-#consentPlacePreview {
+.consent-place-preview {
   font-weight: 700;
   color: var(--cat-consent);
   background: color-mix(in srgb, var(--cat-consent) 10%, transparent);
@@ -7957,7 +7957,7 @@ https://www.gov.il/he/departments/topics/rehabilitation-basket
       </div>
       <div class="card-collapsible">
 
-        <div class="staff-note" style="font-size:1.1rem" onclick="event.stopPropagation()">ℹ️ מה ממלאים כאן?<br>רק את שם המקום, החברה או האדם שאליו מפנים.<br>ברשימת הגורמים שבטופס המבוטח מסמן תמיד ”אחר”, וזה כבר כתוב בהודעה. אין צורך לבחור סוג פנייה.</div>
+        <div class="staff-note" style="font-size:1.1rem" onclick="event.stopPropagation()">ℹ️ ההודעה מסבירה למבוטח איך למלא טופס ויתור סודיות, שלב אחר שלב.<br>מה עושים? כותבים את שם המקום, החברה או האדם, ושולחים.</div>
         <p class="consent-intro-note">לפני ההעתקה, יש לכתוב את שם המקום, החברה או האדם:</p>
 
         <div class="consent-fields">
@@ -7973,9 +7973,10 @@ https://www.gov.il/he/departments/topics/rehabilitation-basket
 היכנסו ללינק למילוי הטופס ומלאו את הפרטים הבאים:
 בשאלה ”אני מגיש את הטופס עבור נושא?” סמנו את האפשרות ”וויתור סודיות שיקום”.
 סמנו ✅ ב- ”אישור לביטוח הלאומי למסור מידע”.
-ב-“פרטי מקבל המידע” רשמו ”<span id="consentPlacePreview">_____</span>”.
+ב-“פרטי מקבל המידע” רשמו ”<span class="consent-place-preview">_____</span>”.
 סמנו ✅ ב- ”אישור לביטוח הלאומי לקבל מידע”.
 ברשימת הגורמים, סמנו ✅ ב- ”אחר”.
+בשדה ”אחר” שנפתח, רשמו ”<span class="consent-place-preview">_____</span>”.
 
 לינק לטופס:
 https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlaintiff
@@ -11769,7 +11770,7 @@ function dashboardTileClick(filterId, tileEl) {
   function updateConsentPreview() {
     const placeValue = document.getElementById('consentPlace').value.trim();
 
-    document.getElementById('consentPlacePreview').textContent = placeValue || '_____';
+    document.querySelectorAll('.consent-place-preview').forEach(el => { el.textContent = placeValue || '_____'; });
   }
 
   function buildConsentText() {
@@ -11793,6 +11794,7 @@ function dashboardTileClick(filterId, tileEl) {
 ב-“פרטי מקבל המידע” רשמו ”${placeValue}”.
 סמנו ✅ ב- ”אישור לביטוח הלאומי לקבל מידע”.
 ברשימת הגורמים, סמנו ✅ ב- ”אחר”.
+בשדה ”אחר” שנפתח, רשמו ”${placeValue}”.
 
 לינק לטופס:
 https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlaintiff
