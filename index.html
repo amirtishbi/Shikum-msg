@@ -3119,7 +3119,7 @@ body.dark-mode .card-toggle-title.upload-guide-title { color: #4fd1ad; }
 .kids-card.open    .card-body { background: color-mix(in srgb, var(--cat-kids) 6%, transparent); }
 .therapists-card.open .card-body { background: color-mix(in srgb, var(--cat-therapists) 6%, transparent); }
 
-#consentTypePreview, #consentPlacePreview {
+#consentPlacePreview {
   font-weight: 700;
   color: var(--cat-consent);
   background: color-mix(in srgb, var(--cat-consent) 10%, transparent);
@@ -3169,30 +3169,6 @@ body.dark-mode .staff-note { background: color-mix(in srgb, #e6b94d 20%, transpa
   color: var(--ink-soft);
   flex-shrink: 0;
   min-width: 78px;
-}
-
-.consent-toggle-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.consent-toggle {
-  font-family: 'Heebo', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 20px;
-  border: 1.5px solid var(--cat-consent);
-  background: transparent;
-  color: var(--cat-consent);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-}
-.consent-toggle.active {
-  background: var(--cat-consent);
-  color: #fff;
 }
 
 .dept-toggle-group {
@@ -7981,24 +7957,13 @@ https://www.gov.il/he/departments/topics/rehabilitation-basket
       </div>
       <div class="card-collapsible">
 
-        <div class="staff-note" style="font-size:1.1rem" onclick="event.stopPropagation()">ℹ️ למה צריך לבחור סוג פנייה?<br>מבוטחים רבים לא יודעים איך למלא את הטופס. לכן נכנסתי לטופס עצמו, בדקתי איך הוא נראה מהצד של המבוטח ובניתי את ההסבר לפי זה.<br>בטופס יש רשימת גורמים, והמבוטח צריך לסמן בה את הגורם המתאים. הבחירה שלכם כאן מכניסה להודעה את הסימון המדויק, כך שהוא יודע בדיוק מה לסמן.</div>
-        <p class="consent-intro-note">לפני ההעתקה — יש לבחור את סוג הפנייה ולכתוב את שם המקום:</p>
+        <div class="staff-note" style="font-size:1.1rem" onclick="event.stopPropagation()">ℹ️ מה ממלאים כאן?<br>רק את שם המקום, החברה או האדם שאליו מפנים.<br>ברשימת הגורמים שבטופס המבוטח מסמן תמיד ”אחר”, וזה כבר כתוב בהודעה. אין צורך לבחור סוג פנייה.</div>
+        <p class="consent-intro-note">לפני ההעתקה, יש לכתוב את שם המקום, החברה או האדם:</p>
 
         <div class="consent-fields">
           <div class="consent-field-group">
-            <span class="consent-field-label">סוג הפנייה:</span>
-            <div class="consent-toggle-group">
-              <button type="button" class="consent-toggle" data-value="גורמי השמה" onclick="toggleConsentType(this)">השמה</button>
-              <button type="button" class="consent-toggle" data-value="גורמי איבחון" onclick="toggleConsentType(this)">איבחון</button>
-              <button type="button" class="consent-toggle" data-value="שירותי בריאות / קופת חולים" onclick="toggleConsentType(this)">בריאות / קופ״ח</button>
-              <button type="button" class="consent-toggle" data-value="מוסדות להכשרה מקצועית או לימודים" onclick="toggleConsentType(this)">לימודים</button>
-              <button type="button" class="consent-toggle" data-value="שירותי רווחה" onclick="toggleConsentType(this)">רווחה</button>
-              <button type="button" class="consent-toggle" data-value="אחר" onclick="toggleConsentType(this)">אחר</button>
-            </div>
-          </div>
-          <div class="consent-field-group">
-            <label class="consent-field-label" for="consentPlace">שם המקום:</label>
-            <input type="text" id="consentPlace" class="consent-input" placeholder="הקלידו שם מקום..." oninput="updateConsentPreview()">
+            <label class="consent-field-label" for="consentPlace">שם:</label>
+            <input type="text" id="consentPlace" class="consent-input" placeholder="שם המקום, החברה או האדם..." oninput="updateConsentPreview()">
           </div>
         </div>
 
@@ -8010,7 +7975,7 @@ https://www.gov.il/he/departments/topics/rehabilitation-basket
 סמנו ✅ ב- ”אישור לביטוח הלאומי למסור מידע”.
 ב-“פרטי מקבל המידע” רשמו ”<span id="consentPlacePreview">_____</span>”.
 סמנו ✅ ב- ”אישור לביטוח הלאומי לקבל מידע”.
-ברשימת הגורמים, סמנו ✅ ב- ”<span id="consentTypePreview">_____</span>”.
+ברשימת הגורמים, סמנו ✅ ב- ”אחר”.
 
 לינק לטופס:
 https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlaintiff
@@ -8964,7 +8929,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
            בורר נייד/מחשב, ויתור סודיות, בחירת סניף, בחירת מחלקה, שדה קלט כלשהו, מחשבון החזרים */
         var isDyn = card.classList.contains('refund-toggle-card')
           || !!card.querySelector('input, select, textarea, [contenteditable="true"]')
-          || !!card.querySelector('[onclick*="selectUploadDevice"], [onclick*="selectBranch"], [onclick*="selectDept"], [onclick*="toggleConsentType"]');
+          || !!card.querySelector('[onclick*="selectUploadDevice"], [onclick*="selectBranch"], [onclick*="selectDept"]');
         matches.push({ card, bodyId, titleRaw, bodyText, score, reason, kwHit, sub: subLabel, dynamic: isDyn, full: phraseHit || hitCount >= words.length });
       }
     });
@@ -11634,7 +11599,7 @@ function dashboardTileClick(filterId, tileEl) {
       if (card.querySelector('.dyn-open-btn')) return;
       var dyn = card.classList.contains('refund-toggle-card')
         || !!card.querySelector('input, select, textarea, [contenteditable="true"]')
-        || !!card.querySelector('[onclick*="selectUploadDevice"], [onclick*="selectBranch"], [onclick*="selectDept"], [onclick*="toggleConsentType"]');
+        || !!card.querySelector('[onclick*="selectUploadDevice"], [onclick*="selectBranch"], [onclick*="selectDept"]');
       if (!dyn) return;
       var qa = card.querySelector('.card-quick-actions');
       if (qa && qa.querySelector('button')) return; /* יש כבר כפתורי פעולה */
@@ -11801,56 +11766,21 @@ function dashboardTileClick(filterId, tileEl) {
   }
 
   // ===== Consent waiver (msg15) interactive fields =====
-  function toggleConsentType(btn) {
-    const group = btn.closest('.consent-toggle-group');
-    const activeButtons = group.querySelectorAll('.consent-toggle.active');
-    // Prevent deselecting the last remaining option
-    if (btn.classList.contains('active') && activeButtons.length === 1) {
-      updateConsentPreview();
-      return;
-    }
-    btn.classList.toggle('active');
-    updateConsentPreview();
-  }
-
-  function getConsentTypeValue(card) {
-    const activeButtons = Array.from(card.querySelectorAll('.consent-toggle.active'));
-    const values = activeButtons.map(b => b.dataset.value);
-    if (values.length === 0) return null;
-    if (values.length === 1) return values[0];
-    return values.join('” וגם ”');
-  }
-
   function updateConsentPreview() {
-    const card = document.getElementById('consentPlace').closest('.card');
-    const typeValue = getConsentTypeValue(card);
     const placeValue = document.getElementById('consentPlace').value.trim();
 
-    document.getElementById('consentTypePreview').textContent = typeValue || '_____';
     document.getElementById('consentPlacePreview').textContent = placeValue || '_____';
   }
 
-  function buildConsentText(card) {
+  function buildConsentText() {
     const placeInput = document.getElementById('consentPlace');
     const placeValue = placeInput.value.trim();
 
     if (!placeValue) {
       placeInput.classList.add('input-error');
       placeInput.focus();
-      placeInput.placeholder = 'יש להזין שם מקום לפני ההעתקה';
+      placeInput.placeholder = 'יש למלא שם לפני ההעתקה';
       setTimeout(() => { placeInput.classList.remove('input-error'); }, 2500);
-      return null;
-    }
-
-    const typeValue = getConsentTypeValue(card);
-
-    if (!typeValue) {
-      const group = card.querySelector('.consent-toggle-group');
-      if (group) {
-        group.style.outline = '2px solid var(--stamp-red)';
-        group.style.borderRadius = '8px';
-        setTimeout(() => { group.style.outline = ''; }, 2000);
-      }
       return null;
     }
 
@@ -11862,7 +11792,7 @@ function dashboardTileClick(filterId, tileEl) {
 סמנו ✅ ב- ”אישור לביטוח הלאומי למסור מידע”.
 ב-“פרטי מקבל המידע” רשמו ”${placeValue}”.
 סמנו ✅ ב- ”אישור לביטוח הלאומי לקבל מידע”.
-ברשימת הגורמים, סמנו ✅ ב- ”${typeValue}”.
+ברשימת הגורמים, סמנו ✅ ב- ”אחר”.
 
 לינק לטופס:
 https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlaintiff
@@ -11872,7 +11802,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
 
   async function copyConsentMsg(btn) {
     const card = btn.closest('.card');
-    const text = buildConsentText(card);
+    const text = buildConsentText();
     if (!text) return;
     trackUse('העתקה', 'ויתור סודיות מותאם אישית');
 
@@ -11894,7 +11824,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
 
   function sendConsentWhatsapp(btn) {
     const card = btn.closest('.card');
-    const text = buildConsentText(card);
+    const text = buildConsentText();
     if (!text) return;
     trackUse('וואטסאפ', 'ויתור סודיות מותאם אישית');
     openWhatsAppSafely(text, false);
@@ -11903,7 +11833,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
 
   function sendConsentEmail(btn) {
     const card = btn.closest('.card');
-    const text = buildConsentText(card);
+    const text = buildConsentText();
     if (!text) return;
     trackUse('מייל', 'ויתור סודיות מותאם אישית');
     const a = document.createElement('a');
