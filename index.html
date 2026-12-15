@@ -11670,8 +11670,8 @@ function dashboardTileClick(filterId, tileEl) {
       row.querySelector('.fb-more-b').onclick = function (e) { e.stopPropagation(); umTrackNav('משוב · כתבו לאמיר: ' + title); sendFeedback(id); };
     }
   }
-  /* טופס משוב בתוך האתר — נשלח דרך Web3Forms למייל העבודה של אמיר. המפתח ציבורי מטבעו; כשהוא ריק חוזרים לפתיחת מייל */
-  var FB_FORM_KEY = '';
+  /* טופס משוב בתוך האתר — נשלח דרך Web3Forms למייל שאליו רשום המפתח. המפתח ציבורי מטבעו; כשהוא ריק חוזרים לפתיחת מייל */
+  var FB_FORM_KEY = '4a0b16a1-c4e1-4667-8232-6f82d442a82e';
   var FB_MAIL = 'amirti@nioi.gov.il';
   function fbShowForm(row, title) {
     row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button>'
