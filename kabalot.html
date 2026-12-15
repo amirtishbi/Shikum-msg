@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הגשת קבלה במצפן הזכויות · מדריך קצר למשפחות</title>
+<meta name="description" content="סרטון קצר, צעד אחר צעד. מומלץ לצפות במחשב, או בטלפון לרוחב.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="הגשת קבלה במצפן הזכויות">
+<meta property="og:description" content="מדריך קצר למשפחות, צעד אחר צעד. מומלץ לצפות במחשב, או בטלפון לרוחב.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amirtishbi.github.io/Shikum-msg/kabalot.html">
+<meta property="og:image" content="https://amirtishbi.github.io/Shikum-msg/kabalot.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='46' fill='%2314343f'/%3E%3Ccircle r='38' fill='%23fff'/%3E%3Cg transform='rotate(30)'%3E%3Cpath d='M0-30L8 0H-8z' fill='%23f0a83a'/%3E%3Cpath d='M0 30L8 0H-8z' fill='%231d6f78'/%3E%3C/g%3E%3C/svg%3E">
+<!-- ספירה אנונימית של כניסות וצפיות (Umami, בלי עוגיות ובלי פרטים אישיים) -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="456ba13d-2e1d-4855-a635-9500ed668346"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 22px 16px; background: linear-gradient(180deg, #eaf4f2, #b9d6d8) fixed; color: #14343f; font-family: 'Rubik', system-ui, sans-serif; text-align: center; }
+  h1 { font-size: clamp(1.55rem, 4vw, 2.2rem); font-weight: 700; line-height: 1.2; }
+  .sub { font-size: 1.1rem; line-height: 1.5; color: #2f515b; margin-top: 6px; }
+  video { display: block; width: min(1100px, 100%, calc((100svh - 250px) * 16 / 9)); min-width: min(100%, 340px); aspect-ratio: 16 / 9; border-radius: 16px; background: #14343f; box-shadow: 0 18px 44px rgba(20,52,63,.25); }
+  .turn { display: none; font-size: 1.05rem; font-weight: 500; }
+  a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 26px; border-radius: 14px; background: #14343f; color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 500; }
+  a:focus-visible, video:focus-visible { outline: 4px solid #f0a83a; outline-offset: 3px; }
+  @media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 0; gap: 14px; justify-content: flex-start; background: #14343f; }
+    header, .turn { display: none; }
+    video { width: min(100%, calc(100svh * 16 / 9)); min-width: 0; border-radius: 0; box-shadow: none; }
+    a { margin: 4px 0 18px; background: #fff; color: #14343f; }
+  }
+</style>
+</head>
+<body>
+<header><h1>הגשת קבלה במצפן הזכויות</h1><p class="sub">מדריך קצר למשפחות, צעד אחר צעד</p></header>
+<video id="v" src="kabalot.mp4" poster="kabalot.jpg" controls playsinline preload="metadata" aria-label="סרטון הדרכה: הגשת קבלה במצפן הזכויות"></video>
+<p class="turn">מומלץ לסובב את הטלפון לרוחב</p>
+<a href="https://ps.btl.gov.il/#/login" target="_blank" rel="noopener">כניסה לאתר האישי של הביטוח הלאומי</a>
+<script>
+(function () {
+  var v = document.getElementById('v'), sent = {};
+  // ref=group: הקישור שנשלח לקבוצת העובדים. בלי ref: מבוטחים
+  var who = new URLSearchParams(location.search).get('ref') === 'group' ? 'עובדים' : 'מבוטחים';
+  function track(n) { if (sent[n]) return; sent[n] = 1; try { if (window.umami) umami.track('סרטון משפחות: ' + n, { who: who }); } catch (e) {} }
+  v.addEventListener('play', function () { track('התחילו לצפות'); });
+  v.addEventListener('ended', function () { track('צפו עד הסוף'); });
+})();
+</script>
+</body>
+</html>
