@@ -3388,6 +3388,10 @@ body.dark-mode .staff-note { background: color-mix(in srgb, #e6b94d 20%, transpa
 .fb-more-t { font-size: 0.88rem; color: var(--ink); font-weight: 600; text-align: center; }
 .fb-more-b { border: none; background: #e6b94d; color: var(--navy); border-radius: 999px; padding: 9px 18px; font-weight: 800; font-size: 0.9rem; font-family: 'Heebo', sans-serif; cursor: pointer; }
 .fb-more-b:hover { filter: brightness(1.05); }
+/* הודעת ניסיון: כפתור תגובה לאמיר, בהערה לעובד ובסוף ההודעה */
+.beta-fb { text-align: center; padding: 10px 0 2px; }
+.beta-fb-end { padding: 14px; }
+.beta-fb .fb-more-b { min-height: 44px; font-size: 1rem; }
 .fb-more-b:disabled { opacity: 0.6; cursor: default; }
 .fb-form { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 100%; box-sizing: border-box; padding: 4px max(0px, calc(50% - 230px)) 6px; }
 .fb-in { width: 100%; box-sizing: border-box; border: 1.5px solid var(--rule-strong); border-radius: 10px; background: var(--paper-card); color: var(--ink); padding: 9px 12px; font-size: 16px; font-family: 'Heebo', sans-serif; resize: vertical; }
@@ -6333,7 +6337,7 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
       </button>
       </div>
       <div class="card-collapsible">
-        <div class="staff-note" onclick="event.stopPropagation()">ℹ️ התבנית נבנתה כי מבוטחים רבים מבולבלים לגבי מה לשלוח לאן, והחלוקה בין המחלקות לא טבעית בכלל. אני עדיין לא בטוח לגבי הנוסח ורוצה לדייק אותו. אפשרות נוספת שאני שוקל: רשימת בחירה, שבה מסמנים את הזכויות של המבוטח וההודעה משייכת כל זכות למחלקה הרלוונטית. בשלב הניסיון אי אפשר להעתיק או לשלוח את ההודעה, רק להגיב עליה אליי. אשמח לשמוע מחשבות והערות מהשטח.</div>
+        <div class="staff-note" onclick="event.stopPropagation()">ℹ️ התבנית נבנתה כי מבוטחים רבים מבולבלים לגבי מה לשלוח לאן, והחלוקה בין המחלקות לא טבעית בכלל. אני עדיין לא בטוח לגבי הנוסח ורוצה לדייק אותו. אפשרות נוספת שאני שוקל: רשימת בחירה, שבה מסמנים את הזכויות של המבוטח וההודעה משייכת כל זכות למחלקה הרלוונטית. בשלב הניסיון אי אפשר להעתיק או לשלוח את ההודעה, רק להגיב עליה אליי. אשמח לשמוע מחשבות והערות מהשטח.<div class="beta-fb"><button type="button" class="fb-more-b" onclick="event.stopPropagation(); sendBetaFeedback('msgEivaRouting')">💬 כתבו לי מה דעתכם</button></div></div>
         <div class="card-body" id="msgEivaRouting">שלום,
 כדי לקבל את ההחזרים בזמן, חשוב לשלוח כל קבלה ומסמך למקום הנכון. קבלה שנשלחת למקום אחר מתעכבת. הנה מה הולך לאן:
 (הנושאים שלהלן הם דוגמאות בלבד. החזר ניתן רק על זכויות שאושרו לך.)
@@ -6352,11 +6356,7 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
 
 צריכים הסבר איך מעלים את הקבלות לכל אחד מהמקומות? כתבו לי ואשלח לכם מדריך מפורט.
 לא בטוחים לאן משהו שייך? כתבו לי לפני ששולחים, ואני אכוון אתכם.</div>
-        <div class="card-footer">
-          <button class="feedback-btn beta-feedback-btn" onclick="sendBetaFeedback('msgEivaRouting')">
-            💬 תגובה לאמיר על הנוסח
-          </button>
-        </div>
+        <div class="beta-fb beta-fb-end"><button type="button" class="fb-more-b" onclick="event.stopPropagation(); sendBetaFeedback('msgEivaRouting')">💬 כתבו לי מה דעתכם</button></div>
       </div>
     </div>
 
