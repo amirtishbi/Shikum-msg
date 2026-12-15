@@ -19,6 +19,9 @@
   var lastCheck = 0;
 
   function isUserTyping() {
+    /* טופס פנייה פתוח עם טקסט שעוד לא נשלח */
+    var drafts = document.querySelectorAll('.fb-form textarea');
+    for (var i = 0; i < drafts.length; i++) if (drafts[i].value.trim()) return true;
     var el = document.activeElement;
     if (!el) return false;
     var tag = el.tagName;
@@ -3388,6 +3391,18 @@ body.dark-mode .staff-note { background: color-mix(in srgb, #e6b94d 20%, transpa
 .fb-more-b:disabled { opacity: 0.6; cursor: default; }
 .fb-form { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 100%; box-sizing: border-box; padding: 4px max(0px, calc(50% - 230px)) 6px; }
 .fb-in { width: 100%; box-sizing: border-box; border: 1.5px solid var(--rule-strong); border-radius: 10px; background: var(--paper-card); color: var(--ink); padding: 9px 12px; font-size: 16px; font-family: 'Heebo', sans-serif; resize: vertical; }
+.fb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.fb-two .fb-in { min-width: 0; }
+.wr-overlay { position: fixed; inset: 0; z-index: 12500; background: rgba(15, 26, 24, 0.55); display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; overscroll-behavior: contain; font-family: 'Heebo', sans-serif; direction: rtl; }
+.wr-box { position: relative; width: 100%; max-width: 480px; margin: auto; box-sizing: border-box; background: var(--paper); color: var(--ink); border-radius: 18px; border-top: 4px solid #e6b94d; padding: 20px 20px 16px; text-align: center; }
+.wr-title { font-size: 1.25rem; font-weight: 800; }
+.wr-ref { font-size: 0.95rem; margin-top: 2px; }
+.wr-body { margin-top: 10px; }
+.wr-body .fb-form { padding: 0; }
+.wr-body .fb-more-t { font-size: 1rem; }
+.wr-body .fb-thanks { padding: 18px 0; font-size: 1.1rem; line-height: 1.7; }
+.wr-close { position: absolute; top: 10px; left: 10px; width: 44px; height: 44px; border: none; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; border-radius: 50%; }
+.wr-close:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .fb-hint, .fb-err { font-size: 0.88rem; color: var(--ink); text-align: center; line-height: 1.7; }
 .email-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
@@ -5193,7 +5208,7 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
     </div>
     <button type="button" class="contact-popup-wa-btn" id="contactPopupWaBtn" onclick="sendIdeaEmail()" style="display:none;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-      <span>שליחה במייל</span>
+      <span>כתבו לי כאן</span>
     </button>
   </div>
 </div>
@@ -8168,10 +8183,6 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     if (overlay) overlay.classList.remove('open');
   }
 
-  function openOutlook() {
-    umTrackNav('פנייה לאמיר: הצעה / בקשה');
-    openMailToAmir('הצעה / בקשה לכלי ההודעות', '');
-  }
 
   // ===== Department selection (msg10) =====
   function selectDept(btn) {
@@ -8295,34 +8306,6 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
   }
 
-  /* מייל בטוח לעברית: במחשב (Outlook) עברית שמועברת ב-mailto יוצאת ג'יבריש —
-     לכן במחשב הטקסט בעברית מועתק ללוח, המייל נפתח עם נושא באנגלית, ומוצגת הודעה להדביק.
-     בנייד — mailto רגיל עם העברית. */
-  function safeMail(to, subject, body, subjectEn) {
-    var desk = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches;
-    var href = 'mailto:' + (to || ''), params = [];
-    if (desk) {
-      var txt = [subject, body].filter(Boolean).join('\n\n');
-      if (subjectEn) params.push('subject=' + encodeURIComponent(subjectEn));
-      if (txt) {
-        try { navigator.clipboard.writeText(txt); } catch (e) {}
-        if (typeof showToast === 'function') showToast('הטקסט הועתק — הדביקו בגוף המייל (Ctrl+V) 📋');
-      }
-    } else {
-      if (subject) params.push('subject=' + encodeURIComponent(subject));
-      if (body) params.push('body=' + encodeURIComponent(body));
-    }
-    if (params.length) href += '?' + params.join('&');
-    var a = document.createElement('a');
-    a.href = href;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
-  window.safeMail = safeMail;
-  function openMailToAmir(subject, body) {
-    safeMail('amirti@nioi.gov.il', subject, body, 'Templates tool - message to Amir');
-  }
 
   /* הודעה בניסיון (data-no-send על ה-.card): חוסמים העתקה/וואטסאפ/מייל מכל מקום — כפתורים, חיפוש */
   function blockNoSend(id) {
@@ -8336,56 +8319,35 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   function sendBetaFeedback(id) {
     const card = document.getElementById(id)?.closest('.card');
     const title = card?.querySelector('.card-toggle-title')?.textContent || id;
-    const body = `שלום אמיר, יש לי תגובה על הודעת הניסיון: "${title}"\n\nמה חשבתי על הנוסח:\n\nהצעה:\n`;
     umTrackNav('משוב · BETA: ' + title, { message: title });
-    openMailToAmir('תגובה על הודעת BETA: ' + title, body);
+    writeToAmir({ title: 'תגובה על הודעת ניסיון', ref: title, q: 'מה חשבתם על הנוסח? יש הצעה?' });
   }
 
   function sendFeedback(id) {
     const card = document.getElementById(id)?.closest('.card');
     const title = card?.querySelector('.card-toggle-title')?.textContent || id;
-    const body = `שלום אמיר, יש הצעה לתיקון בהודעה: "${title}"\n\nהבעיה:\n\nהצעה לתיקון:\n`;
     umTrackNav('משוב · תיקון: ' + title, { message: title });
-    openMailToAmir('תיקון בהודעה: ' + title, body);
+    writeToAmir({ title: 'תיקון בהודעה', ref: title, q: 'מה לתקן?' });
   }
 
   function searchNoResultsWa() {
     const query = document.getElementById('searchInput')?.value || '';
     umTrackNav('חיפוש-לא מצאתי: ' + query, { 'חיפוש': query });
-    const text = `שלום אמיר, חיפשתי "${query}" בכלי ולא מצאתי. אפשר להוסיף הודעה כזו?`;
-    if (isDesktopDevice()) { openMailToAmir('', ''); return; }
-    openMailToAmir('בקשה להוספת הודעה', text);
+    writeToAmir({ title: 'חיפוש שלא נמצא', q: 'מה חיפשתם?', text: query.trim() ? 'חיפשתי "' + query.trim() + '" ולא מצאתי. ' : '' });
   }
 
-  function footerWhatsapp() {
-    umTrackNav('פנייה לאמיר: רעיון לכלי');
-    /* במחשב: אין וואטסאפ בדסקטופ (ולפי הדיווח, גם לא תמיד יעבוד) — פותחים מייל במקום.
-       תוכן באנגלית, כי טקסט בעברית ב-mailto יוצא ג'יבריש ב-Outlook */
-    if (isDesktopDevice()) {
-      const a = document.createElement('a');
-      a.href = 'mailto:amirti@nioi.gov.il?subject=' + encodeURIComponent('Idea for the messages tool') + '&body=' + encodeURIComponent('Hi Amir, I have an idea for the messages tool:\n\n');
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      return;
-    }
-    const text = 'שלום אמיר, יש לי רעיון לכלי ההודעות:\n\n';
-    openMailToAmir('רעיון לכלי ההודעות', text);
-  }
 
   function requestBranchWhatsapp() {
     umTrackNav('פנייה לאמיר: הוספת סניף');
-    const text = 'שלום אמיר, אני רוצה להוסיף את הסניף שלי לכלי ("הגעה לסניף"):\n\nשם הסניף: \n\nהסבר מפורט על ההגעה (כתובת, קומה, איך למצוא את החדר): \n\n';
-    if (isDesktopDevice()) { openMailToAmir('', ''); return; }
-    openMailToAmir('הוספת סניף לכלי', text);
+    writeToAmir({ title: 'הוספת סניף', q: 'שם הסניף, והסבר איך מגיעים: כתובת, קומה, איך למצוא את החדר' });
   }
 
   /* "פנקו חבר/ה לעבודה" — המלצה על האתר לעמית (מחשב): הטקסט מועתק ונפתח מייל ריק.
      הקישור עם ?from=friend — כדי לראות ב-Umami כמה נכנסו בזכות המלצה */
-  /* "חסרה לכם הודעה?" — בקשה לתבנית חדשה, במייל לאמיר */
+  /* "חסרה לכם הודעה?" — בקשה לתבנית חדשה, בטופס לאמיר */
   function requestTemplate() {
     umTrackNav('פנייה לאמיר: בקשה לתבנית');
-    openMailToAmir('בקשה לתבנית חדשה באתר', 'שלום אמיר,\n\nהייתי שמח/ה שתתווסף לאתר הודעה בנושא:\n\nלמי היא מיועדת (מבוטח / מטפל / ספק / אחר):\n\nמה חשוב שיופיע בה:\n\nתודה!');
+    writeToAmir({ title: 'בקשה להודעה חדשה', q: 'איזו הודעה חסרה לכם, למי היא מיועדת ומה חשוב שיופיע בה?' });
   }
 
   var FRIEND_TEXT = 'היי 👋\n' +
@@ -8426,7 +8388,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   function suggestIdea() {
     if (isDesktopDevice()) {
       umTrackNav('פנייה לאמיר: רעיון / הערה');
-      openMailToAmir('רעיון או הערה על הכלי', 'שלום אמיר, יש לי רעיון או הערה על כלי התבניות:\n\n');
+      writeToAmir({ title: 'רעיון או הערה על האתר', q: 'מה הרעיון או ההערה?' });
       return;
     }
     const waBtn = document.getElementById('contactPopupWaBtn');
@@ -8437,8 +8399,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   function sendIdeaEmail() {
     umTrackNav('פנייה לאמיר: רעיון / הערה');
     closeContactPopup();
-    const text = 'שלום אמיר, יש לי רעיון או הערה על כלי התבניות:\n\n';
-    openMailToAmir('רעיון או הערה על הכלי', text);
+    writeToAmir({ title: 'רעיון או הערה על האתר', q: 'מה הרעיון או ההערה?' });
   }
 
   // ===== התראת תיקון כפתור וואטסאפ — נייד בלבד (נפרד לחלוטין מפופאפ העדכונים הקפוא) =====
@@ -9735,9 +9696,7 @@ function dashboardTileClick(filterId, tileEl) {
   /* ===== Tools hub modal ===== */
   function suggestToolIdea() {
     umTrackNav('פנייה לאמיר: רעיון לכלי נוסף');
-    const text = 'שלום אמיר, יש לי רעיון לכלי נוסף למגשרות:\n\n';
-    if (isDesktopDevice()) { openMailToAmir('', ''); return; }
-    openMailToAmir('רעיון לכלי נוסף', text);
+    writeToAmir({ title: 'רעיון לכלי נוסף', q: 'איזה כלי יעזור לכם?' });
   }
 
 
@@ -9979,7 +9938,7 @@ function dashboardTileClick(filterId, tileEl) {
   }
   function reportAmountChange() {
     umTrackNav('פנייה לאמיר: סכום שהשתנה');
-    openMailToAmir('סכום שהשתנה באתר', 'שלום אמיר,\n\nאיזה סכום: \nהסכום החדש: \nמקור / תאריך: \n');
+    writeToAmir({ title: 'סכום שהשתנה באתר', q: 'איזה סכום השתנה, מה הסכום החדש ומאיפה המידע?' });
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { const o = document.getElementById('amountsOverlay'); if (o && o.classList.contains('open')) closeAmounts(); }
@@ -10648,14 +10607,12 @@ function dashboardTileClick(filterId, tileEl) {
     var b = document.getElementById(bodyId), card = b && b.closest('.card');
     if (card && typeof goToNewMsg === 'function') goToNewMsg(card);
   }
-  /* בקשת סניף שלא קיים — פותח מייל ממוקד לאמיר */
+  /* בקשת סניף שלא קיים — פותח טופס לאמיר */
   function requestBranch(ev) {
     if (ev) ev.stopPropagation();
     if (typeof radialCloseAll === 'function') radialCloseAll();
     umTrackNav('בקשת סניף חסר');
-    /* בדסקטופ פותחים מייל ריק (עברית ב-mailto יוצאת ג'יבריש ב-Outlook); בנייד ממלאים נוסח */
-    if (typeof isDesktopDevice === 'function' && isDesktopDevice()) { openMailToAmir('', ''); return; }
-    openMailToAmir('בקשה להוספת סניף', 'שלום אמיר, חסרות לי הוראות הגעה לסניף ______ — אפשר להוסיף?');
+    writeToAmir({ title: 'בקשה להוספת סניף', q: 'איזה סניף חסר לכם?' });
   }
 
   /* חישוב מיקום העלים במעגל (פרישה כלפי מטה) ב-sin/cos, והשהיית סגירה למניעת סגירה בטעות */
@@ -11632,43 +11589,49 @@ function dashboardTileClick(filterId, tileEl) {
     if (kind === 'up') {
       row.innerHTML = '<button type="button" class="fb-chip on">👍 עזר לי</button><div class="fb-thanks">תודה! זה עוזר לי לדעת מה עובד 🙏</div>';
     } else {
-      if (FB_FORM_KEY) { fbShowForm(row, title); return; }
-      row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button><div class="fb-more"><div class="fb-more-t">תודה שאמרת! מה חסר או לא מדויק?</div><button type="button" class="fb-more-b">✉️ ספרו לי, זה לוקח 10 שניות</button></div>';
-      row.querySelector('.fb-more-b').onclick = function (e) { e.stopPropagation(); umTrackNav('משוב · כתבו לאמיר: ' + title); sendFeedback(id); };
+      fbShowForm(row, title);
     }
   }
-  /* טופס משוב בתוך האתר — נשלח דרך Web3Forms למייל שאליו רשום המפתח. המפתח ציבורי מטבעו; כשהוא ריק חוזרים לפתיחת מייל */
+  /* טופס משוב בתוך האתר — נשלח דרך Web3Forms למייל שאליו רשום המפתח. המפתח ציבורי מטבעו */
   var FB_FORM_KEY = '4a0b16a1-c4e1-4667-8232-6f82d442a82e';
   var FB_MAIL = 'amirti@nioi.gov.il';
-  function fbShowForm(row, title) {
-    row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button>'
-      + '<form class="fb-form" novalidate>'
-      + '<label class="fb-more-t" for="fbText">מה חסר או לא מדויק?</label>'
-      + '<textarea id="fbText" class="fb-in" rows="3" maxlength="2000"></textarea>'
-      + '<input id="fbName" class="fb-in" type="text" maxlength="80" autocomplete="name" aria-label="השם שלך, לא חובה" placeholder="שם, אם תרצו שאחזור אליכם">'
+  /* השדות והשליחה משותפים לטופס שבתוך כרטיס ולחלון הפנייה לאמיר.
+     o: title (נושא המייל), ref (על מה הפנייה), q (השאלה), text (טקסט התחלתי) */
+  function fbFormHtml(id, o) {
+    return '<form class="fb-form" novalidate>'
+      + '<label class="fb-more-t" for="' + id + 'Text">' + o.q + '</label>'
+      + '<textarea id="' + id + 'Text" class="fb-in" rows="3" maxlength="2000"></textarea>'
+      + '<div class="fb-hint">הוסיפו שם וטלפון או מייל, כדי שנוכל להמשיך לדבר על זה ושתקבלו ממני תשובה</div>'
+      + '<div class="fb-two"><input class="fb-in fb-name" type="text" maxlength="80" autocomplete="name" aria-label="שם" placeholder="שם">'
+      + '<input class="fb-in fb-contact" type="text" maxlength="120" aria-label="טלפון או מייל" placeholder="טלפון או מייל"></div>'
       + '<div class="fb-hint">נא לא לכתוב פרטים של מבוטחים</div>'
       + '<div class="fb-err" role="alert" hidden></div>'
       + '<button type="submit" class="fb-more-b">שליחה</button></form>';
-    var form = row.querySelector('form'), txt = form.querySelector('#fbText'), name = form.querySelector('#fbName');
+  }
+  function fbWireForm(form, o, done) {
+    var txt = form.querySelector('textarea'), name = form.querySelector('.fb-name'), contact = form.querySelector('.fb-contact');
     var btn = form.querySelector('.fb-more-b'), err = form.querySelector('.fb-err');
+    if (o.text) txt.value = o.text;
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      var msg = txt.value.trim();
+      var msg = txt.value.trim(), who = contact.value.trim();
       if (!msg) { txt.focus(); return; }
       if (btn.disabled) return;
       btn.disabled = true; btn.textContent = 'שולח...'; err.hidden = true;
+      var data = { access_key: FB_FORM_KEY, subject: o.title + (o.ref ? ': ' + o.ref : ''), from_name: 'אתר התבניות',
+        'נושא': o.title, 'לגבי': o.ref || 'כללי', 'תוכן': msg, 'שם': name.value.trim() || 'לא נכתב', 'טלפון או מייל': who || 'לא נכתב' };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who)) data.email = who; /* "השב" במייל יגיע ישר לפונה */
       var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 15000);
       try {
         var res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ access_key: FB_FORM_KEY, subject: 'משוב מאתר התבניות: ' + title, from_name: 'אתר התבניות',
-            'הודעה באתר': title, 'המשוב': msg, 'שם': name.value.trim() || 'לא נכתב' })
+          body: JSON.stringify(data)
         });
-        var data = await res.json();
-        if (!res.ok || !data.success) throw new Error('send failed');
-        umTrack('משוב נשלח: ' + title);
-        row.innerHTML = '<div class="fb-thanks" role="status">תודה! קיבלתי 🙏</div>';
+        var out = await res.json();
+        if (!res.ok || !out.success) throw new Error('send failed');
+        umTrack('משוב נשלח: ' + o.title + (o.ref ? ' › ' + o.ref : ''));
+        done('<div class="fb-thanks" role="status">תודה! קיבלתי 🙏' + (who ? '<br>אחזור אליכם.' : '') + '</div>');
       } catch (x) {
         btn.disabled = false; btn.textContent = 'ניסיון נוסף';
         err.innerHTML = 'לא הצלחתי לשלוח מכאן. אפשר לכתוב לי למייל:<br><span dir="ltr">' + FB_MAIL + '</span> <button type="button" class="fb-chip">העתקת הכתובת</button>';
@@ -11681,8 +11644,56 @@ function dashboardTileClick(filterId, tileEl) {
       } finally { clearTimeout(timer); }
     });
     txt.focus({ preventScroll: true });
+    txt.setSelectionRange(txt.value.length, txt.value.length);
+  }
+  function fbShowForm(row, title) {
+    var o = { title: 'משוב על הודעה', ref: title, q: 'מה חסר או לא מדויק?' };
+    row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button>' + fbFormHtml('fb', o);
+    var form = row.querySelector('form');
+    fbWireForm(form, o, function (html) { row.innerHTML = html; });
     form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+  /* חלון "כתבו לאמיר" — במקום פתיחת מייל, מכל מקום באתר */
+  var fbBack = null;
+  function writeToAmir(o) {
+    closeWrite();
+    fbBack = document.activeElement;
+    var ov = document.createElement('div');
+    ov.id = 'writeOverlay'; ov.className = 'wr-overlay';
+    ov.innerHTML = '<div class="wr-box" role="dialog" aria-modal="true" aria-labelledby="wrTitle">'
+      + '<button type="button" class="wr-close" aria-label="סגירה">✕</button>'
+      + '<div class="wr-title" id="wrTitle">כתבו לאמיר</div>' + (o.ref ? '<div class="wr-ref"></div>' : '')
+      + '<div class="wr-body">' + fbFormHtml('wr', o) + '</div></div>';
+    if (o.ref) ov.querySelector('.wr-ref').textContent = o.ref;
+    document.body.appendChild(ov);
+    ov.querySelector('.wr-close').onclick = closeWrite;
+    ov.addEventListener('click', function (e) {
+      e.stopPropagation();
+      /* לחיצה בטעות מחוץ לחלון לא מוחקת טקסט שנכתב */
+      var t = ov.querySelector('textarea');
+      if (e.target === ov && (!t || t.value.trim() === (o.text || '').trim())) closeWrite();
+    });
+    fbWireForm(ov.querySelector('form'), o, function (html) { ov.querySelector('.wr-body').innerHTML = html; ov.querySelector('.wr-close').focus(); });
+  }
+  function closeWrite() {
+    var ov = document.getElementById('writeOverlay');
+    if (!ov) return;
+    ov.remove();
+    if (fbBack && fbBack.isConnected && fbBack.focus) fbBack.focus({ preventScroll: true });
+    fbBack = null;
+  }
+  window.writeToAmir = writeToAmir;
+  document.addEventListener('keydown', function (e) {
+    var ov = document.getElementById('writeOverlay');
+    if (!ov) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeWrite(); return; }
+    if (e.key === 'Tab') {
+      var f = [].filter.call(ov.querySelectorAll('button, input, textarea'), function (x) { return !x.disabled && x.offsetParent !== null; });
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  }, true);
   function addFeedbackRows() {
     document.querySelectorAll('section.category .card').forEach(function (card) {
       if (card.querySelector('.fb-row')) return;
@@ -13370,33 +13381,14 @@ const IC = {
 };
 const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const REPORT_EMAIL = "Amirti@nioi.gov.il";
-/* מעקב: דיווח על תוכנית טרום שיקום (לא קיימת / פרטים שגויים) — במחשב ובנייד */
+/* דיווח על תוכנית טרום שיקום (לא קיימת / פרטים שגויים) — טופס לאמיר, במחשב ובנייד */
 document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a.rep-btn[href^="mailto:"]');
-  if (!a) return;
-  try {
-    var u = new URL(a.getAttribute('href').replace(/^mailto:/, 'http://x/?to=').replace('?subject', '&subject'));
-    var subj = u.searchParams.get('subject') || '';
-    umTrackNav('דיווח: תוכנית טרום שיקום', { program: subj.replace(/^דיווח על תוכנית טרום שיקום:\s*/, '').slice(0, 120), kind: /לא קיימת/.test(u.searchParams.get('body') || '') ? 'לא קיימת' : 'פרטים שגויים' });
-  } catch (err) {}
+  var b = e.target.closest && e.target.closest('button.rep-btn[data-kind]');
+  if (!b) return;
+  var name = b.getAttribute('data-name'), gone = b.getAttribute('data-kind') === 'notexist';
+  umTrackNav('דיווח: תוכנית טרום שיקום', { program: name.slice(0, 120), kind: gone ? 'לא קיימת' : 'פרטים שגויים' });
+  window.writeToAmir({ title: 'דיווח על תוכנית טרום שיקום', ref: name, q: gone ? 'מה ידוע לכם על זה?' : 'מה הפרטים הנכונים?', text: gone ? 'התוכנית לא קיימת יותר. ' : '' });
 }, true);
-/* במחשב: קישורי "דיווח" עוברים דרך safeMail (עברית ללוח + נושא באנגלית) */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a.rep-btn[href^="mailto:"]');
-  if (!a || !window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches || !window.safeMail) return;
-  e.preventDefault();
-  var u = new URL(a.getAttribute('href').replace(/^mailto:/, 'http://x/?to=').replace('?subject', '&subject'));
-  window.safeMail(REPORT_EMAIL, u.searchParams.get('subject') || '', u.searchParams.get('body') || '', 'Pre-rehab program report');
-}, true);
-function mailto(name, kind){
-  const clean = (name||'').replace(/"/g,'').trim();
-  const subject = `דיווח על תוכנית טרום שיקום: ${clean}`;
-  const body = kind==='notexist'
-    ? `שם התוכנית: ${clean}\n\nהתוכנית לא קיימת יותר.\n\n(פרטים נוספים אם יש):\n`
-    : `שם התוכנית: ${clean}\n\nהפרטים הנכונים לגבי התוכנית הם:\n`;
-  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
 
 function buildClientText(p){
   const clean=(p.name||'').replace(/"/g,'').trim();
@@ -13540,8 +13532,8 @@ function drawerHTML(p,withX){
       <div class="dr-report">
         <div class="dr-report-h"><svg viewBox="0 0 24 24">${IC.flag}</svg>מצאתם אי-דיוק? דווחו לאמיר</div>
         <div class="dr-report-btns">
-          <a class="rep-btn" href="${mailto(p.name,'notexist')}"><svg viewBox="0 0 24 24">${IC.mail}</svg>התוכנית לא קיימת</a>
-          <a class="rep-btn" href="${mailto(p.name,'fix')}"><svg viewBox="0 0 24 24">${IC.mail}</svg>הפרטים הנכונים הם…</a>
+          <button type="button" class="rep-btn" data-kind="notexist" data-name="${esc((p.name||'').replace(/"/g,'').trim())}"><svg viewBox="0 0 24 24">${IC.mail}</svg>התוכנית לא קיימת</button>
+          <button type="button" class="rep-btn" data-kind="fix" data-name="${esc((p.name||'').replace(/"/g,'').trim())}"><svg viewBox="0 0 24 24">${IC.mail}</svg>הפרטים הנכונים הם…</button>
         </div>
       </div>
     </div>`;
