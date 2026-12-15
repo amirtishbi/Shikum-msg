@@ -5011,6 +5011,22 @@ body.dark-mode .br-btn2{color:#5eead4;border-color:#5eead4}
 .hv-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .hv-write { border: 0; background: #e0b23a; color: #1b2a3d; border-radius: 14px; padding: 12px 26px; font-family: 'Heebo', sans-serif; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 8px 20px rgba(224,178,58,.35); }
 .hv-again { border: 0; background: none; color: #6b7280; font-family: 'Heebo', sans-serif; font-weight: 700; font-size: .95rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* פופאפ חד-יומי (16.12.2026, מחשב בלבד): הזמנה לצפות בסרטון "איך זה נוצר?" */
+.hvp-overlay { display: none; position: fixed; inset: 0; z-index: 10900; background: rgba(12, 20, 32, .6); align-items: center; justify-content: center; padding: 16px; font-family: 'Heebo', sans-serif; direction: rtl; }
+.hvp-overlay.hvp-open { display: flex; }
+.hvp-box { position: relative; width: min(520px, 94vw); background: #fffaf0; color: #1b2a3d; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); text-align: center; }
+.hvp-img { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; cursor: pointer; }
+.hvp-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 74px; height: 74px; border-radius: 50%; background: rgba(27,42,61,.88); border: 3px solid #f6c445; display: grid; place-items: center; cursor: pointer; }
+.hvp-play::after { content: ''; margin-left: 6px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent #f6c445; }
+.hvp-media { position: relative; }
+.hvp-body { padding: 18px 22px 20px; }
+.hvp-tag { display: inline-block; background: #f6c445; color: #1b2a3d; font-weight: 900; font-size: .82rem; border-radius: 999px; padding: 3px 12px; }
+.hvp-title { margin: 10px 0 4px; font-size: 1.6rem; font-weight: 900; }
+.hvp-text { margin: 0 0 16px; color: #5b6472; font-size: 1rem; line-height: 1.5; }
+.hvp-go { border: 0; background: #1b2a3d; color: #fff; border-radius: 14px; padding: 12px 28px; font-family: 'Heebo', sans-serif; font-weight: 900; font-size: 1.05rem; cursor: pointer; }
+.hvp-later { display: block; margin: 10px auto 0; border: 0; background: none; color: #6b7280; font-family: 'Heebo', sans-serif; font-weight: 700; font-size: .92rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.hvp-x { position: absolute; top: 10px; left: 10px; z-index: 2; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #1b2a3d; font-weight: 900; cursor: pointer; }
 </style>
 <script>
 /* ===== מרכז סכומים ותאריכים =====
@@ -14374,6 +14390,40 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
   v.addEventListener('ended',function(){end.classList.add('hv-show');tr('סרטון: נצפה עד הסוף');});
   ov.addEventListener('click',function(e){if(e.target===ov)hvClose();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('hv-open'))hvClose();});
+})();
+</script>
+<!-- ===== פופאפ ליום אחד בלבד — 16.12.2026, מחשב: הזמנה לסרטון "איך זה נוצר?" (מיום חמישי רק הכרטיס בצד שמאל) ===== -->
+<div class="hvp-overlay" id="hvpOverlay" role="dialog" aria-modal="true" aria-labelledby="hvpTitle">
+  <div class="hvp-box">
+    <button type="button" class="hvp-x" onclick="hvpClose('סגירה')" aria-label="סגירה">✕</button>
+    <div class="hvp-media" onclick="hvpWatch()"><img class="hvp-img" src="how-it-started.jpg" alt=""><span class="hvp-play" aria-hidden="true"></span></div>
+    <div class="hvp-body">
+      <span class="hvp-tag">🐝 חדש באתר</span>
+      <h2 class="hvp-title" id="hvpTitle">איך זה נוצר?</h2>
+      <p class="hvp-text">הסיפור של "כל התבניות במקום אחד", מטלפון אחד ועד כוורת של 137 עובדות. דקה וחצי.</p>
+      <button type="button" class="hvp-go" onclick="hvpWatch()">לצפייה בסרטון ←</button>
+      <button type="button" class="hvp-later" onclick="hvpClose('אחר כך')">אחר כך</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function tr(n){try{if(window.umami&&typeof umami.track==='function')umami.track(n);}catch(e){}}
+  var DAY='2026-12-16',KEY='hv_popup_seen_20261216';
+  function today(){try{return window.__hvToday||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());}catch(e){return '';}}
+  var desk=window.matchMedia&&window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 700px)').matches;
+  var ov=document.getElementById('hvpOverlay');
+  window.hvpClose=function(how){ov.classList.remove('hvp-open');if(how)tr('פופאפ סרטון: '+how);};
+  window.hvpWatch=function(){ov.classList.remove('hvp-open');tr('פופאפ סרטון: צפייה');if(typeof hvOpen==='function')hvOpen();};
+  ov.addEventListener('click',function(e){if(e.target===ov)hvpClose('סגירה');});
+  if(!desk||today()!==DAY)return;
+  var seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
+  if(seen)return;
+  setTimeout(function(){
+    if(document.querySelector('.wr-overlay, .br-overlay.br-open, .hv-overlay.hv-open'))return;
+    ov.classList.add('hvp-open');tr('פופאפ סרטון: הוצג');
+    try{localStorage.setItem(KEY,'1');}catch(e){}
+  },1500);
 })();
 </script>
 </body>
