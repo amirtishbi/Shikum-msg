@@ -13592,6 +13592,8 @@ render();
 const tm={view:'home',cat:null,reg:'',q:''};
 const tmBody=document.getElementById('tmBody'), tmTitle=document.getElementById('tmTitle'), tmQ=document.getElementById('tmQ');
 const CHEV='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+function tmCatCount(c){ return DATA.filter((p,i)=>(c? p.category===c : !TM_DUP.has(i)) && (!tm.reg || p.regions.includes(tm.reg))).length; }
+function tmCatsShown(){ return cats.filter(c=>c===tm.cat || tmCatCount(c)>0); }
 function tmMatch(p){
   if(tm.cat && p.category!==tm.cat) return false;
   if(tm.reg && !p.regions.includes(tm.reg)) return false;
@@ -13653,8 +13655,8 @@ function tmRender(){
   const list=DATA.map((p,i)=>({p,i})).filter(o=>tmMatch(o.p) && (tm.cat || !TM_DUP.has(o.i)));
   const TM_SHORT={'על הרצף האוטיסטי':'אוטיזם','לקות למידה קשה':'לקות למידה','מחלימים מסרטן':'מחלימי סרטן','ליקויי שמיעה':'שמיעה','הכנה לעיסוק ייחודי כטרום שיקום':'עיסוק ייחודי','תקיעות/ הכנה לשיקום':'תקיעות','נפגעות תקיפה מינית':'נפגעות תקיפה','יוצאות ממעגל הזנות':'יציאה מזנות'};
   const chip=(c,label,n,color)=>`<button type="button" class="tm-chip${(tm.cat||'')===c?' on':''}" data-c="${esc(c)}" style="--ct:${color}"><i></i>${esc(label)}<b>${n}</b></button>`;
-  const chips='<div class="tm-chips">'+chip('','הכל',DATA.length-TM_DUP.size,'var(--navy)')+
-    cats.map(c=>chip(c,TM_SHORT[c]||c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div>';
+  const chips='<div class="tm-chips">'+chip('','הכל',tmCatCount(''),'var(--navy)')+
+    tmCatsShown().map(c=>chip(c,TM_SHORT[c]||c,tmCatCount(c),META[c].t)).join('')+'</div>';
   const regOpts='<option value="">כל הארץ</option>'+regs.map(r=>`<option value="${esc(r)}"${r===tm.reg?' selected':''}>${esc(r)}</option>`).join('');
   const popBtn = tmDesk.matches ? '' : `<button type="button" class="tm-popbtn${tm.cat?' on':''}" aria-haspopup="dialog">${esc(tm.cat?(TM_SHORT[tm.cat]||tm.cat):'כל האוכלוסיות')}<span aria-hidden="true">▾</span></button>`;
   tmBody.innerHTML=(tmDesk.matches?chips:'')+`<div class="tm-tools"><span class="tm-count">${list.length===1?'תוכנית אחת':list.length+' תוכניות'}</span>
@@ -13680,7 +13682,7 @@ function tmOpenSheet(){
     }); }
   const it=(c,label,n,color)=>`<button type="button" class="tm-sheet-it${(tm.cat||'')===c?' on':''}" data-c="${esc(c)}" style="--ct:${color}"><i></i><span>${esc(label)}</span><b>${n}</b></button>`;
   sh.innerHTML='<div class="tm-sheet-p" role="dialog" aria-modal="true" aria-label="בחירת אוכלוסייה"><div class="tm-sheet-h"><span>בחירת אוכלוסייה</span><button type="button" class="tm-sheet-x" aria-label="סגירה">✕</button></div><div class="tm-sheet-l">'+
-    it('','כל האוכלוסיות',DATA.length-TM_DUP.size,'var(--navy)')+cats.map(c=>it(c,c,DATA.filter(p=>p.category===c).length,META[c].t)).join('')+'</div></div>';
+    it('','כל האוכלוסיות',tmCatCount(''),'var(--navy)')+tmCatsShown().map(c=>it(c,c,tmCatCount(c),META[c].t)).join('')+'</div></div>';
   requestAnimationFrame(()=>sh.classList.add('open'));
 }
 tmBody.addEventListener('click',e=>{
