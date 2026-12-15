@@ -3409,6 +3409,10 @@ body.dark-mode .staff-note { background: color-mix(in srgb, #e6b94d 20%, transpa
 .fb-more-t { font-size: 0.88rem; color: var(--ink); font-weight: 600; text-align: center; }
 .fb-more-b { border: none; background: #e6b94d; color: var(--navy); border-radius: 999px; padding: 9px 18px; font-weight: 800; font-size: 0.9rem; font-family: 'Heebo', sans-serif; cursor: pointer; }
 .fb-more-b:hover { filter: brightness(1.05); }
+.fb-more-b:disabled { opacity: 0.6; cursor: default; }
+.fb-form { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 100%; box-sizing: border-box; padding: 4px max(0px, calc(50% - 230px)) 6px; }
+.fb-in { width: 100%; box-sizing: border-box; border: 1.5px solid var(--rule-strong); border-radius: 10px; background: var(--paper-card); color: var(--ink); padding: 9px 12px; font-size: 16px; font-family: 'Heebo', sans-serif; resize: vertical; }
+.fb-hint, .fb-err { font-size: 0.88rem; color: var(--ink); text-align: center; line-height: 1.7; }
 .email-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
 
 @media (max-width: 400px) {
@@ -11661,9 +11665,56 @@ function dashboardTileClick(filterId, tileEl) {
     if (kind === 'up') {
       row.innerHTML = '<button type="button" class="fb-chip on">👍 עזר לי</button><div class="fb-thanks">תודה! זה עוזר לי לדעת מה עובד 🙏</div>';
     } else {
+      if (FB_FORM_KEY) { fbShowForm(row, title); return; }
       row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button><div class="fb-more"><div class="fb-more-t">תודה שאמרת! מה חסר או לא מדויק?</div><button type="button" class="fb-more-b">✉️ ספרו לי, זה לוקח 10 שניות</button></div>';
       row.querySelector('.fb-more-b').onclick = function (e) { e.stopPropagation(); umTrackNav('משוב · כתבו לאמיר: ' + title); sendFeedback(id); };
     }
+  }
+  /* טופס משוב בתוך האתר — נשלח דרך Web3Forms למייל העבודה של אמיר. המפתח ציבורי מטבעו; כשהוא ריק חוזרים לפתיחת מייל */
+  var FB_FORM_KEY = '';
+  var FB_MAIL = 'amirti@nioi.gov.il';
+  function fbShowForm(row, title) {
+    row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button>'
+      + '<form class="fb-form" novalidate>'
+      + '<label class="fb-more-t" for="fbText">מה חסר או לא מדויק?</label>'
+      + '<textarea id="fbText" class="fb-in" rows="3" maxlength="2000"></textarea>'
+      + '<input id="fbName" class="fb-in" type="text" maxlength="80" autocomplete="name" aria-label="השם שלך, לא חובה" placeholder="שם, אם תרצו שאחזור אליכם">'
+      + '<div class="fb-hint">נא לא לכתוב פרטים של מבוטחים</div>'
+      + '<div class="fb-err" role="alert" hidden></div>'
+      + '<button type="submit" class="fb-more-b">שליחה</button></form>';
+    var form = row.querySelector('form'), txt = form.querySelector('#fbText'), name = form.querySelector('#fbName');
+    var btn = form.querySelector('.fb-more-b'), err = form.querySelector('.fb-err');
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var msg = txt.value.trim();
+      if (!msg) { txt.focus(); return; }
+      if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'שולח...'; err.hidden = true;
+      var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 15000);
+      try {
+        var res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ access_key: FB_FORM_KEY, subject: 'משוב מאתר התבניות: ' + title, from_name: 'אתר התבניות',
+            'הודעה באתר': title, 'המשוב': msg, 'שם': name.value.trim() || 'לא נכתב' })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.success) throw new Error('send failed');
+        umTrack('משוב נשלח: ' + title);
+        row.innerHTML = '<div class="fb-thanks" role="status">תודה! קיבלתי 🙏</div>';
+      } catch (x) {
+        btn.disabled = false; btn.textContent = 'ניסיון נוסף';
+        err.innerHTML = 'לא הצלחתי לשלוח מכאן. אפשר לכתוב לי למייל:<br><span dir="ltr">' + FB_MAIL + '</span> <button type="button" class="fb-chip">העתקת הכתובת</button>';
+        err.querySelector('button').onclick = async function () {
+          var b = this;
+          try { await navigator.clipboard.writeText(FB_MAIL); b.textContent = 'הועתק ✓'; } catch (y) { b.textContent = 'סמנו והעתיקו ידנית'; }
+        };
+        err.hidden = false;
+        btn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } finally { clearTimeout(timer); }
+    });
+    txt.focus({ preventScroll: true });
+    form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function addFeedbackRows() {
     document.querySelectorAll('section.category .card').forEach(function (card) {
