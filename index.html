@@ -13633,7 +13633,7 @@ function tmCopyMany(btn){
 window._trumDisclaimer=function(){
   let d=document.getElementById('tmDisc');
   if(!d){ d=document.createElement('div'); d.id='tmDisc'; d.className='tm-disc';
-    d.innerHTML='<div class="tm-disc-card" role="dialog" aria-modal="true" aria-labelledby="tmDiscT"><div class="tm-disc-t" id="tmDiscT">לפני שמתחילים</div><div class="tm-disc-note">הכלי מרכז את עיקרי המידע על התוכניות. לנתונים המלאים, לחוזרים ולפרטי ההתקשרות — ראו את קובץ המקור של ריכוז התוכניות.</div><button type="button" class="tm-disc-ok">הבנתי, ממשיכים</button></div>';
+    d.innerHTML='<div class="tm-disc-card" role="dialog" aria-modal="true" aria-labelledby="tmDiscT"><div class="tm-disc-t" id="tmDiscT">מחפשים סכומים או חוזרים?</div><div class="tm-disc-note">כל הפרטים נמצאים בקובץ האקסל של ריכוז התוכניות, בפורטל השיקום.</div><button type="button" class="tm-disc-ok">הבנתי, ממשיכים</button></div>';
     document.getElementById('trumOverlay').appendChild(d);
     d.querySelector('.tm-disc-ok').onclick=()=>{d.classList.remove('open');
       if(!tmDesk.matches){const ch=tmBody.querySelector('.tm-chips'); if(ch && ch.scrollWidth>ch.clientWidth+4){
