@@ -3404,7 +3404,9 @@ body.dark-mode .staff-note { background: color-mix(in srgb, #e6b94d 20%, transpa
 .wr-body { margin-top: 10px; }
 .wr-body .fb-form { padding: 0; }
 .wr-body .fb-more-t { font-size: 1rem; }
-.wr-body .fb-thanks { padding: 18px 0; font-size: 1.1rem; line-height: 1.7; }
+.wr-sent { padding: 28px 20px 18px; }
+.wr-sent .fb-more-b { margin: 16px 0 8px; min-height: 44px; font-size: 1rem; }
+.wr-check { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: #1f7a4d; color: #fff; font-size: 34px; font-weight: 800; line-height: 64px; }
 .wr-close { position: absolute; top: 10px; left: 10px; width: 44px; height: 44px; border: none; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; border-radius: 50%; }
 .wr-close:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .fb-hint, .fb-err { font-size: 0.88rem; color: var(--ink); text-align: center; line-height: 1.7; }
@@ -11631,7 +11633,10 @@ function dashboardTileClick(filterId, tileEl) {
         var out = await res.json();
         if (!res.ok || !out.success) throw new Error('send failed');
         umTrack('משוב נשלח: ' + o.title + (o.ref ? ' › ' + o.ref : ''));
-        done('<div class="fb-thanks" role="status">תודה! קיבלתי 🙏' + (who ? '<br>אחזור אליכם.' : '') + '</div>');
+        var seen = form.isConnected && form.offsetParent !== null;
+        done();
+        /* מי שכבר עבר למקום אחר באתר בזמן השליחה מקבל רק הודעה קצרה, בלי להעביר אותו */
+        if (seen) fbSent(!!who); else showToast('הבקשה נקלטה ונשלחה לאמיר ✓');
       } catch (x) {
         btn.disabled = false; btn.textContent = 'ניסיון נוסף';
         err.innerHTML = 'לא הצלחתי לשלוח מכאן. אפשר לכתוב לי למייל:<br><span dir="ltr">' + FB_MAIL + '</span> <button type="button" class="fb-chip">העתקת הכתובת</button>';
@@ -11650,7 +11655,7 @@ function dashboardTileClick(filterId, tileEl) {
     var o = { title: 'משוב על הודעה', ref: title, q: 'מה חסר או לא מדויק?' };
     row.innerHTML = '<button type="button" class="fb-chip on">🤔 חסר משהו</button>' + fbFormHtml('fb', o);
     var form = row.querySelector('form');
-    fbWireForm(form, o, function (html) { row.innerHTML = html; });
+    fbWireForm(form, o, function () { row.innerHTML = '<div class="fb-thanks">נשלח לאמיר ✓ תודה!</div>'; });
     form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   /* חלון "כתבו לאמיר" — במקום פתיחת מייל, מכל מקום באתר */
@@ -11673,7 +11678,7 @@ function dashboardTileClick(filterId, tileEl) {
       var t = ov.querySelector('textarea');
       if (e.target === ov && (!t || t.value.trim() === (o.text || '').trim())) closeWrite();
     });
-    fbWireForm(ov.querySelector('form'), o, function (html) { ov.querySelector('.wr-body').innerHTML = html; ov.querySelector('.wr-close').focus(); });
+    fbWireForm(ov.querySelector('form'), o, function () { if (ov.isConnected) closeWrite(); });
   }
   function closeWrite() {
     var ov = document.getElementById('writeOverlay');
@@ -11683,10 +11688,40 @@ function dashboardTileClick(filterId, tileEl) {
     fbBack = null;
   }
   window.writeToAmir = writeToAmir;
-  document.addEventListener('keydown', function (e) {
-    var ov = document.getElementById('writeOverlay');
+  /* אישור אחרי שליחה, ואז חזרה אוטומטית למסך הבית */
+  var FB_HOME_MS = 3500, fbHomeTimer = null;
+  function fbSent(willReply) {
+    closeWrite();
+    var ov = document.createElement('div');
+    ov.id = 'sentOverlay'; ov.className = 'wr-overlay';
+    ov.innerHTML = '<div class="wr-box wr-sent" role="dialog" aria-modal="true" aria-labelledby="sentTitle" aria-describedby="sentText">'
+      + '<div class="wr-check" aria-hidden="true">✓</div>'
+      + '<div class="wr-title" id="sentTitle">הבקשה נקלטה ונשלחה לאמיר</div>'
+      + '<p class="wr-ref" id="sentText">' + (willReply ? 'תודה! אחזור אליכם עם תשובה.' : 'תודה!') + '</p>'
+      + '<button type="button" class="fb-more-b">חזרה לדף הבית</button>'
+      + '<div class="fb-hint">חוזרים לדף הבית אוטומטית בעוד רגע</div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === ov || e.target.closest('.fb-more-b')) fbGoHome(); });
+    ov.querySelector('.fb-more-b').focus({ preventScroll: true });
+    clearTimeout(fbHomeTimer);
+    fbHomeTimer = setTimeout(fbGoHome, FB_HOME_MS);
+  }
+  function fbGoHome() {
+    clearTimeout(fbHomeTimer);
+    var ov = document.getElementById('sentOverlay');
     if (!ov) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeWrite(); return; }
+    ov.remove();
+    if (document.body.classList.contains('sheet-open')) closeMobileSheet();
+    closeContactPopup();
+    if (document.getElementById('toolsHubOverlay').classList.contains('open')) closeToolsHub();
+    if (document.getElementById('amountsOverlay').classList.contains('open')) closeAmounts();
+    if (document.getElementById('trumOverlay').classList.contains('open') && window.closeTrumPrograms) window.closeTrumPrograms();
+    srExitToHome();
+  }
+  document.addEventListener('keydown', function (e) {
+    var sent = document.getElementById('sentOverlay'), ov = sent || document.getElementById('writeOverlay');
+    if (!ov) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (sent) fbGoHome(); else closeWrite(); return; }
     if (e.key === 'Tab') {
       var f = [].filter.call(ov.querySelectorAll('button, input, textarea'), function (x) { return !x.disabled && x.offsetParent !== null; });
       var a = f[0], z = f[f.length - 1];
