@@ -1,0 +1,33 @@
+# דף הבדיקות — בכל העלאה של index.html מרענן את נוסחי ההודעות ב-bdika-data.json, כדי שתמיד ייבדק הנוסח העדכני
+name: רענון דף הבדיקות
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/scripts/build-review.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: התקנת דפדפן
+        run: |
+          npm install --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: בניית הנתונים
+        run: node .github/scripts/build-review.js index.html bdika-data.json
+      - name: שמירה אם השתנה
+        run: |
+          git add bdika-data.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "רענון נוסחי ההודעות בדף הבדיקות"
+          git pull --rebase
+          git push
