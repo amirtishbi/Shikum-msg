@@ -108,7 +108,7 @@
   </div>
   <section class="pane" id="pane" aria-live="polite"></section>
 </main>
-<div class="bar" id="bar" hidden><div class="bin"><span id="barTxt"></span><button type="button" class="b go" id="openSend">שליחה לאמיר</button></div></div>
+<div class="bar" id="bar" hidden><div class="bin"><span id="barTxt"></span><button type="button" class="b go" id="openSend">ניסיון נוסף</button></div></div>
 <dialog id="dlg" aria-labelledby="dlgT"></dialog>
 <script>
 (function () {
@@ -153,7 +153,7 @@
     $('prog').textContent = d ? 'נבדקו כבר ' + d + ' מתוך ' + items.length + ' הודעות' : count(items.length) + ' מחכות לבדיקה';
     var w = waiting();
     $('bar').hidden = !w.length || fixing;
-    $('barTxt').textContent = (w.length === 1 ? 'הודעה אחת מוכנה' : w.length + ' הודעות מוכנות') + ' לשליחה';
+    $('barTxt').textContent = (w.length === 1 ? 'סימון אחד עוד לא נשלח' : w.length + ' סימונים עוד לא נשלחו');
   }
   function drawPane() {
     var p = $('pane');
@@ -189,40 +189,46 @@
   $('pane').addEventListener('click', function (e) {
     var t = e.target.closest('.tab'), a = e.target.closest('[data-a]');
     if (t) { var old = $('fx') ? $('fx').value : null; if (old !== null) readWho(); tab = +t.dataset.t; drawPane(); if (old !== null) $('fx').value = old; return; }
-    if (!a) return; a = a.dataset.a;
+    if (!a) return; var a0 = a; a = a.dataset.a;
     if (a === 'back') return closeMsg();
-    if (a === 'ok') { mine[cur.id] = { h: cur.h, ok: true }; save(); track(('בדיקה ✓: ' + cur.title).slice(0, 50), { id: cur.id }); draw(); marked(); return; }
+    if (a === 'ok') { if (who.n && who.b) sendOk(a0); else askWho(cur); return; }
     if (a === 'fix') { fixing = true; draw(); $('fx').focus(); return; }
     if (a === 'cancel') { fixing = false; draw(); return; }
     if (a === 'undo') { var m = my(cur); fixing = !m.ok; var txt = m.txt; delete mine[cur.id]; save(); draw(); if (txt) { $('fx').value = txt; $('fx').focus(); } }
   });
 
   var dlg = $('dlg');
-  $('openSend').onclick = function () {
-    var w = waiting();
-    dlg.innerHTML = '<form novalidate><h2 id="dlgT">שולחים לאמיר</h2><div class="hint">סימנתם ש' + (w.length === 1 ? 'הודעה אחת נכונה' : w.length + ' הודעות נכונות') + '</div>' + whoHtml()
-      + '<div class="err" role="alert" hidden></div><div class="row"><button class="b go">שליחה</button><button type="button" class="b" data-x>חזרה</button></div></form>';
+  /* סימון שלא הצליח להישלח (אין רשת) נשמר, ומופיע בפס התחתון לניסיון נוסף */
+  $('openSend').onclick = function () { askWho(null); };
+  function askWho(item) {
+    dlg.innerHTML = '<form novalidate><h2 id="dlgT">' + (item ? 'ממי הבדיקה?' : 'שליחה חוזרת') + '</h2><div class="hint">' + (item ? 'ממלאים פעם אחת. בהודעות הבאות לחיצה אחת תספיק.' : 'מה שסימנתם נשמר ועוד לא הגיע לאמיר.') + '</div>' + whoHtml()
+      + '<div class="err" role="alert" hidden></div><div class="row"><button class="b go">שליחה לאמיר</button><button type="button" class="b" data-x>חזרה</button></div></form>';
     fillWho();
     dlg.querySelector('[data-x]').onclick = function () { dlg.close(); };
-    dlg.querySelector('form').onsubmit = function (e) { e.preventDefault(); post(this, null); };
+    dlg.querySelector('form').onsubmit = function (e) { e.preventDefault(); readWho(); post(this, null, item); };
     dlg.showModal();
-  };
+  }
+  function sendOk(btn) {
+    var item = cur, f = { querySelector: function (q) { return q === '.go' ? btn : null; } };
+    post(f, null, item);
+  }
   function sendFix(e) {
     e.preventDefault();
     var v = $('fx').value.trim(), err = this.querySelector('.err');
     if (!v) { err.textContent = 'כתבו מה צריך לתקן.'; err.hidden = false; $('fx').focus(); return; }
-    post(this, { i: cur, txt: v });
+    readWho(); post(this, { i: cur, txt: v }, null);
   }
+  function trackOk(i) { track(('בדיקה ✓: ' + i.title).slice(0, 50), { id: i.id }); }
   /* שליחה אחת: התיקון (אם יש) יחד עם כל מה שסומן כנכון ועוד לא נשלח */
-  async function post(form, fix) {
-    var btn = form.querySelector('.go'), err = form.querySelector('.err'), label = btn.textContent;
+  async function post(form, fix, okItem) {
+    var btn = form.querySelector('.go'), err = form.querySelector('.err') || document.createElement('div'), label = btn.textContent;
     if (btn.disabled) return;
-    readWho();
     if (!who.n || !who.b) { err.textContent = !who.n ? 'חסר שם.' : 'חסר סניף.'; err.hidden = false; $(who.n ? 'br' : 'nm').focus(); return; }
-    var ok = waiting().filter(function (i) { return !fix || i !== fix.i; });
+    var ok = waiting().filter(function (i) { return (!fix || i !== fix.i) && i !== okItem; });
+    if (okItem) ok.unshift(okItem);
     btn.disabled = true; btn.textContent = 'שולח...'; err.hidden = true;
     var data = { access_key: FORM_KEY, from_name: 'אתר התבניות',
-      subject: 'דף הבדיקות: ' + (fix ? 'תיקון ל' + fix.i.title : count(ok.length) + ' ללא תיקונים') + ' · ' + who.n + ', ' + who.b,
+      subject: 'דף הבדיקות: ' + (fix ? 'תיקון ל' + fix.i.title : ok.length === 1 ? '✓ ' + ok[0].title : '✓ ' + count(ok.length)) + ' · ' + who.n + ', ' + who.b,
       'שם': who.n, 'סניף': who.b, 'טלפון או מייל': who.c || 'לא נכתב',
       'לתיקון': fix ? fix.i.title + ' (' + fix.i.g + ')\n' + fix.txt : 'אין',
       'נבדקו ונכונות': ok.map(function (i) { return i.title + ' (' + i.g + ')'; }).join('\n') || 'אין',
@@ -234,16 +240,23 @@
         var r = await fetch('https://api.web3forms.com/submit', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
         var out = await r.json(); if (!r.ok || !out.success) throw new Error('send');
       }
-      ok.forEach(function (i) { if (mine[i.id]) mine[i.id].sent = true; });
+      ok.forEach(function (i) { mine[i.id] = { h: i.h, ok: true, sent: true }; });
+      if (okItem) trackOk(okItem);
       if (fix) { mine[fix.i.id] = { h: fix.i.h, ok: false, txt: fix.txt, sent: true }; fixing = false; track(('בדיקה ✎: ' + fix.i.title).slice(0, 50), { id: fix.i.id }); }
       save(); draw();
-      track('דף בדיקות: נשלח לאמיר', { ok: ok.length, fix: fix ? 1 : 0 });
-      dlg.innerHTML = '<h2 id="dlgT">' + (PREVIEW ? 'כך זה ייראה אחרי שליחה' : 'נשלח לאמיר ✓') + '</h2><p>' + (fix ? 'תודה! התיקון של "' + esc(fix.i.title) + '" אצלי.' : 'תודה! ' + count(ok.length) + (ok.length === 1 ? ' נבדקה' : ' נבדקו') + ' בזכותכם.') + '</p><div class="row"><button type="button" class="b go">סגירה</button></div>';
+      dlg.innerHTML = '<h2 id="dlgT">' + (PREVIEW ? 'כך זה ייראה אחרי שליחה' : 'נשלח לאמיר ✓') + '</h2><p>' + (fix ? 'תודה! התיקון של "' + esc(fix.i.title) + '" אצלי.' : ok.length === 1 ? 'תודה! "' + esc(ok[0].title) + '" נבדקה בזכותכם.' : 'תודה! ' + count(ok.length) + ' נבדקו בזכותכם.') + '</p><div class="row"><button type="button" class="b go">להודעה הבאה</button></div>';
       dlg.querySelector('button').onclick = function () { dlg.close(); };
       if (!dlg.open) dlg.showModal();
-      if (fix) marked();
+      marked();
     } catch (x) {
       btn.disabled = false; btn.textContent = label;
+      if (okItem) {
+        if (!my(okItem)) trackOk(okItem);
+        mine[okItem.id] = { h: okItem.h, ok: true }; save(); if (dlg.open) dlg.close(); draw(); marked();
+        dlg.innerHTML = '<h2 id="dlgT">עוד לא נשלח</h2><p>הסימון נשמר. לחצו על "ניסיון נוסף" בתחתית המסך כשיש רשת.</p><div class="row"><button type="button" class="b go">הבנתי</button></div>';
+        dlg.querySelector('button').onclick = function () { dlg.close(); }; dlg.showModal();
+        return;
+      }
       err.textContent = 'השליחה לא הצליחה, ומה שכתבתם עדיין כאן. נסו שוב, או כתבו ל-' + MAIL; err.hidden = false;
       err.scrollIntoView({ block: 'nearest' });
     } finally { clearTimeout(timer); }
