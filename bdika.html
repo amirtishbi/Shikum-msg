@@ -51,16 +51,20 @@
   .msg { white-space:pre-wrap; overflow-wrap:anywhere; max-width:65ch; }
   .msg a { color:#2456b8; }
   .note { background:#fbeecb; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:1.08rem; color:#5f430a; white-space:pre-wrap; max-width:60ch; }
-  .act { border-top:1px solid var(--rule); padding:14px 20px 16px; }
+  .act { border-top:1px solid var(--rule); padding:14px 20px 16px; flex:none; max-height:72%; overflow:auto; }
   .ask { font-weight:700; margin-bottom:10px; }
   .row { display:flex; gap:10px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .act form label, dialog label { display:block; font-weight:700; margin:12px 0 5px; }
+  .act form label.ask { margin-top:0; }
+  .act form .row { margin-top:14px; }
   .b { flex:1; min-height:48px; border-radius:12px; border:2px solid var(--navy); background:#fff; font-weight:800; padding:8px 12px; }
   .b.ok { background:var(--green); border-color:var(--green); color:#fff; }
   .b.fix { border-color:var(--red); color:var(--red); }
   .b.go { background:var(--gold); border-color:var(--gold); color:var(--navy); }
   .b:disabled { opacity:.6; cursor:default; }
   textarea, .in { width:100%; border:1.5px solid #c9bd9f; border-radius:12px; padding:11px 13px; background:#fff; }
-  textarea { resize:vertical; margin-bottom:10px; }
+  textarea { resize:vertical; margin-bottom:4px; }
   .hint { font-size:.9rem; color:var(--soft); }
   .res { display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:700; }
   .lnk { border:0; background:none; text-decoration:underline; color:var(--soft); padding:10px 0; }
@@ -70,10 +74,13 @@
   dialog { border:0; border-radius:16px; padding:22px; width:min(440px,calc(100vw - 32px)); background:var(--card); color:var(--ink); }
   dialog::backdrop { background:rgba(20,28,40,.6); }
   dialog h2 { margin:0 0 4px; font-size:1.25rem; color:var(--navy); }
-  dialog label { display:block; font-weight:700; margin:14px 0 5px; }
   dialog .row { margin-top:18px; }
   .err { margin-top:12px; color:var(--red); font-weight:500; }
   .prev { background:#fbeecb; color:#5f430a; text-align:center; padding:8px 16px; font-weight:700; }
+  @media (min-width:821px) {
+    #fxf .who { display:grid; grid-template-columns:3fr 2fr; gap:10px; }
+    #fxf textarea { height:68px; }
+  }
   @media (max-width:820px) {
     .wrap { display:block; padding:14px 14px 110px; }
     header { padding:13px 16px; }
@@ -122,6 +129,13 @@
   function waiting() { return items.filter(function (i) { var m = my(i); return m && !m.sent; }); }
   function count(n) { return n === 1 ? 'הודעה אחת' : n + ' הודעות'; }
 
+  function whoHtml() {
+    return '<div class="who"><div class="two"><div><label for="nm">שם</label><input class="in" id="nm" maxlength="80" autocomplete="name"></div><div><label for="br">סניף</label><input class="in" id="br" maxlength="60"></div></div>'
+      + '<div><label for="ct">טלפון או מייל (לא חובה)</label><input class="in" id="ct" maxlength="120" placeholder="אם תרצו שאחזור אליכם"></div></div>';
+  }
+  function fillWho() { $('nm').value = who.n || ''; $('br').value = who.b || ''; $('ct').value = who.c || ''; }
+  function readWho() { who = { n: $('nm').value.trim(), b: $('br').value.trim(), c: $('ct').value.trim() }; save(); }
+
   function drawList() {
     var q = $('find').value.trim(), groups = [], by = {};
     items.forEach(function (i) {
@@ -138,7 +152,7 @@
     var d = items.filter(done).length;
     $('prog').textContent = d ? 'נבדקו כבר ' + d + ' מתוך ' + items.length + ' הודעות' : count(items.length) + ' מחכות לבדיקה';
     var w = waiting();
-    $('bar').hidden = !w.length;
+    $('bar').hidden = !w.length || fixing;
     $('barTxt').textContent = (w.length === 1 ? 'הודעה אחת מוכנה' : w.length + ' הודעות מוכנות') + ' לשליחה';
   }
   function drawPane() {
@@ -149,13 +163,15 @@
     }
     var m = my(cur), sub = cur.g + (cur.also.length ? ', וגם: ' + cur.also.join(', ') : ''), act;
     if (m && !fixing) act = '<div class="res"><span>' + (m.ok ? '✓ סימנתם שהכול נכון' : '✎ כתבתם: ' + esc(m.txt.length > 70 ? m.txt.slice(0, 70) + '…' : m.txt)) + (m.sent ? ' (נשלח)' : '') + '</span><button type="button" class="lnk" data-a="undo">שינוי</button></div>';
-    else if (fixing) act = '<label class="ask" for="fx" style="display:block">מה לא מדויק או חסר?</label><textarea id="fx" rows="3" maxlength="2000"></textarea>'
-      + '<div class="hint" style="margin-bottom:10px">נא לא לכתוב פרטים של מבוטחים</div><div class="row"><button type="button" class="b go" data-a="save">שמירת התיקון</button><button type="button" class="b" data-a="cancel">ביטול</button></div>';
+    else if (fixing) act = '<form id="fxf" novalidate><label class="ask" for="fx">מה לא מדויק או חסר?</label><textarea id="fx" rows="3" maxlength="2000"></textarea>'
+      + '<div class="hint">נא לא לכתוב פרטים של מבוטחים</div>' + whoHtml()
+      + '<div class="err" role="alert" hidden></div><div class="row"><button class="b go">שליחה לאמיר</button><button type="button" class="b" data-a="cancel">ביטול</button></div></form>';
     else act = '<div class="ask">המסמכים, הסכומים והקישורים נכונים? משהו חסר?</div><div class="row"><button type="button" class="b ok" data-a="ok">בדקתי, הכול נכון</button><button type="button" class="b fix" data-a="fix">יש מה לתקן</button></div>';
     p.innerHTML = '<div class="ph"><button type="button" class="back" data-a="back">→ לכל ההודעות</button><h2>' + esc(cur.title) + '</h2><div class="sub">' + esc(sub) + '</div>'
       + (cur.texts.length > 1 ? '<div class="tabs">' + cur.texts.map(function (t, n) { return '<button type="button" class="tab' + (n === tab ? ' on' : '') + '" data-t="' + n + '" aria-pressed="' + (n === tab) + '">' + esc(t.n) + '</button>'; }).join('') + '</div>' : '') + '</div>'
       + '<div class="scroll">' + (cur.all ? '<div class="note">כאן כל הסעיפים מסומנים יחד, כדי שאפשר יהיה לבדוק את כולם. באתר בוחרים רק את מה שרלוונטי.</div>' : '')
       + cur.notes.map(function (n) { return '<div class="note">' + links(n) + '</div>'; }).join('') + '<div class="msg">' + links(cur.texts[tab].t) + '</div></div><div class="act">' + act + '</div>';
+    if ($('fxf')) { fillWho(); $('fxf').onsubmit = sendFix; }
   }
   function draw() { drawList(); drawPane(); }
   function closeMsg() { document.body.classList.remove('open'); if (history.state && history.state.m) history.back(); }
@@ -172,42 +188,43 @@
   });
   $('pane').addEventListener('click', function (e) {
     var t = e.target.closest('.tab'), a = e.target.closest('[data-a]');
-    if (t) { var old = $('fx') ? $('fx').value : null; tab = +t.dataset.t; drawPane(); if (old !== null) $('fx').value = old; return; }
+    if (t) { var old = $('fx') ? $('fx').value : null; if (old !== null) readWho(); tab = +t.dataset.t; drawPane(); if (old !== null) $('fx').value = old; return; }
     if (!a) return; a = a.dataset.a;
     if (a === 'back') return closeMsg();
     if (a === 'ok') { mine[cur.id] = { h: cur.h, ok: true }; save(); track(('בדיקה ✓: ' + cur.title).slice(0, 50), { id: cur.id }); draw(); marked(); return; }
-    if (a === 'fix') { fixing = true; drawPane(); $('fx').focus(); return; }
-    if (a === 'cancel') { fixing = false; drawPane(); return; }
-    if (a === 'save') {
-      var v = $('fx').value.trim(); if (!v) { $('fx').focus(); return; }
-      mine[cur.id] = { h: cur.h, ok: false, txt: v }; fixing = false; save(); track(('בדיקה ✎: ' + cur.title).slice(0, 50), { id: cur.id }); draw(); marked(); return;
-    }
+    if (a === 'fix') { fixing = true; draw(); $('fx').focus(); return; }
+    if (a === 'cancel') { fixing = false; draw(); return; }
     if (a === 'undo') { var m = my(cur); fixing = !m.ok; var txt = m.txt; delete mine[cur.id]; save(); draw(); if (txt) { $('fx').value = txt; $('fx').focus(); } }
   });
 
   var dlg = $('dlg');
   $('openSend').onclick = function () {
-    var w = waiting(), f = w.filter(function (i) { return !my(i).ok; }).length;
-    dlg.innerHTML = '<form novalidate><h2 id="dlgT">שולחים לאמיר</h2><div class="hint">' + (w.length - f ? (w.length - f) + ' נכונות' : '') + (f && w.length - f ? ' · ' : '') + (f ? f + ' לתיקון' : '') + '</div>'
-      + '<label for="nm">שם וסניף</label><input class="in" id="nm" maxlength="100" placeholder="למשל: דנה, סניף חיפה">'
-      + '<label for="ct">טלפון או מייל</label><input class="in" id="ct" maxlength="120"><div class="hint" style="margin-top:5px">לא חובה. עוזר אם תהיה לי שאלה על התיקון.</div>'
+    var w = waiting();
+    dlg.innerHTML = '<form novalidate><h2 id="dlgT">שולחים לאמיר</h2><div class="hint">סימנתם ש' + (w.length === 1 ? 'הודעה אחת נכונה' : w.length + ' הודעות נכונות') + '</div>' + whoHtml()
       + '<div class="err" role="alert" hidden></div><div class="row"><button class="b go">שליחה</button><button type="button" class="b" data-x>חזרה</button></div></form>';
-    $('nm').value = who.n || ''; $('ct').value = who.c || '';
+    fillWho();
     dlg.querySelector('[data-x]').onclick = function () { dlg.close(); };
-    dlg.querySelector('form').onsubmit = send;
+    dlg.querySelector('form').onsubmit = function (e) { e.preventDefault(); post(this, null); };
     dlg.showModal();
   };
-  async function send(e) {
+  function sendFix(e) {
     e.preventDefault();
-    var btn = dlg.querySelector('.go'), err = dlg.querySelector('.err'), w = waiting();
-    who = { n: $('nm').value.trim(), c: $('ct').value.trim() }; save();
-    if (!who.n) { err.textContent = 'חסר שם, כדי שאדע ממי הבדיקה.'; err.hidden = false; $('nm').focus(); return; }
+    var v = $('fx').value.trim(), err = this.querySelector('.err');
+    if (!v) { err.textContent = 'כתבו מה צריך לתקן.'; err.hidden = false; $('fx').focus(); return; }
+    post(this, { i: cur, txt: v });
+  }
+  /* שליחה אחת: התיקון (אם יש) יחד עם כל מה שסומן כנכון ועוד לא נשלח */
+  async function post(form, fix) {
+    var btn = form.querySelector('.go'), err = form.querySelector('.err'), label = btn.textContent;
     if (btn.disabled) return;
+    readWho();
+    if (!who.n || !who.b) { err.textContent = !who.n ? 'חסר שם.' : 'חסר סניף.'; err.hidden = false; $(who.n ? 'br' : 'nm').focus(); return; }
+    var ok = waiting().filter(function (i) { return !fix || i !== fix.i; });
     btn.disabled = true; btn.textContent = 'שולח...'; err.hidden = true;
-    var fix = w.filter(function (i) { return !my(i).ok; }), ok = w.filter(function (i) { return my(i).ok; });
-    var data = { access_key: FORM_KEY, from_name: 'אתר התבניות', subject: 'דף הבדיקות: ' + who.n + ' · ' + ok.length + ' נכונות, ' + fix.length + ' לתיקון',
-      'שם וסניף': who.n, 'טלפון או מייל': who.c || 'לא נכתב',
-      'לתיקון': fix.map(function (i) { return i.title + ' (' + i.g + ')\n' + my(i).txt; }).join('\n\n') || 'אין',
+    var data = { access_key: FORM_KEY, from_name: 'אתר התבניות',
+      subject: 'דף הבדיקות: ' + (fix ? 'תיקון ל' + fix.i.title : count(ok.length) + ' ללא תיקונים') + ' · ' + who.n + ', ' + who.b,
+      'שם': who.n, 'סניף': who.b, 'טלפון או מייל': who.c || 'לא נכתב',
+      'לתיקון': fix ? fix.i.title + ' (' + fix.i.g + ')\n' + fix.txt : 'אין',
       'נבדקו ונכונות': ok.map(function (i) { return i.title + ' (' + i.g + ')'; }).join('\n') || 'אין',
       'קוד לעדכון הדף': ok.map(function (i) { return i.id + ':' + i.h; }).join(' ') || 'אין' };
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(who.c)) data.email = who.c;
@@ -217,13 +234,18 @@
         var r = await fetch('https://api.web3forms.com/submit', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) });
         var out = await r.json(); if (!r.ok || !out.success) throw new Error('send');
       }
-      w.forEach(function (i) { mine[i.id].sent = true; }); save(); draw();
-      track('דף בדיקות: נשלח לאמיר', { ok: ok.length, fix: fix.length });
-      dlg.innerHTML = '<h2 id="dlgT">' + (PREVIEW ? 'כך זה ייראה אחרי שליחה' : 'נשלח לאמיר ✓') + '</h2><p>תודה! ' + count(w.length) + (w.length === 1 ? ' נבדקה' : ' נבדקו') + ' בזכותכם.</p><div class="row"><button type="button" class="b go">סגירה</button></div>';
+      ok.forEach(function (i) { if (mine[i.id]) mine[i.id].sent = true; });
+      if (fix) { mine[fix.i.id] = { h: fix.i.h, ok: false, txt: fix.txt, sent: true }; fixing = false; track(('בדיקה ✎: ' + fix.i.title).slice(0, 50), { id: fix.i.id }); }
+      save(); draw();
+      track('דף בדיקות: נשלח לאמיר', { ok: ok.length, fix: fix ? 1 : 0 });
+      dlg.innerHTML = '<h2 id="dlgT">' + (PREVIEW ? 'כך זה ייראה אחרי שליחה' : 'נשלח לאמיר ✓') + '</h2><p>' + (fix ? 'תודה! התיקון של "' + esc(fix.i.title) + '" אצלי.' : 'תודה! ' + count(ok.length) + (ok.length === 1 ? ' נבדקה' : ' נבדקו') + ' בזכותכם.') + '</p><div class="row"><button type="button" class="b go">סגירה</button></div>';
       dlg.querySelector('button').onclick = function () { dlg.close(); };
+      if (!dlg.open) dlg.showModal();
+      if (fix) marked();
     } catch (x) {
-      btn.disabled = false; btn.textContent = 'ניסיון נוסף';
-      err.textContent = 'השליחה לא הצליחה. מה שסימנתם נשמר כאן. אפשר לנסות שוב, או לכתוב ל-' + MAIL; err.hidden = false;
+      btn.disabled = false; btn.textContent = label;
+      err.textContent = 'השליחה לא הצליחה, ומה שכתבתם עדיין כאן. נסו שוב, או כתבו ל-' + MAIL; err.hidden = false;
+      err.scrollIntoView({ block: 'nearest' });
     } finally { clearTimeout(timer); }
   }
 
