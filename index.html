@@ -14390,7 +14390,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('hv-open'))hvClose();});
 })();
 </script>
-<!-- ===== הדבורים עפות למקום הלחיצה במסך הבית, ובשאר האתר רק כשהועתקה הודעה (מחשב בלבד), ואז חוזרות לכרטיס הדבש ===== -->
+<!-- ===== הדבורים עפות רק כשהועתקה הודעה, למקום הלחיצה (מחשב בלבד), ואז חוזרות לכרטיס הדבש ===== -->
 <script>
 (function(){
   var STAY=2600; /* כמה זמן (באלפיות שנייה) הן נשארות סביב הלחיצה */
@@ -14441,8 +14441,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
   document.addEventListener('pointerdown',function(e){
     if(e.button!==0||e.pointerType==='touch')return;
     px=e.clientX;py=e.clientY;pt=performance.now();
-    var c=document.body.classList;
-    if(!c.contains('mobile-cat-filtered')&&!c.contains('eiva-search-active'))go();
   },true);
   /* זיהוי העתקה שהצליחה, מכל כפתור באתר */
   try{var cb=navigator.clipboard,w=cb&&cb.writeText;if(w)cb.writeText=function(t){var p=w.call(cb,t);p.then(copied,function(){});return p;};}catch(e){}
