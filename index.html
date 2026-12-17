@@ -4987,12 +4987,12 @@ body.dark-mode .br-btn2{color:#5eead4;border-color:#5eead4}
   .hv-bee svg { width: 100%; height: 100%; display: block; }
   .hv-bee.b1 { top: -16px; left: 14px; animation: hvFly1 6s ease-in-out infinite; }
   .hv-bee.b2 { bottom: -14px; left: 76px; width: 25px; height: 20px; animation: hvFly2 7.5s ease-in-out infinite; }
-  .hv-bee .wing { transform-origin: 50% 100%; animation: hvWing .12s linear infinite alternate; }
-  .hv-fly { position: fixed; top: 0; left: 0; z-index: 10900; will-change: transform; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 3px 3px rgba(27,42,61,.28)); }
-  .hv-bee.hv-away { visibility: hidden; }
+  .hv-bee .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: hvWing .34s ease-in-out infinite alternate; }
+  .hv-fly { position: fixed; top: 0; left: 0; z-index: 10900; animation: none; will-change: transform; }
+  .hv-bee.hv-away { visibility: hidden; animation-play-state: paused; }
   @keyframes hvFly1 { 0%,100% { transform: translate(0,0) rotate(-8deg); } 25% { transform: translate(22px,-6px) rotate(6deg); } 50% { transform: translate(40px,2px) rotate(-4deg); } 75% { transform: translate(14px,5px) rotate(8deg); } }
   @keyframes hvFly2 { 0%,100% { transform: translate(0,0) scaleX(-1); } 30% { transform: translate(-30px,-4px) scaleX(-1); } 60% { transform: translate(-48px,4px) scaleX(-1); } 80% { transform: translate(-16px,2px) scaleX(-1); } }
-  @keyframes hvWing { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+  @keyframes hvWing { from { transform: scaleY(1); } to { transform: scaleY(.72); } }
 }
 @media (prefers-reduced-motion: reduce) { .hv-bee, .hv-bee .wing { animation: none !important; } }
 .hv-overlay { display: none; position: fixed; inset: 0; z-index: 11000; background: rgba(12, 20, 32, .78); align-items: center; justify-content: center; padding: 16px; font-family: 'Heebo', sans-serif; direction: rtl; }
@@ -14402,7 +14402,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
   function land(b){if(b.fly)b.fly.remove();b.fly=null;b.src.classList.remove('hv-away');}
   function launch(b){
     if(b.fly)return;
-    var h=home(b);b.x=h.x;b.y=h.y;b.vx=b.vy=b.tilt=0;b.s=1;b.face=b.i?-1:1;
+    var h=home(b);b.x=h.x;b.y=h.y;b.vx=b.vy=b.tilt=0;b.s=1;b.face=b.turn=b.i?-1:1;
     if(b.src.offsetWidth)b.size=b.src.offsetWidth;
     var f=b.src.cloneNode(true);f.className='hv-bee hv-fly';f.style.width=b.size+'px';f.style.height=(b.size*.81)+'px';
     document.body.appendChild(f);b.fly=f;b.src.classList.add('hv-away');
@@ -14419,15 +14419,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
       if(mode==='out'){var a=T*(b.i?-2.3:2.6)+b.i*2.4;tx=cx+Math.cos(a)*(54+b.i*12);ty=cy+Math.sin(a)*(34+b.i*8);}
       else{h=home(b);tx=h.x;ty=h.y;}
       var dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1;
-      var sp=Math.min(mode==='out'?1250:820,d*5.5),w=Math.min(1,d/160)*Math.sin(T*7+b.i*2)*230;
+      var sp=Math.min(mode==='out'?1250:820,d*5.5),w=Math.min(1,d/160)*Math.sin(T*4+b.i*2)*130;
       var wx=dx/d*sp-dy/d*w,wy=dy/d*sp+dx/d*w,k=1-Math.exp(-dt*9);
       b.vx+=(wx-b.vx)*k;b.vy+=(wy-b.vy)*k;b.x+=b.vx*dt;b.y+=b.vy*dt;
       var near=h&&d<40;
-      if(near)b.face=b.i?-1:1;else if(Math.abs(b.vx)>25)b.face=b.vx>0?1:-1;
+      if(near)b.face=b.i?-1:1;else if(Math.abs(b.vx)>60)b.face=b.vx>0?1:-1;
+      b.turn+=(b.face-b.turn)*(1-Math.exp(-dt*11)); /* פנייה רכה במקום היפוך פתאומי */
       b.s+=((h&&d<160?1:1.35)-b.s)*k*.6;
-      b.tilt+=((near?0:Math.max(-24,Math.min(24,b.vy*.05)))-b.tilt)*k;
-      b.fly.style.transform='translate('+(b.x-b.size/2)+'px,'+(b.y-b.size*.405)+'px) scale('+(b.face*b.s)+','+b.s+') rotate('+b.tilt+'deg)';
-      if(h&&d<(h.real?5:30))land(b);
+      b.tilt+=((near?0:Math.max(-24,Math.min(24,b.vy*.04)))-b.tilt)*k*.6;
+      b.fly.style.transform='translate('+(b.x-b.size/2)+'px,'+(b.y-b.size*.405)+'px) scale('+(b.turn*b.s).toFixed(3)+','+b.s+') rotate('+b.tilt+'deg)';
+      if(h&&d<(h.real?1.2:30))land(b);
     });
     if(busy)raf=requestAnimationFrame(step);else{raf=0;mode='home';}
   }
