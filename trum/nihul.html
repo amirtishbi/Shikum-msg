@@ -214,7 +214,7 @@ function openProg(id){tr('ניהול טרום שיקום: פתיחת עריכה'
  setTimeout(()=>$('f').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function drawQA(){
  const box=$('qa');box.innerHTML='';const LQ=U.filter(p=>p.qs&&p.qs.length&&!p.closed);
- $('qaWrap').hidden=!LQ.length;
+ $('qaWrap').hidden=!LQ.length;$('toAll').hidden=!LQ.length;
  LQ.forEach(p=>{const c=document.createElement('article');c.className='qc';const h=document.createElement('h3');h.textContent=clean(p.name);c.append(h);
   const st=p.qs.map(()=>({v:'',t:''}));
   p.qs.forEach((q,qi)=>{const qq=document.createElement('p');qq.className='q';qq.textContent=q.q;const a=document.createElement('div');a.className='ans';
