@@ -514,6 +514,33 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   line-height: 1.4;
 }
 
+.paste-wait {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  display: flex; align-items: center; gap: 10px;
+  max-width: min(92vw, 420px);
+  padding: 10px 14px 10px 12px;
+  background: #25954a; color: #fff;
+  border: 0; border-bottom: 3px solid #1a6b35; border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+  font-family: 'Heebo', sans-serif; text-align: right; direction: rtl;
+  z-index: 9998; cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 0.9, 0.35, 1);
+}
+.paste-wait.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+.paste-wait .pw-icon { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.18); display: grid; place-items: center; }
+.paste-wait.show .pw-icon { animation: pwPulse 2s ease-in-out infinite; }
+.paste-wait .pw-icon svg { width: 18px; height: 18px; }
+.paste-wait .pw-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.paste-wait .pw-main { font-size: 0.98rem; font-weight: 700; white-space: nowrap; }
+.paste-wait .pw-title { font-size: 0.82rem; font-weight: 500; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paste-wait .pw-x { flex: 0 0 auto; font-size: 0.8rem; opacity: 0.75; margin-inline-start: 4px; }
+@keyframes pwPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.45); } 60% { box-shadow: 0 0 0 7px rgba(255,255,255,0); } }
+@media (hover: none) and (pointer: coarse), (max-width: 699px) {
+  .paste-wait { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* ===== Changelog panel ===== */
 .changelog-btn {
   flex-shrink: 0;
@@ -8147,7 +8174,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta);
       ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
     }
-    showCopiedToast(); closeCard(btn);
+    showCopiedToast(); copyDoneGoHome(btn);
   }
 
   function sendDeptMsgWa() {
@@ -8203,7 +8230,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta);
       ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
     }
-    showCopiedToast(); closeCard(btn);
+    showCopiedToast(); copyDoneGoHome(btn);
   }
 
   function sendRightsMsgWa() {
@@ -9399,6 +9426,7 @@ function dashboardTileClick(filterId, tileEl) {
       btn.classList.add('copied');
       setTimeout(() => btn.classList.remove('copied'), 2000);
     }
+    copyDoneGoHome(btn);
   }
 
   var IS_IOS = (function () {
@@ -9582,6 +9610,51 @@ function dashboardTileClick(filterId, tileEl) {
     }
   }
 
+  /* אחרי העתקת הודעה: חוזרים למסך הבית, ותווית קבועה מראה שההודעה הועתקה וממתינה להדבקה.
+     התווית נעלמת כשחוזרים לאתר אחרי שיצאו להדביק (וואטסאפ/אאוטלוק), בלחיצה עליה, או אחרי 3 דקות. */
+  var _pasteWaitTimer = null, _pasteWaitLeft = false, _pasteGoHomeTimer = null;
+  function pasteWaitHide() {
+    clearTimeout(_pasteWaitTimer);
+    _pasteWaitLeft = false;
+    var p = document.getElementById('pasteWait');
+    if (p) p.classList.remove('show');
+  }
+  function pasteWaitShow(title) {
+    var p = document.getElementById('pasteWait');
+    if (!p) return;
+    var t = p.querySelector('.pw-title');
+    if (t) { t.textContent = title || ''; t.hidden = !title; }
+    var toast = document.getElementById('copyToast');
+    if (toast) toast.classList.remove('show');
+    _pasteWaitLeft = false;
+    p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+    clearTimeout(_pasteWaitTimer);
+    _pasteWaitTimer = setTimeout(pasteWaitHide, 180000);
+  }
+  function copyDoneGoHome(el) {
+    var card = el && el.closest ? el.closest('.card') : null;
+    var t = card ? card.querySelector('.card-toggle-title') : null;
+    var title = t ? (t.dataset.orig || t.textContent).trim() : '';
+    clearTimeout(_pasteGoHomeTimer);
+    _pasteGoHomeTimer = setTimeout(function () {
+      if (card) card.classList.remove('open');
+      if (document.body.classList.contains('sheet-open') && typeof closeMobileSheet === 'function') closeMobileSheet();
+      if (typeof srExitToHome === 'function') srExitToHome();
+      pasteWaitShow(title);
+    }, 750);
+  }
+  document.addEventListener('visibilitychange', function () {
+    var p = document.getElementById('pasteWait');
+    if (!p || !p.classList.contains('show')) return;
+    if (document.hidden) _pasteWaitLeft = true;
+    else if (_pasteWaitLeft) pasteWaitHide();
+  });
+  window.addEventListener('blur', function () {
+    var p = document.getElementById('pasteWait');
+    if (p && p.classList.contains('show')) _pasteWaitLeft = true;
+  });
+  window.addEventListener('focus', function () { if (_pasteWaitLeft) setTimeout(pasteWaitHide, 400); });
+
   async function copyMsg(id, btn) {
     if (blockNoSend(id)) return;
     trackUse('העתקה', id);
@@ -9606,7 +9679,7 @@ function dashboardTileClick(filterId, tileEl) {
       btn.classList.add('copied');
       setTimeout(() => btn.classList.remove('copied'), 1600);
     }
-    closeCard(btn);
+    copyDoneGoHome(btn);
   }
 
   /* ===== Personalization settings ===== */
@@ -11817,7 +11890,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
       document.body.removeChild(ta);
     }
     showCopiedToast();
-    closeCard(btn);
+    copyDoneGoHome(btn);
   }
 
   function sendConsentWhatsapp(btn) {
@@ -14285,5 +14358,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
 </body>
 
 <div class="copy-toast" id="copyToast">✓ ההודעה הועתקה</div>
+<button type="button" class="paste-wait" id="pasteWait" onclick="pasteWaitHide()" aria-live="polite" title="לסגירה"><span class="pw-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><span class="pw-text"><span class="pw-main">הועתקה · ממתינה להדבקה</span><span class="pw-title"></span></span><span class="pw-x" aria-hidden="true">✕</span></button>
 
 </html>
