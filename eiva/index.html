@@ -56,6 +56,18 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;paddin
 .chip{min-height:44px;border:2px solid var(--line);background:transparent;border-radius:999px;padding:0 16px;font-size:16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#F6F3EC}
 .chip.zero{opacity:.45}
+[hidden]{display:none!important}
+.frow{padding:6px 0}.frow[hidden]{display:none}
+.frow .sum{display:none}
+.frow.done{grid-template-columns:minmax(0,1fr)}
+.frow.done>b,.frow.done .chips{display:none}
+.frow.done .sum{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;border:0;background:light-dark(#EEF4F2,#1B3438);border-radius:12px;padding:6px 12px;text-align:start;font-size:16px}
+.sum em{font-style:normal;color:var(--soft)}.sum strong{font-family:Rubik,Arial,sans-serif}.sum u{margin-inline-start:auto;color:var(--teal);font-weight:700;font-size:15px}
+.sum i{background:var(--teal)!important;color:#fff!important}
+.frow.now{grid-template-columns:minmax(0,1fr)}
+.frow.now>b{font-size:22px;padding-top:0}
+.frow.now .chip{min-height:52px;font-size:18px;padding:0 20px}
+.frow.now .chips{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 @media(max-width:600px){.kinds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kind span{display:none}.kind b{font-size:17px}}
 .chip small{font-weight:400;opacity:.75;margin-inline-start:4px}
 .clear{min-height:44px;border:0;background:transparent;color:var(--teal);font-weight:700;text-decoration:underline;padding:0 6px}
@@ -89,10 +101,10 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 <main class="wrap">
 <section aria-label="רשימת התוכניות">
 <div class="filters">
-<div class="frow"><b><i>1</i>למי</b><div class="chips" id="fPop"></div></div>
-<div class="frow"><b><i>2</i>איפה</b><div class="chips" id="fArea"></div></div>
-<div class="frow"><b><i>3</i>מי פונה</b><div class="chips" id="fKind"></div></div>
-<div class="bar"><label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label><button class="clear" id="clear" hidden>ניקוי הסינון</button><span class="count" id="count"></span></div>
+<div class="frow" data-i="0"><b><i>1</i>למי מחפשים?</b><div class="chips" id="fPop"></div><button class="sum" data-i="0"></button></div>
+<div class="frow" data-i="1"><b><i>2</i>באיזה אזור?</b><div class="chips" id="fArea"></div><button class="sum" data-i="1"></button></div>
+<div class="frow" data-i="2"><b><i>3</i>מי פונה?</b><div class="chips" id="fKind"></div><button class="sum" data-i="2"></button></div>
+<div class="bar" id="bar"><label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label><button class="clear" id="clear" hidden>מתחילים מחדש</button><span class="count" id="count"></span></div>
 </div>
 <div class="list" id="list"></div>
 <p style="color:var(--soft);font-size:14px;margin-top:16px" id="upd"></p>
@@ -154,7 +166,7 @@ const K={
 };
 let P=[];
 const $=i=>document.getElementById(i);
-let kind='',pop='',area='',POPS=[],AREAS=[],sel=new Set(),editing=false;
+let step=0,open=null,kind='',pop='',area='',POPS=[],AREAS=[],sel=new Set(),editing=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 
@@ -167,7 +179,11 @@ function draw(){
  const chips=(el,list,curv,key)=>{$(el).innerHTML=['',...list].map(v=>{const n=P.filter(p=>fit(p,{[key]:v})).length;return `<button class="chip${n||v===curv?'':' zero'}" data-v="${esc(v)}" aria-pressed="${v===curv}">${v?esc(v):'הכול'}<small>${n}</small></button>`}).join('')};
  chips('fPop',POPS,pop,'pop');chips('fArea',AREAS,area,'area');
  $('fKind').innerHTML=[['self','פנייה לבד'],['worker','על ידי עובד השיקום'],['','כל התוכניות']].map(([v,t])=>{const n=P.filter(p=>fit(p,{k:v})).length;return `<button class="chip${n||v===kind?'':' zero'}" data-v="${v}" aria-pressed="${v===kind}">${t}<small>${n}</small></button>`}).join('');
- $('clear').hidden=!(kind||pop||area);
+ const V=[pop,area,kind],T=[pop||'הכול',area||'כל האזורים',{self:'פנייה לבד',worker:'על ידי עובד השיקום','':'כל התוכניות'}[kind]],Q=['למי','איפה','מי פונה'];
+ document.querySelectorAll('.frow').forEach((f,i)=>{const isNow=i===open||(open===null&&i===step);f.hidden=i>step&&!isNow;f.classList.toggle('now',isNow);f.classList.toggle('done',!isNow&&i<step);
+  f.querySelector('.sum').innerHTML=`<i>✓</i><em>${Q[i]}:</em><strong>${esc(T[i])}</strong><u>שינוי</u>`});
+ const ready=step>=3;$('list').hidden=!ready;$('bar').hidden=!ready;
+ $('clear').hidden=!(step>0);
  $('count').textContent=L.length+' תוכניות';
  $('list').innerHTML=L.length?L.map(p=>`<article class="card${sel.has(p.id)?' sel':''}${p.closed?' closed':''}">
 ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכל השאר</div>`:''}${p.pend?`<div class="pend"><i>בבירור</i>${esc(p.pend)}</div>`:''}
@@ -177,10 +193,10 @@ ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכ�
 </article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
 }
 $('showPend').onchange=draw;
-$('fPop').onclick=e=>{const b=e.target.closest('.chip');if(b){pop=b.dataset.v;draw()}};
-$('fArea').onclick=e=>{const b=e.target.closest('.chip');if(b){area=b.dataset.v;draw()}};
-$('clear').onclick=()=>{kind=pop=area='';draw()};
-$('fKind').onclick=e=>{const b=e.target.closest('.chip');if(b){kind=b.dataset.v;draw()}};
+const pick=(i,set)=>e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);if(i===step)step++;open=null;draw();if(step>=3&&i===2)$('bar').scrollIntoView({behavior:'smooth',block:'start'})};
+$('fPop').onclick=pick(0,v=>pop=v);$('fArea').onclick=pick(1,v=>area=v);$('fKind').onclick=pick(2,v=>kind=v);
+document.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{open=+b.dataset.i;draw()});
+$('clear').onclick=()=>{kind=pop=area='';step=0;open=null;draw()};
 $('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
 
 
