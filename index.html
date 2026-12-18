@@ -8180,6 +8180,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   function sendDeptMsgWa() {
     trackUse('וואטסאפ', 'deptPreview');
     openWhatsAppSafely(getDeptText(), false);
+    copyDoneGoHome(document.getElementById('deptPreview'), WA_PASTE_HINT);
   }
 
   function sendDeptMsgEmail() {
@@ -8236,6 +8237,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   function sendRightsMsgWa() {
     trackUse('וואטסאפ', 'msg_rights', { items: getSelectedRights().join(', ') || 'ללא' });
     openWhatsAppSafely(getRightsText(), false);
+    copyDoneGoHome(document.activeElement, WA_PASTE_HINT);
   }
 
   function sendRightsMsgEmail() {
@@ -9553,6 +9555,7 @@ function dashboardTileClick(filterId, tileEl) {
     const el = document.getElementById(id);
     const text = el ? el.textContent : '';
     openWhatsAppSafely(text, false);
+    copyDoneGoHome(el, WA_PASTE_HINT);
   }
 
   function quickMail(id, btn) {
@@ -9631,10 +9634,11 @@ function dashboardTileClick(filterId, tileEl) {
     clearTimeout(_pasteWaitTimer);
     _pasteWaitTimer = setTimeout(pasteWaitHide, 180000);
   }
-  function copyDoneGoHome(el) {
+  var WA_PASTE_HINT = 'ווצאפ לא נפתח? פותחים אותו ומדביקים';
+  function copyDoneGoHome(el, sub) {
     var card = el && el.closest ? el.closest('.card') : null;
     var t = card ? card.querySelector('.card-toggle-title') : null;
-    var title = t ? (t.dataset.orig || t.textContent).trim() : '';
+    var title = sub || (t ? (t.dataset.orig || t.textContent).trim() : '');
     clearTimeout(_pasteGoHomeTimer);
     _pasteGoHomeTimer = setTimeout(function () {
       if (card) card.classList.remove('open');
@@ -11819,7 +11823,7 @@ https://amirtishbi.github.io/madrichim/nechim/
     const el = document.getElementById(id);
     const text = el.innerText;
     openWhatsAppSafely(text, false);
-    closeCard(el);
+    copyDoneGoHome(el, WA_PASTE_HINT);
   }
 
   function sendEmail(id) {
@@ -11899,7 +11903,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     if (!text) return;
     trackUse('וואטסאפ', 'ויתור סודיות מותאם אישית');
     openWhatsAppSafely(text, false);
-    closeCard(btn);
+    copyDoneGoHome(btn, WA_PASTE_HINT);
   }
 
   function sendConsentEmail(btn) {
