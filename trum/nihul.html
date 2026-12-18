@@ -67,14 +67,15 @@ details.gen>summary small{display:block;font-family:Assistant,Arial,sans-serif;f
 <section class="wrap">
 <div class="who-box"><h2>מי מעדכן?</h2>
 <div class="grid2"><label><span>שם</span><input id="aName" autocomplete="name"></label><label><span>תפקיד או סניף</span><input id="aRole"></label></div>
-<p class="hint" style="margin:0">נשמר אצלך, כדי שלא תצטרכו לכתוב שוב.</p></div>
+<p class="hint" style="margin:0">נשמר אצלך, כדי שלא תצטרכו לכתוב שוב.</p><button type="button" class="send" id="whoSave">שמירה</button></div>
+<div class="who-line" id="whoLine" hidden><span>מעדכן/ת: <b id="whoTxt"></b></span><button type="button" id="whoEdit">שינוי</button></div>
 <button type="button" class="toall" id="toAll">כל התוכניות: צפייה ועריכה<small>בוחרים תוכנית, מתקנים את מה שהשתנה ושולחים</small></button>
 <div class="qa" id="qaWrap" hidden><h2>שאלות שמחכות לתשובה</h2><p>לוחצים על התשובה המתאימה ושולחים. זה הכול.</p><div id="qa" style="display:grid;gap:14px"></div></div>
 </section>
 <style>
 .ghead{font-family:Rubik,Arial,sans-serif;font-size:18px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
 .ghead i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.psearch{margin:0 0 6px}.psearch input{width:100%;max-width:420px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--field)}
+.psearch{margin:0 0 6px}.who-line{margin-top:22px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px}.who-line button{margin-inline-start:auto;min-height:40px;border:0;background:transparent;color:var(--teal);font-weight:700;text-decoration:underline}.gone{min-height:48px;border:2px dashed #B4534A;border-radius:12px;background:transparent;color:#B4534A;font-weight:700;font-size:16px;justify-self:start;padding:0 18px}.gone[aria-pressed=true]{background:#B4534A;color:#fff;border-style:solid}.psearch input{width:100%;max-width:420px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--field)}
 [hidden]{display:none!important}
 </style>
 <style>
@@ -107,11 +108,12 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <div id="plist"></div>
 <form id="f" novalidate hidden>
 <label><span>איזו תוכנית</span><select id="prog"></select></label>
+<button type="button" class="gone" id="gone">התוכנית הזו לא קיימת יותר</button>
 <div class="new-only" id="newBox" hidden><label><span>שם התוכנית</span><input id="n"></label></div>
 <fieldset><legend>מה המצב</legend>
 <div class="opts">
 <label><input type="radio" name="st" value="active"> פעילה</label>
-<label><input type="radio" name="st" value="closed"> נסגרה</label>
+<label><input type="radio" name="st" value="closed"> התוכנית לא קיימת יותר</label>
 </div></fieldset>
 <fieldset><legend>אוכלוסיית יעד</legend><div class="opts" id="popBox"></div></fieldset>
 <fieldset><legend>איפה פועלת</legend><div class="opts" id="areaBox"></div></fieldset>
@@ -124,7 +126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <label><span>אתר</span><input id="url" dir="auto"></label>
 <label><span>עוד משהו</span><textarea id="note" placeholder="כל מה שחשוב שאדע"></textarea></label>
 <hr>
-<div class="grid2">
+<div class="grid2" id="nameRow">
 <label><span>שם</span><input id="name" autocomplete="name"></label>
 <label><span>תפקיד או סניף</span><input id="role"></label>
 </div>
@@ -142,7 +144,7 @@ const tr=(n,d)=>{try{window.umami&&umami.track(String(n).slice(0,50),d)}catch(e)
 const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',MAIL='amirti@nioi.gov.il';
 const GMAP={'הכנה לעיסוק ייחודי כטרום שיקום':'הכנה לעבודה','תקיעות/ הכנה לשיקום':'הכנה לעבודה','יוצאות ממעגל הזנות':'נפגעות תקיפה ויציאה מזנות','נפגעות תקיפה מינית':'נפגעות תקיפה ויציאה מזנות'};
 const COL={'בריאות הנפש':'#5E8291','על הרצף האוטיסטי':'#6F8C5F','לקות למידה קשה':'#93804F','נפגעי ראש':'#84719A','מחלימים מסרטן':'#B37F93','עיוורים':'#5F8682','ליקויי שמיעה':'#828F5F','אקדמיה':'#6E80A0','הכנה לעבודה':'#5F927F','נפגעות תקיפה ויציאה מזנות':'#9C6C7C'};
-const ST={active:'פעילה',closed:'נסגרה'};
+const ST={active:'פעילה',closed:'לא קיימת יותר'};
 const $=i=>document.getElementById(i),T=['population','goal','duration','location','url'],L={population:'למי מיועדת',goal:'מטרת התוכנית',duration:'משך',location:'מקום',url:'אתר'};
 const clean=s=>String(s||'').replace(/"/g,'').trim();
 let P=[],U=[],cur=null,GROUPS=[],AREAS=[];
@@ -157,7 +159,7 @@ function fill(){
  $('newBox').hidden=!!cur;const p=cur||{};
  T.forEach(f=>$(f).value=p[f]||'');$('n').value='';
  setChecks('pop',p.gs);setChecks('ar',p.regions);radio('st',cur?stOf(p):'active');
- $('ok').hidden=true;$('err').hidden=true;
+ $('gone').hidden=!cur;syncGone();$('ok').hidden=true;$('err').hidden=true;
  if(cur&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
 $('prog').onchange=()=>{fill();markList()};
@@ -179,7 +181,7 @@ $('f').onsubmit=async e=>{
  const ch=changes(),note=$('note').value.trim(),name=$('name').value.trim();
  if(!cur&&!$('n').value.trim()){$('n').focus();return err('כתבו את שם התוכנית.')}
  if(cur&&!ch.length&&!note)return err('לא שונה כלום. שנו את מה שהשתנה, או כתבו ב"עוד משהו".');
- if(!name){$('name').focus();return err('כתבו שם, כדי שאדע ממי העדכון.')}
+ if(!name){$('nameRow').hidden=false;$('name').focus();return err('כתבו שם, כדי שאדע ממי העדכון.')}
  const pname=cur?clean(cur.name):$('n').value.trim();
  const text=(ch.length?ch.join('\n'):'בלי שינוי בשדות')+(note?'\n\nעוד: '+note:'');
  const data={access_key:KEY,subject:'עדכון תוכנית טרום שיקום: '+pname,from_name:'עדכון תוכניות טרום שיקום','תוכנית':pname,'השינויים':text,'שם':name,'תפקיד או סניף':$('role').value.trim()||'לא נכתב','טלפון או מייל':$('contact').value.trim()||'לא נכתב'};
@@ -198,6 +200,15 @@ function err(t){$('err').textContent=t;$('err').hidden=false}
 const LS='trum_who';try{const w=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('eiva_who')||'{}');$('aName').value=w.n||'';$('aRole').value=w.r||''}catch(e){}
 const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').value.trim(),r:$('aRole').value.trim()}))}catch(e){};if(!$('name').value)$('name').value=$('aName').value;if(!$('role').value)$('role').value=$('aRole').value};
 $('aName').onchange=saveWho;$('aRole').onchange=saveWho;
+function whoView(){const n=$('aName').value.trim(),r=$('aRole').value.trim(),has=!!n;
+ document.querySelector('.who-box').hidden=has;$('whoLine').hidden=!has;$('whoTxt').textContent=n+(r?', '+r:'');
+ $('nameRow').hidden=has;if(has){$('name').value=n;$('role').value=r}}
+$('whoSave').onclick=()=>{if(!$('aName').value.trim()){$('aName').focus();return}saveWho();$('name').value=$('aName').value.trim();$('role').value=$('aRole').value.trim();whoView()};
+$('whoEdit').onclick=()=>{document.querySelector('.who-box').hidden=false;$('whoLine').hidden=true;$('aName').focus()};
+whoView();
+const syncGone=()=>$('gone').setAttribute('aria-pressed',val('st')==='closed');
+document.querySelectorAll('[name=st]').forEach(r=>r.addEventListener('change',syncGone));
+$('gone').onclick=()=>{const on=val('st')!=='closed';radio('st',on?'closed':'active');syncGone();if(on)$('send').scrollIntoView({behavior:'smooth',block:'center'})};
 $('toAll').onclick=()=>{tr('ניהול טרום שיקום: כל התוכניות');$('gen').open=true;$('gen').scrollIntoView({behavior:'smooth',block:'start'})};
 function markList(){document.querySelectorAll('#plist .plist button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===$('prog').value&&!$('f').hidden))}
 function drawPlist(){
@@ -205,7 +216,7 @@ function drawPlist(){
  const hit=p=>!q||[p.name,p.location,p.population].join(' ').toLowerCase().includes(q);
  const sec=(title,color,items)=>{if(!items.length)return;const h=document.createElement('h3');h.className='ghead';if(color){const i=document.createElement('i');i.style.background=color;h.append(i)}h.append(title);const g=document.createElement('div');g.className='plist';
   items.forEach(o=>{const b=document.createElement('button');b.type='button';b.dataset.id=o.id;const n=document.createElement('b');n.textContent=o.n;const t=document.createElement('span');t.textContent=o.t;b.append(n,t);b.onclick=()=>openProg(o.id);g.append(b)});box.append(h,g)};
- GROUPS.forEach(g=>sec(g,COL[g],U.filter(p=>p.gs[0]===g&&hit(p)).map(p=>({id:p.id,n:clean(p.name),t:p.closed?'נסגרה':(p.gs.length>1?'גם ב'+p.gs.slice(1).join(', '):(p.location||'').slice(0,50))}))));
+ GROUPS.forEach(g=>sec(g,COL[g],U.filter(p=>p.gs[0]===g&&hit(p)).map(p=>({id:p.id,n:clean(p.name),t:p.closed?'לא קיימת יותר':(p.gs.length>1?'גם ב'+p.gs.slice(1).join(', '):(p.location||'').slice(0,50))}))));
  if(!q||'תוכנית חדשה'.includes(q))sec('לא ברשימה','',[{id:'',n:'+ תוכנית חדשה',t:'שלא מופיעה ברשימה'}]);
  markList();
 }
@@ -244,7 +255,7 @@ fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{
  AREAS=[...new Set(P.flatMap(p=>p.regions)),...ORD].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>{const x=ORD.indexOf(a),y=ORD.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
  boxes('popBox',GROUPS,'pop');boxes('areaBox',AREAS,'ar');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
- $('prog').append(...U.map(p=>opt(p.id,clean(p.name)+(p.closed?' (נסגרה)':''))),opt('','תוכנית חדשה שלא ברשימה'));
+ $('prog').append(...U.map(p=>opt(p.id,clean(p.name)+(p.closed?' (לא קיימת יותר)':''))),opt('','תוכנית חדשה שלא ברשימה'));
  drawQA();drawPlist();
  const h=decodeURIComponent(location.hash.slice(1));
  let hp=U.find(p=>p.id===h);if(!hp){const o=P.find(p=>p.id===h);if(o)hp=U.find(u=>u.name===o.name&&u.location===o.location)}
