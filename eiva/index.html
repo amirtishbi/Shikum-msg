@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תוכניות לנפגעי איבה: טיוטה</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#0E1C1F);--card:light-dark(#FFFDF8,#152A2E);--ink:light-dark(#12343B,#EAF2F0);--soft:light-dark(#4B5F63,#A9BFBC);--line:light-dark(#DDD5C3,#28444A);--navy:light-dark(#12343B,#2F6470);--teal:light-dark(#0F6B6B,#1E8F8A);--gold:#E9AE4A;--goldbg:light-dark(#FBEBC9,#4A3A17);--goldink:light-dark(#6B4A0B,#F6D898)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;margin:0;line-height:1.1}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#F6F3EC;padding:26px 0 30px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+.top p{margin:8px 0 0;color:#C8DAD7;font-size:18px}
+.draft{background:var(--gold);color:#12343B;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;white-space:nowrap}
+</style>
+<header class="top"><div class="wrap">
+<div><h1>תוכניות לנפגעי איבה</h1><p>מסמנים תוכניות שמתאימות למבוטח, ושולחים לו הודעה כתובה ומעודכנת.</p></div>
+<span class="draft">גרסת ניסיון</span>
+</div></header>
+
+<style>
+.who{background:var(--card);border-bottom:1px solid var(--line);padding:22px 0}
+.who h2{font-size:24px;margin-bottom:14px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.kind{border:3px solid transparent;border-radius:16px;padding:14px 16px;text-align:start;display:flex;flex-direction:column;gap:4px;min-height:44px}
+.kind b{font-family:Rubik,Arial,sans-serif;font-size:20px}
+.kind span{font-size:15px;opacity:.92}
+.kind[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--card) inset}
+.k-a{background:var(--navy);color:#F6F3EC}.k-b{background:var(--gold);color:#12343B}.k-c{background:var(--teal);color:#F6F3EC}.k-all{background:transparent;color:var(--ink);border:2px solid var(--line)}
+</style>
+<section class="who"><div class="wrap">
+<h2>קודם כול: מי פונה?</h2>
+<div class="kinds" id="kinds"></div>
+</div></section>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding-top:22px;padding-bottom:60px;align-items:start}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.bar select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px}
+.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.count{color:var(--soft);font-size:15px;margin-inline-start:auto}
+.list{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card.sel{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.pend{background:var(--goldbg);color:var(--goldink);padding:9px 18px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.pend i{font-style:normal;background:var(--gold);color:#12343B;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+.body{padding:16px 18px 14px;display:grid;gap:10px}
+.head{display:flex;gap:12px;align-items:start;justify-content:space-between}
+.head h3{font-size:23px}
+@media(max-width:600px){.head{flex-direction:column}dl{grid-template-columns:5.5em minmax(0,1fr)}.ghost{margin-inline-start:0}}
+.head p{margin:4px 0 0;color:var(--soft)}
+.tag{flex:none;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.t-a{background:var(--navy);color:#F6F3EC}.t-b{background:var(--gold);color:#12343B}.t-c{background:var(--teal);color:#F6F3EC}.t-x{background:var(--line);color:var(--ink)}
+dl{margin:0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;font-size:16px}
+dt{color:var(--soft);font-weight:600}dd{margin:0}
+.how{background:light-dark(#EEF4F2,#1B3438);border-radius:10px;padding:8px 12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 18px}
+.pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--teal)}
+.pick input{width:22px;height:22px;accent-color:var(--teal)}
+.ghost{display:flex;align-items:center;text-decoration:none;margin-inline-start:auto;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 14px;font-size:15px;color:var(--soft)}
+.empty{background:var(--card);border-radius:18px;padding:24px;color:var(--soft)}
+</style>
+<main class="wrap">
+<section aria-label="רשימת התוכניות">
+<div class="bar">
+<select id="area" aria-label="אזור"><option value="">כל האזורים</option><option>צפון</option><option>מרכז</option><option>ירושלים</option><option>דרום</option><option>מקוון</option></select>
+<label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label>
+<span class="count" id="count"></span>
+</div>
+<div class="list" id="list"></div>
+<p style="color:var(--soft);font-size:14px;margin-top:16px" id="upd"></p>
+</section>
+
+<style>
+.side{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+@media(max-width:900px){.side{position:static}}
+.side h2{font-size:22px}
+.side .hint{color:var(--soft);font-size:15px;margin:0}
+#msg{white-space:pre-wrap;font-family:inherit;background:light-dark(#F3EFE6,#0F2226);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:52vh;overflow:auto;margin:0}
+.main-btn{min-height:48px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:17px}
+.main-btn:disabled{opacity:.45;cursor:default}
+.report{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;min-height:48px;border:2px dashed var(--gold);border-radius:12px;background:transparent;font-weight:700;font-size:16px}
+</style>
+<aside class="side" aria-label="ההודעה למבוטח">
+<h2>ההודעה למבוטח</h2>
+<p class="hint" id="hint">סמנו תוכנית אחת או יותר, וההודעה תיבנה כאן.</p>
+<pre id="msg" hidden></pre>
+<button class="main-btn" id="copy" disabled>העתקת ההודעה</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+<p class="hint">משהו השתנה? שעה, יום, מועד פתיחה או תוכנית שנסגרה?</p>
+<a class="report" href="nihul.html">דיווח על שינוי</a>
+</aside>
+</main>
+
+<style>
+.x{border:0;border-radius:20px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0b1a1dcc}
+.dlg{padding:22px;display:grid;gap:12px}
+.dlg h2{font-size:24px}
+.dlg label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.dlg select,.dlg input,.dlg textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--bg)}
+.dlg textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:500px){.row2{grid-template-columns:minmax(0,1fr)}}
+.dlg .btns{display:flex;flex-wrap:wrap;gap:10px}
+.dlg .btns>*{flex:1 1 160px;min-height:48px;border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px}
+.mail{background:var(--teal);color:#fff}
+.sec{background:transparent;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--soft);margin:0}
+.ok{background:var(--goldbg);color:var(--goldink);border-radius:10px;padding:10px 12px;font-weight:600;margin:0}
+</style>
+
+
+
+<script>
+{
+const K={
+ a:{t:'רק דרך עובד השיקום',d:'העובד שולח הפניה. המבוטח לא פונה לבד.',c:'a'},
+ b:{t:'נרשם לבד, העובד מאשר',d:'המבוטח פונה לתוכנית, וזכאות נבדקת מול העובד.',c:'b'},
+ c:{t:'פונה ישירות',d:'המבוטח יוצר קשר בעצמו, בלי אישור שלנו.',c:'c'},
+ x:{t:'עדיין לא ברור',d:'',c:'x'}
+};
+let P=[];
+const $=i=>document.getElementById(i);
+let kind='',sel=new Set(),editing=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+$('kinds').innerHTML=['a','b','c'].map(k=>`<button class="kind k-${k}" data-k="${k}" aria-pressed="false"><b>${K[k].t}</b><span>${K[k].d}</span></button>`).join('')+
+ `<button class="kind k-all" data-k="" aria-pressed="true"><b>כל התוכניות</b><span>לחיצה על סוג מסננת את הרשימה</span></button>`;
+$('kinds').onclick=e=>{const b=e.target.closest('.kind');if(!b)return;kind=b.dataset.k;
+ document.querySelectorAll('.kind').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+
+function draw(){
+ const area=$('area').value,sp=$('showPend').checked;
+ const L=P.filter(p=>(!kind||p.k===kind)&&(!area||p.ar.includes(area))&&(sp||!p.pend)&&(editing||!p.closed));
+ $('count').textContent=L.length+' תוכניות';
+ $('list').innerHTML=L.length?L.map(p=>`<article class="card${sel.has(p.id)?' sel':''}${p.closed?' closed':''}">
+${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכל השאר</div>`:''}${p.pend?`<div class="pend"><i>בבירור</i>${esc(p.pend)}</div>`:''}
+<div class="body"><div class="head"><div><h3>${esc(p.n)}</h3><p>${esc(p.s)}</p></div><span class="tag t-${K[p.k].c}">${K[p.k].t}</span></div>
+<dl><dt>למי</dt><dd>${esc(p.who)}</dd><dt>איפה</dt><dd>${esc(p.where)}</dd><dt>מתי</dt><dd>${esc(p.when)}</dd><dt>איך פונים</dt><dd class="how">${esc(p.how)}</dd></dl></div>
+<div class="acts"><label class="pick"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}> להוסיף להודעה</label><a class="ghost" href="nihul.html#${p.id}">דיווח על שינוי</a></div>
+</article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
+}
+$('area').onchange=draw;$('showPend').onchange=draw;
+$('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
+
+
+
+const line=p=>{
+ const how={a:'ההפניה נעשית דרכי, עובד/ת השיקום. נקבע יחד את הצעד הבא.',b:'לפני ההרשמה נבדוק יחד את הזכאות שלך. אפשר לפנות אליי.',c:'אפשר לפנות אליהם ישירות.',x:'לפרטים ולהרשמה אפשר לפנות אליי.'}[p.k];
+ const web=(p.how.match(/www\.[\w.\/-]+/)||[])[0];
+ return `${p.n}: ${p.s}\n${p.where}. ${p.when}\n${how}${web?'\nלפרטים: '+web:''}`};
+function msg(){
+ const L=P.filter(p=>sel.has(p.id));
+ $('msg').hidden=!L.length;$('hint').hidden=!!L.length;$('copy').disabled=!L.length;
+ $('copy').textContent=L.length?`העתקת ההודעה (${L.length})`:'העתקת ההודעה';
+ $('msg').textContent=L.length?`שלום,\nריכזתי עבורך תוכניות שיכולות להתאים לך:\n\n${L.map((p,i)=>(i+1)+'. '+line(p)).join('\n\n')}\n\nאשמח לדבר על זה, ולבחור יחד מה הכי מתאים לך.`:'';
+}
+async function copy(t,btn,done){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent=done;setTimeout(()=>btn.textContent=o,1800);return true}catch(e){btn.textContent='לא הועתק, סמנו את הטקסט והעתיקו';return false}}
+$('copy').onclick=()=>copy($('msg').textContent,$('copy'),'הועתק ✓');
+
+fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{P=d.programs;const [y,m,dd]=d.updated.split('-');$('upd').textContent='עודכן לאחרונה: '+(+dd)+'.'+(+m)+'.'+y+'. תוכנית שמסומנת "בבירור" ממתינה לאישור של מנהלת התוכנית.';draw();msg()}).catch(()=>{$('list').innerHTML='<p class="empty">לא הצלחתי לטעון את התוכניות. כדאי לרענן את העמוד.</p>'});
+}
+</script>
+
+</body>
+</html>
