@@ -13284,7 +13284,11 @@ function fallbackCopy(text, done){
 
 /* תוכנית שמופיעה תחת שתי אוכלוסיות עם אותם פרטים — מוצגת פעם אחת ב"הכול" ובחיפוש */
 const DUP=new Set((()=>{const seen={},d=[];DATA.forEach((p,i)=>{const k=[p.name,p.duration,p.location,p.url].map(x=>String(x||'').trim()).join('|');if(k in seen)d.push(i);else seen[k]=i;});return d;})());
-const CATS=[...new Set(DATA.map(p=>p.category))];
+const GMAP={'עיוורים':'עיוורון ולקות שמיעה','ליקויי שמיעה':'עיוורון ולקות שמיעה','הכנה לעבודה':'הכנה לעבודה','הכנה לעיסוק ייחודי כטרום שיקום':'הכנה לעבודה','תקיעות/ הכנה לשיקום':'הכנה לעבודה','יוצאות ממעגל הזנות':'נפגעות תקיפה ויציאה מזנות','נפגעות תקיפה מינית':'נפגעות תקיפה ויציאה מזנות'};
+DATA.forEach(p=>{p.g=GMAP[p.category]||p.category;});
+const GCOL={}; DATA.forEach(p=>{if(!GCOL[p.g])GCOL[p.g]=META[p.category].t;});
+const GDUP=new Set((()=>{const seen={},d=[];DATA.forEach((p,i)=>{const k=p.g+'|'+[p.name,p.duration,p.location,p.url].map(x=>String(x||'').trim()).join('|');if(k in seen)d.push(i);else seen[k]=i;});return d;})());
+const CATS=[...new Set(DATA.map(p=>p.g))];
 const REG_ORDER=['תל אביב והמרכז','ירושלים והסביבה','חיפה והצפון','דרום','מקוון / מרחוק'];
 const REGS=[...new Set(DATA.flatMap(p=>p.regions))].sort((a,b)=>{const ia=REG_ORDER.indexOf(a),ib=REG_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
 
@@ -13294,7 +13298,7 @@ const sel=new Set();
 function fit(p,i,o){ o=o||{};
   const po=o.pop!==undefined?o.pop:pop, ar=o.area!==undefined?o.area:area;
   if(!po && DUP.has(i)) return false;
-  if(po && p.category!==po) return false;
+  if(po && (p.g!==po || GDUP.has(i))) return false;
   if(ar && !p.regions.includes(ar)) return false;
   return true;
 }
@@ -13304,7 +13308,7 @@ function qfit(p,i){ const s=q.trim().toLowerCase(); if(!s) return true;
 function cardHtml(p,i){
   const site=p.url?`<dt>אתר</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url.replace(/^https?:\/\//,'').split('/')[0])}</a></dd>`:'';
   return `<article class="tx-card${sel.has(i)?' sel':''}">
-<div class="tx-body"><div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${META[p.category].t}">${esc(p.category)}</span></div>
+<div class="tx-body"><div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
 <dl>${p.population?`<dt>למי</dt><dd>${esc(p.population)}</dd>`:''}${p.goal?`<dt>מטרה</dt><dd>${esc(p.goal)}</dd>`:''}${p.duration?`<dt>משך</dt><dd>${esc(p.duration)}</dd>`:''}${p.location?`<dt>איפה</dt><dd>${esc(p.location)}</dd>`:''}${site}</dl></div>
 <div class="tx-acts"><label class="tx-pick"><input type="checkbox" data-i="${i}" ${sel.has(i)?'checked':''}> להוסיף להודעה למבוטח</label><button type="button" class="tx-ghost" data-rep="${i}">דיווח על שינוי</button></div>
 </article>`;
@@ -13315,7 +13319,7 @@ function draw(){
   const L=DATA.map((p,i)=>({p,i})).filter(o=>searching?qfit(o.p,o.i):fit(o.p,o.i));
   const chip=(v,label,n,cur,dot)=>`<button type="button" class="tx-chip${n||v===cur?'':' zero'}" data-v="${esc(v)}" aria-pressed="${v===cur}">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(label)}<small>${n}</small></button>`;
   const cnt=o=>DATA.filter((p,i)=>fit(p,i,o)).length;
-  $x('txPop').innerHTML=chip('','הכול',cnt({pop:''}),pop)+CATS.map(c=>chip(c,c,cnt({pop:c}),pop,META[c].t)).join('');
+  $x('txPop').innerHTML=chip('','הכול',cnt({pop:''}),pop)+CATS.map(c=>chip(c,c,cnt({pop:c}),pop,GCOL[c])).join('');
   $x('txArea').innerHTML=chip('','כל הארץ',cnt({area:''}),area)+REGS.map(r=>chip(r,r,cnt({area:r}),area)).join('');
   const T=[pop||'הכול',area||'כל הארץ'], Q=['למי','איפה'];
   document.querySelectorAll('#txFilters .tx-frow').forEach((f,i)=>{
