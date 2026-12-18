@@ -54,7 +54,7 @@ select,input[type=text],input:not([type]),textarea{min-height:46px;border:1px so
 textarea{min-height:84px;resize:vertical}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{display:flex;align-items:center;gap:8px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 14px;cursor:pointer;font-weight:600}
-.opts input{width:20px;height:20px;accent-color:var(--teal)}
+.opts input[type=checkbox],.opts input{width:20px;height:20px;accent-color:var(--teal)}
 .opts label:has(input:checked){border-color:var(--teal);background:light-dark(#E6F1EF,#1B3438)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -95,6 +95,8 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <label><input type="radio" name="k" value="x"> עדיין לא ברור</label>
 </div></fieldset>
 
+<fieldset><legend>אוכלוסיית יעד</legend><div class="opts" id="popBox"></div></fieldset>
+<fieldset><legend>איפה פועלת</legend><div class="opts" id="areaBox"></div></fieldset>
 <div class="grid2">
 <label><span>למי</span><textarea id="who"></textarea></label>
 <label><span>איפה</span><textarea id="where"></textarea></label>
@@ -122,7 +124,10 @@ const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',MAIL='amirti@nioi.gov.il';
 const K={a:'רק דרך עובד השיקום',b:'נרשם לבד, העובד מאשר',c:'פונה ישירות',x:'עדיין לא ברור'};
 const ST={active:'פעילה',pend:'יש שאלה פתוחה',closed:'נסגרה'};
 const $=i=>document.getElementById(i),T=['who','where','when','how'],L={who:'למי',where:'איפה',when:'מתי',how:'איך פונים',n:'שם התוכנית',s:'תיאור קצר',pendTxt:'מה לא ברור'};
-let P=[],cur=null;
+let P=[],cur=null,POPS=[],AREAS=[];
+const boxes=(el,list,name)=>{$(el).innerHTML='';list.forEach(v=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name=name;i.value=v;l.append(i,' '+v);$(el).append(l)})};
+const setChecks=(name,vals)=>document.querySelectorAll(`[name=${name}]`).forEach(i=>i.checked=(vals||[]).includes(i.value));
+const getChecks=name=>[...document.querySelectorAll(`[name=${name}]:checked`)].map(i=>i.value);
 const radio=(n,v)=>{document.querySelectorAll(`[name=${n}]`).forEach(r=>r.checked=r.value===v)};
 const val=n=>(document.querySelector(`[name=${n}]:checked`)||{}).value||'';
 const stOf=p=>p.closed?'closed':p.pend?'pend':'active';
@@ -131,7 +136,7 @@ function fill(){
  $('newBox').hidden=!!cur;
  const p=cur||{};
  T.forEach(f=>$(f).value=p[f]||'');$('n').value='';$('s').value='';
- radio('st',cur?stOf(p):'active');radio('k',p.k||'');$('pendTxt').value=p.pend||'';
+ setChecks('pop',p.pop);setChecks('ar',p.ar);radio('st',cur?stOf(p):'active');radio('k',p.k||'');$('pendTxt').value=p.pend||'';
  showPend();$('ok').hidden=true;$('err').hidden=true;
  if(cur&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
@@ -143,6 +148,7 @@ function changes(){
  const out=[];
  if(!cur){
   out.push('תוכנית חדשה: '+$('n').value.trim(),'תיאור: '+$('s').value.trim(),'מצב: '+ST[val('st')],'מי פונה: '+(K[val('k')]||'לא סומן'));
+  out.push('אוכלוסייה: '+(getChecks('pop').join(', ')||'לא סומן'),'אזורים: '+(getChecks('ar').join(', ')||'לא סומן'));
   T.forEach(f=>out.push(L[f]+': '+$(f).value.trim()));
   if(val('st')==='pend')out.push('מה לא ברור: '+$('pendTxt').value.trim());
   return out;
@@ -151,6 +157,8 @@ function changes(){
  if(st!==stOf(cur))out.push('מצב: '+ST[stOf(cur)]+' ← '+ST[st]);
  if(st==='pend'&&$('pendTxt').value.trim()!==(cur.pend||''))out.push('מה לא ברור: '+$('pendTxt').value.trim());
  if(val('k')!==cur.k)out.push('מי פונה: '+K[cur.k]+' ← '+(K[val('k')]||'לא סומן'));
+ const cmp=(n,label,old)=>{const now=getChecks(n);if(now.join()!==(old||[]).filter(x=>now.includes(x)||true).join()&&now.slice().sort().join()!==(old||[]).slice().sort().join())out.push(label+': '+((old||[]).join(', ')||'לא סומן')+' ← '+(now.join(', ')||'לא סומן'))};
+ cmp('pop','אוכלוסייה',cur.pop);cmp('ar','אזורים',cur.ar);
  T.forEach(f=>{const v=$(f).value.trim();if(v!==(cur[f]||''))out.push(L[f]+':\n  היה: '+(cur[f]||'')+'\n  עכשיו: '+v)});
  return out;
 }
@@ -181,7 +189,7 @@ $('f').onsubmit=async e=>{
 function err(t){$('err').textContent=t;$('err').hidden=false}
 
 fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{
- P=d.programs;
+ P=d.programs;POPS=d.populations;AREAS=d.areas;boxes('popBox',POPS,'pop');boxes('areaBox',AREAS,'ar');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
  $('prog').append(...P.map(p=>opt(p.id,p.n+(p.closed?' (נסגרה)':''))),opt('','תוכנית חדשה שלא ברשימה'));
  const pend=P.filter(p=>p.pend&&!p.closed);
