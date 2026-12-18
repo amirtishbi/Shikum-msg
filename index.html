@@ -4928,7 +4928,41 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
 .gr-d{transform:translateY(16px);}
 .gr-d.on{transform:none;}
 .gr-d .gr-bubble:after{content:"";position:absolute;right:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left-color:#e6b94d;border-right:0;}
-</style><style id="hive-logo">.header-emblem{background:none !important;border:none !important;box-shadow:none !important;border-radius:0 !important;} .header-emblem img{border-radius:0 !important;object-fit:contain !important;border:0 !important;outline:0 !important;box-shadow:none !important;padding:0 !important;background:none !important;}</style></head>
+</style><style id="hive-logo">.header-emblem{background:none !important;border:none !important;box-shadow:none !important;border-radius:0 !important;} .header-emblem img{border-radius:0 !important;object-fit:contain !important;border:0 !important;outline:0 !important;box-shadow:none !important;padding:0 !important;background:none !important;}</style><style id="check-ask-css">
+/* ===== הזמנה לבדיקת הודעות אחרי העתקה — מחשב בלבד, פעם ביום ===== */
+.ck-wrap{position:fixed;z-index:9001;display:flex;direction:ltr;align-items:flex-end;gap:2px;opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .35s ease,transform .35s ease;}
+.ck-wrap.on{opacity:1;pointer-events:auto;transform:none;}
+.ck-wrap img{width:140px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));}
+.ck-box{direction:rtl;background:#fffaf0;border:2.5px solid #e6b94d;border-radius:18px;padding:14px 18px 12px;width:290px;box-shadow:0 8px 24px rgba(30,42,68,.2);position:relative;margin-bottom:40px;color:#1e2a44;}
+.ck-box:after{content:"";position:absolute;right:-12px;bottom:28px;border:10px solid transparent;border-left-color:#e6b94d;border-right:0;}
+.ck-t1{font-weight:800;font-size:1.08rem;line-height:1.35;}
+.ck-t2{font-size:1rem;line-height:1.4;margin-top:4px;}
+.ck-btns{display:flex;gap:8px;margin-top:12px;align-items:center;}
+.ck-yes{flex:1;background:#e6b94d;color:#1e2a44;border:2px solid #1e2a44;border-radius:999px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;}
+.ck-no{background:#fff;color:#1e2a44;border:1.5px solid #d8cfbd;border-radius:999px;padding:8px 12px;font:inherit;cursor:pointer;}
+body.dark-mode .ck-box{background:#fffaf0;}
+
+/* טלפון: בלי הכותרת "באיזו קטגוריה ההודעה?" — זה כבר ברור */
+@media (max-width:699px), (hover:none) and (pointer:coarse){ .mobile-home-title{display:none !important;} }
+
+/* ===== טלפון: 6 הריבועים ממלאים בדיוק את המסך שבין הכותרת לסרגל התחתון, בלי גלילה, עם עומק ===== */
+@media (max-width:699px), (hover:none) and (pointer:coarse){
+  body.m-fit #mobileDashboardGrid{height:var(--m-fit-h);grid-template-rows:repeat(3,minmax(0,1fr)) !important;}
+  body.m-fit #mobileDashboardGrid > .tile-wrap, body.m-fit #mobileDashboardGrid > .dashboard-tile{height:auto !important;min-height:0 !important;}
+  body.m-fit #mobileDashboardGrid .dashboard-tile{min-height:0 !important;height:100% !important;}
+  body.m-fit #mobileDashboardGrid .dashboard-tile-icon.has-img{width:var(--m-ico) !important;height:var(--m-ico) !important;}
+  #mobileDashboardGrid .tile-wrap:not(.radial-open) > .dashboard-tile, #mobileDashboardGrid > .dashboard-tile{
+    background:linear-gradient(180deg,#ffffff 0%,#f8f3e8 100%) !important;
+    box-shadow:inset 0 1px 0 #fff, 0 2px 0 rgba(30,42,68,.06), 0 8px 16px -4px rgba(30,42,68,.18), 0 14px 28px -12px rgba(30,42,68,.22) !important;
+    transition:transform .12s ease, box-shadow .12s ease !important;
+  }
+  #mobileDashboardGrid .tile-wrap:not(.radial-open) > .dashboard-tile:active, #mobileDashboardGrid > .dashboard-tile:active{
+    transform:translateY(3px) scale(.985) !important;
+    box-shadow:inset 0 1px 0 #fff, 0 1px 0 rgba(30,42,68,.06), 0 3px 8px -2px rgba(30,42,68,.18) !important;
+  }
+  body.dark-mode #mobileDashboardGrid .tile-wrap:not(.radial-open) > .dashboard-tile, body.dark-mode #mobileDashboardGrid > .dashboard-tile{background:linear-gradient(180deg,#26324a 0%,#1d273b 100%) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px -4px rgba(0,0,0,.5) !important;}
+}
+</style></head>
 <body>
 
 <div class="sticky-top">
@@ -9288,6 +9322,7 @@ function dashboardTileClick(filterId, tileEl) {
 
   /* ===== מעקב שימוש בתבניות (Umami) — שם תבנית בעברית, ללא תוכן ההודעה ===== */
   function trackUse(action, id, data) {
+    if (action === 'העתקה' && typeof window.ckAfterCopy === 'function') { try { window.ckAfterCopy(); } catch (e) {} }
     try {
       let name = '';
       const el = typeof id === 'string' ? document.getElementById(id) : null;
@@ -9307,6 +9342,7 @@ function dashboardTileClick(filterId, tileEl) {
   }
 
   function trackRefundUse(action, tabId) {
+    if (action === 'העתקה' && typeof window.ckAfterCopy === 'function') { try { window.ckAfterCopy(); } catch (e) {} }
     try {
       const d = REFUND_DATA[tabId];
       const label = (action + ': ' + (d ? d.shortTitle : tabId)).slice(0, 50);
@@ -14074,11 +14110,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
   }
   var px=0,py=0,pt=-1e9;
   function go(){
+    return; /* 18.12.2026: לבקשת אמיר הדבורים לא עפות יותר אחרי העתקה — נשארות על כרטיס הדבש */
     if(!ok.matches||calm.matches)return;
     cx=px;cy=py;t0=performance.now();mode='out';bees.forEach(launch);
     if(!raf){last=t0;raf=requestAnimationFrame(step);}
   }
-  function copied(){if(performance.now()-pt<3000)go();}
+  function copied(){if(typeof window.ckAfterCopy==='function'){try{window.ckAfterCopy();}catch(e){}}if(performance.now()-pt<3000)go();}
   document.addEventListener('pointerdown',function(e){
     if(e.button!==0||e.pointerType==='touch')return;
     px=e.clientX;py=e.clientY;pt=performance.now();
@@ -14115,7 +14152,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
     return B.classList.contains('tour-on') || B.classList.contains('sheet-open') || B.classList.contains('search-mode') || B.classList.contains('m-flower-open') ||
       !!document.querySelector('#wkOverlay.open, #waOverlay.open, #brOverlay.open, .changelog-overlay.open, .install-help-overlay.open');
   }
-  window.grHide = function () {
+  window.grHide = function (auto) {
     clearTimeout(T);
     ['grM', 'grD'].forEach(function (id) { document.getElementById(id).classList.remove('on'); });
     setTimeout(function () { document.body.classList.remove('greet-on'); }, 350);
@@ -14151,9 +14188,86 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('brOverla
       w.classList.add('on');
     }
     set(KEY, n.date);
-    T = setTimeout(grHide, 3800);                           /* נעלמת לבד, או בנגיעה */
+    T = setTimeout(function () { grHide(true); }, 3800);                           /* נעלמת לבד, או בנגיעה */
   };
   window.addEventListener('load', function () { setTimeout(grShow, 1200); });
+})();
+</script>
+
+<div class="ck-wrap" id="ckWrap" role="dialog" aria-label="הזמנה לבדיקת הודעות">
+ <div class="ck-box">
+  <div class="ck-t1">כל עין שבודקת עושה את האתר טוב יותר 🐝</div>
+  <div class="ck-t2">יש לכם 2 דקות לבדוק הודעה אחת?</div>
+  <div class="ck-btns"><button type="button" class="ck-yes" onclick="ckYes()">בשמחה</button><button type="button" class="ck-no" onclick="ckNo()">לא עכשיו</button></div>
+ </div>
+ <img id="ckImg" alt="">
+</div>
+<script>
+/* ===== הזמנה לבדיקת הודעות (bdika.html): 10 שניות אחרי העתקה, מחשב בלבד, פעם ביום ===== */
+(function () {
+  var KEY = 'shikum_check_ask', timer = null;
+  function today() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function phone() { return window.matchMedia('(hover: none) and (pointer: coarse), (max-width: 699px)').matches; }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function track(l) { try { if (typeof umTrack === 'function') umTrack(l); } catch (e) {} }
+  function busy() {
+    var B = document.body;
+    return B.classList.contains('tour-on') || B.classList.contains('greet-on') ||
+      !!document.querySelector('#wkOverlay.open, #waOverlay.open, #brOverlay.open, .changelog-overlay.open, .install-help-overlay.open, .rem-overlay.open, .am-overlay.open, .fr-overlay.open, .settings-overlay.open, .contact-popup-overlay.open, .radial-open');
+  }
+  function hide() { document.getElementById('ckWrap').classList.remove('on'); }
+  function show() {
+    timer = null;
+    if (get(KEY) === today()) return;
+    if (busy()) return;                                  /* באמצע משהו — מדלגים הפעם, ננסה בהעתקה הבאה */
+    var r = null;                                        /* אותו מקום כמו הברכה: מעל "מה חדש?" או מעל הכפתור "חדש באתר" */
+    ['homeNew', 'pillNew'].forEach(function (id) {
+      var el = document.getElementById(id); if (r || !el || getComputedStyle(el).display === 'none') return;
+      var b = el.getBoundingClientRect(); if (b.width && b.height && b.top > 200) r = b;
+    });
+    var w = document.getElementById('ckWrap');
+    document.getElementById('ckImg').src = (window.slothPose && slothPose.thumbs) || (window.slothPose && slothPose.wave) || '';
+    if (r) { w.style.right = Math.round(innerWidth - r.right + 6) + 'px'; w.style.bottom = Math.round(innerHeight - r.top - 8) + 'px'; }
+    else { w.style.right = '24px'; w.style.bottom = '24px'; }
+    set(KEY, today());
+    w.classList.add('on');
+    track('בדיקת הודעות: הזמנה הוצגה');
+  }
+  window.ckAfterCopy = function () {
+    if (phone() || get(KEY) === today() || timer) return;
+    timer = setTimeout(show, 10000);
+  };
+  window.ckYes = function () { track('בדיקת הודעות: בשמחה'); hide(); window.open('bdika.html?ref=sloth', '_blank'); };
+  window.ckNo = function () { track('בדיקת הודעות: לא עכשיו'); hide(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('ckWrap').classList.contains('on')) hide(); });
+})();
+</script>
+
+<script>
+/* טלפון: גובה הגריד = המקום הפנוי בין ראש הגריד לסרגל הניווט התחתון */
+(function () {
+  function phone() { return window.matchMedia('(max-width: 699px), (hover: none) and (pointer: coarse)').matches; }
+  function fit() {
+    var g = document.getElementById('mobileDashboardGrid'), nav = document.getElementById('bottomNav'), B = document.body;
+    if (!phone() || !g || !nav || getComputedStyle(g).display === 'none') { B.classList.remove('m-fit'); return; }
+    var top = g.getBoundingClientRect().top + window.scrollY, navTop = nav.getBoundingClientRect().top + window.scrollY;
+    var h = Math.floor(navTop - top - 12);
+    if (h < 330) { B.classList.remove('m-fit'); return; }   /* מסך קטן מאוד — עדיף גלילה מאשר ריבועים זעירים */
+    B.style.setProperty('--m-fit-h', h + 'px');
+    var row = (h - 24) / 3;                                  /* 3 שורות, 2 רווחים של 12px */
+    B.style.setProperty('--m-ico', Math.round(Math.max(70, Math.min(120, row * 0.5))) + 'px');
+    B.classList.add('m-fit');
+    /* אם בכל זאת נשארה גלילה (ריווח מתחת לגריד) — מקטינים בדיוק בכמה שחסר */
+    var over = document.scrollingElement.scrollHeight - window.innerHeight;
+    if (over > 0 && h - over >= 330) {
+      h -= over; B.style.setProperty('--m-fit-h', h + 'px');
+      B.style.setProperty('--m-ico', Math.round(Math.max(70, Math.min(120, ((h - 24) / 3) * 0.5))) + 'px');
+    }
+  }
+  window.addEventListener('load', function () { fit(); setTimeout(fit, 400); });
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 })();
 </script>
 </body>
