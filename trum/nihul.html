@@ -48,10 +48,10 @@ button{cursor:pointer}
 .none{background:var(--card);border-radius:18px;padding:18px;color:var(--soft)}
 details.gen{margin:28px 0 0}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
-.plist button{min-height:64px;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;display:grid;gap:2px}
-.plist button b{font-family:Rubik,Arial,sans-serif;font-size:18px}
-.plist button span{font-size:14px;color:var(--soft)}
-.plist button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.plist>button{min-height:64px;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;display:grid;gap:2px}
+.plist>button b{font-family:Rubik,Arial,sans-serif;font-size:18px}
+.plist>button span{font-size:14px;color:var(--soft)}
+.plist>button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
 .plist .q1{color:var(--goldink)!important;font-weight:700}
 .showall{min-height:44px;border:0;background:transparent;color:var(--teal);font-weight:700;text-decoration:underline;justify-self:start;font-size:16px}
 details.gen>summary::-webkit-details-marker{display:none}
@@ -67,6 +67,7 @@ details.gen>summary small{display:block;font-family:Assistant,Arial,sans-serif;f
 <section class="wrap">
 <div class="who-box"><h2>מי מעדכן?</h2>
 <div class="grid2"><label><span>שם</span><input id="aName" autocomplete="name"></label><label><span>תפקיד או סניף</span><input id="aRole"></label></div>
+<label><span>טלפון או מייל, אם אצטרך לשאול</span><input id="aCon" dir="auto" autocomplete="email"></label>
 <p class="hint" style="margin:0">נשמר אצלך, כדי שלא תצטרכו לכתוב שוב.</p><button type="button" class="send" id="whoSave">שמירה</button></div>
 <div class="who-line" id="whoLine" hidden><span>מעדכן/ת: <b id="whoTxt"></b></span><button type="button" id="whoEdit">שינוי</button></div>
 <button type="button" class="toall" id="toAll">כל התוכניות: צפייה ועריכה<small>בוחרים תוכנית, מתקנים את מה שהשתנה ושולחים</small></button>
@@ -130,7 +131,6 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <label><span>שם</span><input id="name" autocomplete="name"></label>
 <label><span>תפקיד או סניף</span><input id="role"></label>
 </div>
-<label><span>טלפון או מייל, אם אצטרך לשאול</span><input id="contact" dir="auto"></label>
 <p class="msg err" id="err" hidden></p>
 <button class="send" id="send" type="submit">שליחת העדכון</button>
 <p class="msg ok" id="ok" hidden>תודה! העדכון הגיע לאמיר, ויופיע אצל כל העובדים בתוך זמן קצר.</p>
@@ -162,7 +162,7 @@ function fill(){
  $('gone').hidden=!cur;syncGone();$('ok').hidden=true;$('err').hidden=true;
  if(cur&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
 }
-$('prog').onchange=()=>{fill();markList()};
+$('prog').onchange=()=>{fill();placeForm($('prog').value)};
 function changes(){
  const out=[];
  if(!cur){
@@ -184,8 +184,8 @@ $('f').onsubmit=async e=>{
  if(!name){$('nameRow').hidden=false;$('name').focus();return err('כתבו שם, כדי שאדע ממי העדכון.')}
  const pname=cur?clean(cur.name):$('n').value.trim();
  const text=(ch.length?ch.join('\n'):'בלי שינוי בשדות')+(note?'\n\nעוד: '+note:'');
- const data={access_key:KEY,subject:'עדכון תוכנית טרום שיקום: '+pname,from_name:'עדכון תוכניות טרום שיקום','תוכנית':pname,'השינויים':text,'שם':name,'תפקיד או סניף':$('role').value.trim()||'לא נכתב','טלפון או מייל':$('contact').value.trim()||'לא נכתב'};
- if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('contact').value.trim()))data.email=$('contact').value.trim();
+ const data={access_key:KEY,subject:'עדכון תוכנית טרום שיקום: '+pname,from_name:'עדכון תוכניות טרום שיקום','תוכנית':pname,'השינויים':text,'שם':name,'תפקיד או סניף':$('role').value.trim()||'לא נכתב','טלפון או מייל':$('aCon').value.trim()||'לא נכתב'};
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('aCon').value.trim()))data.email=$('aCon').value.trim();
  const b=$('send');b.disabled=true;b.textContent='שולח...';
  try{await post(data);
   tr('ניהול טרום שיקום: עדכון נשלח',{program:pname,changes:ch.length});$('ok').hidden=false;$('note').value='';b.textContent='שליחת עדכון נוסף';$('ok').scrollIntoView({block:'center',behavior:'smooth'});
@@ -197,11 +197,11 @@ $('f').onsubmit=async e=>{
  }finally{b.disabled=false}
 };
 function err(t){$('err').textContent=t;$('err').hidden=false}
-const LS='trum_who';try{const w=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('eiva_who')||'{}');$('aName').value=w.n||'';$('aRole').value=w.r||''}catch(e){}
-const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').value.trim(),r:$('aRole').value.trim()}))}catch(e){};if(!$('name').value)$('name').value=$('aName').value;if(!$('role').value)$('role').value=$('aRole').value};
-$('aName').onchange=saveWho;$('aRole').onchange=saveWho;
-function whoView(){const n=$('aName').value.trim(),r=$('aRole').value.trim(),has=!!n;
- document.querySelector('.who-box').hidden=has;$('whoLine').hidden=!has;$('whoTxt').textContent=n+(r?', '+r:'');
+const LS='trum_who';try{const w=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('eiva_who')||'{}');$('aName').value=w.n||'';$('aRole').value=w.r||'';$('aCon').value=w.c||''}catch(e){}
+const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').value.trim(),r:$('aRole').value.trim(),c:$('aCon').value.trim()}))}catch(e){};if(!$('name').value)$('name').value=$('aName').value;if(!$('role').value)$('role').value=$('aRole').value};
+$('aName').onchange=saveWho;$('aRole').onchange=saveWho;$('aCon').onchange=saveWho;
+function whoView(){const n=$('aName').value.trim(),r=$('aRole').value.trim(),c=$('aCon').value.trim(),has=!!n;
+ document.querySelector('.who-box').hidden=has;$('whoLine').hidden=!has;$('whoTxt').textContent=n+(r?', '+r:'')+(c?', '+c:'');
  $('nameRow').hidden=has;if(has){$('name').value=n;$('role').value=r}}
 $('whoSave').onclick=()=>{if(!$('aName').value.trim()){$('aName').focus();return}saveWho();$('name').value=$('aName').value.trim();$('role').value=$('aRole').value.trim();whoView()};
 $('whoEdit').onclick=()=>{document.querySelector('.who-box').hidden=false;$('whoLine').hidden=true;$('aName').focus()};
@@ -210,9 +210,9 @@ const syncGone=()=>$('gone').setAttribute('aria-pressed',val('st')==='closed');
 document.querySelectorAll('[name=st]').forEach(r=>r.addEventListener('change',syncGone));
 $('gone').onclick=()=>{const on=val('st')!=='closed';radio('st',on?'closed':'active');syncGone();if(on)$('send').scrollIntoView({behavior:'smooth',block:'center'})};
 $('toAll').onclick=()=>{tr('ניהול טרום שיקום: כל התוכניות');$('gen').open=true;$('gen').scrollIntoView({behavior:'smooth',block:'start'})};
-function markList(){document.querySelectorAll('#plist .plist button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===$('prog').value&&!$('f').hidden))}
+function markList(){document.querySelectorAll('#plist .plist>button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===$('prog').value&&!$('f').hidden))}
 function drawPlist(){
- const q=$('pq').value.trim().toLowerCase(),box=$('plist');box.innerHTML='';
+ const q=$('pq').value.trim().toLowerCase(),box=$('plist');if(box.contains($('f'))){$('f').hidden=true;$('gen').append($('f'))}box.innerHTML='';
  const hit=p=>!q||[p.name,p.location,p.population].join(' ').toLowerCase().includes(q);
  const sec=(title,color,items)=>{if(!items.length)return;const h=document.createElement('h3');h.className='ghead';if(color){const i=document.createElement('i');i.style.background=color;h.append(i)}h.append(title);const g=document.createElement('div');g.className='plist';
   items.forEach(o=>{const b=document.createElement('button');b.type='button';b.dataset.id=o.id;const n=document.createElement('b');n.textContent=o.n;const t=document.createElement('span');t.textContent=o.t;b.append(n,t);b.onclick=()=>openProg(o.id);g.append(b)});box.append(h,g)};
@@ -221,8 +221,11 @@ function drawPlist(){
  markList();
 }
 $('pq').oninput=drawPlist;
-function openProg(id){tr('ניהול טרום שיקום: פתיחת עריכה',{program:clean((U.find(p=>p.id===id)||{name:'תוכנית חדשה'}).name)});$('gen').open=true;$('prog').value=id;fill();$('f').hidden=false;markList();
- setTimeout(()=>$('f').scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function openProg(id){tr('ניהול טרום שיקום: פתיחת עריכה',{program:clean((U.find(p=>p.id===id)||{name:'תוכנית חדשה'}).name)});$('gen').open=true;$('prog').value=id;fill();placeForm(id);
+}
+function placeForm(id){const b=document.querySelector('#plist .plist>button[data-id="'+id+'"]');const f=$('f');f.hidden=false;
+ if(b){b.after(f);f.style.gridColumn='1 / -1';f.style.margin='0 0 8px'}else{$('gen').append(f);f.style.gridColumn='';f.style.margin=''}
+ markList();setTimeout(()=>(b||f).scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function drawQA(){
  const box=$('qa');box.innerHTML='';const LQ=U.filter(p=>p.qs&&p.qs.length&&!p.closed);
  $('qaWrap').hidden=!LQ.length;$('toAll').hidden=!LQ.length;
