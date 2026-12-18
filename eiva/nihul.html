@@ -33,19 +33,38 @@ button{cursor:pointer}
 </div></header>
 
 <style>
-.pend{margin:22px 0 0;background:var(--goldbg);color:var(--goldink);border-radius:18px;padding:18px 20px}
-.pend h2{font-size:22px;color:inherit;margin-bottom:10px}
-.pend ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pend button{width:100%;text-align:start;min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap}
-.pend b{font-family:Rubik,Arial,sans-serif}
+.who-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:22px;display:grid;gap:10px}
+.who-box h2{font-size:20px}
+.qa{margin-top:22px;display:grid;gap:14px}
+.qa>h2{font-size:26px}
+.qa>p{margin:-6px 0 0;color:var(--soft)}
+.qc{background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:16px 18px;display:grid;gap:12px}
+.qc h3{font-size:22px}
+.qc .q{font-size:19px;font-weight:700;margin:0;color:var(--goldink)}
+.qc .q:before{content:'?';display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#12343B;margin-inline-end:8px;font-size:16px}
+.ans{display:flex;flex-wrap:wrap;gap:8px}
+.ans button{min-height:48px;border:2px solid var(--line);background:var(--field);border-radius:12px;padding:0 16px;font-size:16px;font-weight:600}
+.ans button[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
+.qc input{min-height:46px}
+.qc .send{min-height:48px;font-size:17px}
+.done{border-color:var(--teal)}
+.done .okline{background:light-dark(#E2F1EC,#173A33);color:light-dark(#0B4F45,#BFE8DC);border-radius:10px;padding:10px 14px;font-weight:700;margin:0}
+.none{background:var(--card);border-radius:18px;padding:18px;color:var(--soft)}
+details.gen{margin:28px 0 0}
+details.gen>summary{list-style:none;cursor:pointer;background:var(--navy);color:#F6F3EC;border-radius:16px;padding:16px 20px;font-family:Rubik,Arial,sans-serif;font-size:20px;font-weight:700;min-height:56px}
+details.gen>summary::after{content:'＋';float:inline-end}
+details.gen[open]>summary::after{content:'－'}
+details.gen>summary small{display:block;font-family:Assistant,Arial,sans-serif;font-weight:400;font-size:15px;color:#C8DAD7}
 </style>
-<section class="wrap" aria-label="שאלות פתוחות"><div class="pend" id="pendBox" hidden>
-<h2>מחכה לתשובה</h2>
-<ul id="pend"></ul>
-</div></section>
+<section class="wrap">
+<div class="who-box"><h2>מי עונה?</h2>
+<div class="grid2"><label><span>שם</span><input id="aName" autocomplete="name"></label><label><span>תפקיד או סניף</span><input id="aRole"></label></div>
+<p class="hint" style="margin:0">נשמר בטלפון שלך, כדי שלא תצטרכי לכתוב שוב.</p></div>
+<div class="qa"><h2>שאלות שמחכות לתשובה</h2><p>לוחצים על התשובה המתאימה ושולחים. זה הכול.</p><div id="qa" style="display:grid;gap:14px"></div></div>
+</section>
 
 <style>
-form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:22px auto 60px;display:grid;gap:18px}
+form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin:12px auto 60px;display:grid;gap:18px}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 legend,label>span{font-weight:700;font-size:16px;margin-bottom:6px;padding:0}
 label{display:grid;gap:0}
@@ -68,6 +87,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .new-only[hidden]{display:none}
 </style>
 <main class="wrap">
+<details class="gen" id="gen"><summary>עדכון אחר בתוכנית<small>שינוי בשעות, בימים, באיש קשר, תוכנית שנסגרה או תוכנית חדשה</small></summary>
 <form id="f" novalidate>
 <label><span>איזו תוכנית</span><select id="prog"></select></label>
 
@@ -120,6 +140,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <button class="send" id="send" type="submit">שליחת העדכון</button>
 <p class="msg ok" id="ok" hidden>תודה! העדכון הגיע לאמיר, ויופיע אצל כל העובדים בתוך זמן קצר.</p>
 </form>
+</details>
 </main>
 
 <script>
@@ -191,16 +212,43 @@ $('f').onsubmit=async e=>{
  }finally{clearTimeout(tm);b.disabled=false}
 };
 function err(t){$('err').textContent=t;$('err').hidden=false}
+const LS='eiva_who';try{const w=JSON.parse(localStorage.getItem(LS)||'{}');$('aName').value=w.n||'';$('aRole').value=w.r||''}catch(e){}
+const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').value.trim(),r:$('aRole').value.trim()}))}catch(e){};if(!$('name').value)$('name').value=$('aName').value;if(!$('role').value)$('role').value=$('aRole').value};
+$('aName').onchange=saveWho;$('aRole').onchange=saveWho;
+async function post(data){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const o=await r.json();if(!r.ok||!o.success)throw 0}finally{clearTimeout(tm)}}
+function drawQA(){
+ const box=$('qa');box.innerHTML='';
+ const L=P.filter(p=>p.qs&&p.qs.length&&!p.closed);
+ if(!L.length){box.innerHTML='<p class="none">אין כרגע שאלות פתוחות. תודה!</p>';return}
+ L.forEach(p=>{const c=document.createElement('article');c.className='qc';const h=document.createElement('h3');h.textContent=p.n;c.append(h);
+  const st=p.qs.map(()=>({v:'',t:''}));
+  p.qs.forEach((q,qi)=>{const qq=document.createElement('p');qq.className='q';qq.textContent=q.q;const a=document.createElement('div');a.className='ans';
+   const inp=document.createElement('input');inp.placeholder=q.free?q.free+'...':'';inp.hidden=true;inp.setAttribute('aria-label',q.free||'פירוט');inp.oninput=()=>st[qi].t=inp.value.trim();
+   [...q.opts,...(q.free?[q.free]:[])].forEach((o,oi)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{a.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));st[qi].v=o;const isFree=oi>=q.opts.length;inp.hidden=!isFree;if(isFree)inp.focus()};a.append(b)});
+   c.append(qq,a,inp)});
+  const note=document.createElement('input');note.placeholder='הערה, אם יש (לא חובה)';note.setAttribute('aria-label','הערה');
+  const e2=document.createElement('p');e2.className='msg err';e2.hidden=true;
+  const s2=document.createElement('button');s2.type='button';s2.className='send';s2.textContent='שליחת התשובה';
+  s2.onclick=async()=>{e2.hidden=true;
+   if(st.some(x=>!x.v)){e2.textContent='בחרי תשובה לכל שאלה.';e2.hidden=false;return}
+   if(st.some((x,i)=>p.qs[i].free&&x.v===p.qs[i].free&&!x.t)){e2.textContent='כתבי את הפירוט בשדה שנפתח.';e2.hidden=false;return}
+   if(!$('aName').value.trim()){e2.textContent='כתבי למעלה, ב"מי עונה?", את השם שלך.';e2.hidden=false;$('aName').focus();return}
+   saveWho();
+   const text=p.qs.map((q,i)=>q.q+' '+st[i].v+(st[i].t?': '+st[i].t:'')).join('\n')+(note.value.trim()?'\nהערה: '+note.value.trim():'');
+   s2.disabled=true;s2.textContent='שולח...';
+   try{await post({access_key:KEY,subject:'תשובה לשאלה פתוחה: '+p.n,from_name:'עדכון תוכניות איבה','תוכנית':p.n,'התשובה':text,'שם':$('aName').value.trim(),'תפקיד או סניף':$('aRole').value.trim()||'לא נכתב'});
+    c.classList.add('done');c.innerHTML='';const h2=document.createElement('h3');h2.textContent=p.n;const ok=document.createElement('p');ok.className='okline';ok.textContent='✓ התשובה נשלחה. תודה! העדכון יופיע אצל העובדים בתוך זמן קצר.';c.append(h2,ok)}
+   catch(x){s2.disabled=false;s2.textContent='ניסיון נוסף';e2.textContent='לא הצלחתי לשלוח. אפשר לכתוב את התשובה במייל אל '+MAIL;e2.hidden=false}};
+  c.append(note,e2,s2);box.append(c)});
+}
 
 fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{
  P=d.programs;POPS=d.populations;AREAS=d.areas;boxes('popBox',POPS,'pop');boxes('areaBox',AREAS,'ar');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
  $('prog').append(...P.map(p=>opt(p.id,p.n+(p.closed?' (נסגרה)':''))),opt('','תוכנית חדשה שלא ברשימה'));
- const pend=P.filter(p=>p.pend&&!p.closed);
- if(pend.length){$('pendBox').hidden=false;
-  $('pend').append(...pend.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b');b.type='button';n.textContent=p.n;b.append(n,document.createTextNode(p.pend));
-   b.onclick=()=>{$('prog').value=p.id;fill();$('f').scrollIntoView({behavior:'smooth'})};li.append(b);return li}))}
- const h=decodeURIComponent(location.hash.slice(1));if(P.some(p=>p.id===h))$('prog').value=h;
+ drawQA();
+ const h=decodeURIComponent(location.hash.slice(1));if(P.some(p=>p.id===h)){$('prog').value=h;$('gen').open=true;setTimeout(()=>$('gen').scrollIntoView({behavior:'smooth'}),100)}
  fill();
 }).catch(()=>err('לא הצלחתי לטעון את רשימת התוכניות. כדאי לרענן את העמוד.'));
 }
