@@ -13338,7 +13338,7 @@ function line(p,n){
   if(p.goal)       t+=`\nמטרת התוכנית: ${p.goal}`;
   if(p.duration)   t+=`\nמשך התוכנית: ${p.duration}`;
   if(p.location)   t+=`\nמקום: ${p.location}`;
-  if(p.url)        t+=`\nאתר התוכנית: ${p.url}`;
+  t+= p.url ? `\nאפשר לפנות ישירות לתוכנית ולבדוק את הפרטים: ${p.url}` : `\nלפרטים על התוכנית אפשר לפנות אליי.`;
   return t;
 }
 function msg(){
@@ -13347,7 +13347,7 @@ function msg(){
   $x('txCopy').textContent=L.length>1?`העתקת ההודעה למבוטח (${L.length} תוכניות)`:'העתקת ההודעה למבוטח';
   $x('txAfter').hidden=true;
   $x('txMbar').hidden=!L.length; $x('txMtxt').textContent=L.length===1?'נבחרה תוכנית אחת':'נבחרו '+L.length+' תוכניות';
-  $x('txMsg').textContent=L.length?`שלום,\n${L.length===1?'ריכזתי עבורך תוכנית טרום שיקום שיכולה להתאים לך':'ריכזתי עבורך תוכניות טרום שיקום שיכולות להתאים לך'}:\n\n${L.map((p,k)=>line(p,k+1)).join('\n\n')}\n\nלפרטים נוספים ולשאלות אפשר לפנות אליי, ונבחר יחד מה הכי מתאים לך.`:'';
+  $x('txMsg').textContent=L.length?`שלום,\n${L.length===1?'ריכזתי עבורך תוכנית טרום שיקום שיכולה להתאים לך':'ריכזתי עבורך תוכניות טרום שיקום שיכולות להתאים לך'}:\n\n${L.map((p,k)=>line(p,k+1)).join('\n\n')}\n\nאם יש שאלות, אני כאן.`:'';
 }
 
 const pick=(i,set)=>e=>{const b=e.target.closest('.tx-chip');if(!b)return;set(b.dataset.v);if(i===step)step++;open=null;draw();
