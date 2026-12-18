@@ -254,7 +254,7 @@ fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{
  const by={};P.forEach(p=>{const g=GMAP[p.category]||p.category;const k=[p.name,p.duration,p.location,p.url].map(x=>String(x||'').trim()).join('|');
   if(by[k]){if(!by[k].gs.includes(g))by[k].gs.push(g)}else{by[k]=Object.assign({},p,{gs:[g]});U.push(by[k])}});
  GROUPS=[...new Set(P.map(p=>GMAP[p.category]||p.category))];
- const ORD=['תל אביב והמרכז','ירושלים והסביבה','חיפה והצפון','דרום','מקוון / מרחוק'];
+ const ORD=['תל אביב והמרכז','ירושלים והסביבה','חיפה והצפון','דרום'];
  AREAS=[...new Set(P.flatMap(p=>p.regions)),...ORD].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>{const x=ORD.indexOf(a),y=ORD.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
  boxes('popBox',GROUPS,'pop');boxes('areaBox',AREAS,'ar');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
