@@ -13293,7 +13293,7 @@ const CATS=[...new Set(DATA.map(p=>p.g))];
 const REG_ORDER=['תל אביב והמרכז','ירושלים והסביבה','חיפה והצפון','דרום','מקוון / מרחוק'];
 const REGS=[...new Set(DATA.flatMap(p=>p.regions))].sort((a,b)=>{const ia=REG_ORDER.indexOf(a),ib=REG_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
 
-let step=0, open=null, pop='', area='', q='';
+let step=0, open=null, pop='', area='', q='', skipArea=false;
 const sel=new Set();
 
 function fit(p,i,o){ o=o||{};
@@ -13325,7 +13325,7 @@ function draw(){
   const T=[pop||'הכול',area||'כל הארץ'], Q=['למי','איפה'];
   document.querySelectorAll('#txFilters .tx-frow').forEach((f,i)=>{
     const isNow=i===open||(open===null&&i===step);
-    f.hidden=searching||(i>step&&!isNow);
+    f.hidden=searching||(i>step&&!isNow)||(i===1&&skipArea);
     f.classList.toggle('now',isNow); f.classList.toggle('done',!isNow&&i<step);
     f.querySelector('.tx-sum').innerHTML=`<i>✓</i><em>${Q[i]}:</em><strong>${esc(T[i])}</strong><u>שינוי</u>`;
   });
@@ -13355,11 +13355,13 @@ function msg(){
   $x('txMsg').textContent=L.length?`שלום,\n${L.length===1?'ריכזתי עבורך תוכנית טרום שיקום שיכולה להתאים לך':'ריכזתי עבורך תוכניות טרום שיקום שיכולות להתאים לך'}:\n\n${L.map((p,k)=>line(p,k+1)).join('\n\n')}\n\nאם יש שאלות, אני כאן.`:'';
 }
 
-const pick=(i,set)=>e=>{const b=e.target.closest('.tx-chip');if(!b)return;set(b.dataset.v);if(i===step)step++;open=null;draw();
+const pick=(i,set)=>e=>{const b=e.target.closest('.tx-chip');if(!b)return;set(b.dataset.v);if(i===step)step++;open=null;
+  if(i===0){const rs=new Set();DATA.forEach((p,k)=>{if(fit(p,k,{area:''}))p.regions.forEach(r=>rs.add(r));});skipArea=rs.size<=1;if(skipArea){area='';step=2;}else if(step<2&&open===null){} }
+  draw();if(i===0&&skipArea)$x('txBar').scrollIntoView({behavior:'smooth',block:'start'});
   if(step>=2&&i===1)$x('txBar').scrollIntoView({behavior:'smooth',block:'start'});};
 $x('txPop').onclick=pick(0,v=>pop=v); $x('txArea').onclick=pick(1,v=>area=v);
 document.querySelectorAll('#txFilters .tx-sum').forEach(b=>b.onclick=()=>{open=+b.dataset.i;draw();});
-$x('txClear').onclick=()=>{ if(q.trim()){q='';$x('txQ').value='';} else {pop=area='';step=0;open=null;} draw(); };
+$x('txClear').onclick=()=>{ if(q.trim()){q='';$x('txQ').value='';} else {pop=area='';step=0;open=null;skipArea=false;} draw(); };
 $x('txQ').addEventListener('input',e=>{q=e.target.value;draw();});
 $x('txList').addEventListener('change',e=>{const c=e.target.closest('input[data-i]');if(!c)return;const i=+c.dataset.i;
   c.checked?sel.add(i):sel.delete(i); c.closest('.tx-card').classList.toggle('sel',c.checked); msg();});
@@ -13384,7 +13386,7 @@ window._trumDisclaimer=function(){
     d.querySelector('.tm-disc-ok').onclick=()=>d.classList.remove('open'); }
   d.classList.add('open'); setTimeout(()=>{try{d.querySelector('.tm-disc-ok').focus();}catch(e){}},50);
 };
-window._trumMReset=function(){ sel.clear(); pop=area=q=''; step=0; open=null; $x('txQ').value=''; draw(); msg(); };
+window._trumMReset=function(){ sel.clear(); pop=area=q=''; step=0; open=null; skipArea=false; $x('txQ').value=''; draw(); msg(); };
 document.addEventListener('keydown',function(e){ if(e.key!=='Escape')return; const ov=$x('trumOverlay'); if(!ov||!ov.classList.contains('open'))return;
   const d=$x('tmDisc'); if(d&&d.classList.contains('open')){d.classList.remove('open');return;} window.closeTrumPrograms(); });
 draw(); msg();
