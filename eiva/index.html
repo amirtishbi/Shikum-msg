@@ -171,7 +171,7 @@ const K={
 };
 let P=[];
 const $=i=>document.getElementById(i);
-let step=0,open=null,kind='',pop='',area='',POPS=[],AREAS=[],sel=new Set(),editing=false;
+let step=0,open=null,kind='',pop='',area='',POPS=[],AREAS=[],sel=new Set(),editing=false,skip=new Set();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 
@@ -185,7 +185,7 @@ function draw(){
  chips('fPop',POPS,pop,'pop');chips('fArea',AREAS,area,'area');
  $('fKind').innerHTML=[['self','פנייה לבד'],['worker','על ידי עובד השיקום'],['','כל התוכניות']].map(([v,t])=>{const n=P.filter(p=>fit(p,{k:v})).length;return `<button class="chip${n||v===kind?'':' zero'}" data-v="${v}" aria-pressed="${v===kind}">${t}<small>${n}</small></button>`}).join('');
  const V=[pop,area,kind],T=[pop||'הכול',area||'כל האזורים',{self:'פנייה לבד',worker:'על ידי עובד השיקום','':'כל התוכניות'}[kind]],Q=['למי','איפה','מי פונה'];
- document.querySelectorAll('.frow').forEach((f,i)=>{const isNow=i===open||(open===null&&i===step);f.hidden=i>step&&!isNow;f.classList.toggle('now',isNow);f.classList.toggle('done',!isNow&&i<step);
+ document.querySelectorAll('.frow').forEach((f,i)=>{const isNow=i===open||(open===null&&i===step);f.hidden=(i>step&&!isNow)||skip.has(i);f.classList.toggle('now',isNow);f.classList.toggle('done',!isNow&&i<step);
   f.querySelector('.sum').innerHTML=`<i>✓</i><em>${Q[i]}:</em><strong>${esc(T[i])}</strong><u>שינוי</u>`});
  const ready=step>=3;$('list').hidden=!ready;$('bar').hidden=!ready;
  $('clear').hidden=!(step>0);
@@ -198,10 +198,13 @@ ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכ�
 </article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
 }
 $('showPend').onchange=draw;
-const pick=(i,set)=>e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);tr('איבה סינון: '+['למי','איפה','מי פונה'][i]+': '+(b.firstChild.textContent||'הכול'));if(i===step)step++;open=null;draw();if(step>=3&&i===2)$('bar').scrollIntoView({behavior:'smooth',block:'start'})};
+const pick=(i,set)=>e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);tr('איבה סינון: '+['למי','איפה','מי פונה'][i]+': '+(b.firstChild.textContent||'הכול'));if(i===step)step++;open=null;skip.clear();autoSkip();draw();if(step>=3&&(i===2||skip.size))$('bar').scrollIntoView({behavior:'smooth',block:'start'})};
+function autoSkip(){const sp=$('showPend').checked,ok=p=>(sp||!p.pend)&&!p.closed;const inK=(p,k2)=>!k2||(k2==='self'?p.k==='c':(p.k==='a'||p.k==='b'));
+ while(step<3&&open===null){let n=0;if(step===1)n=AREAS.filter(a=>P.some(p=>ok(p)&&(!pop||(p.pop||[]).includes(pop))&&p.ar.includes(a))).length;else if(step===2)n=['self','worker'].filter(k=>P.some(p=>ok(p)&&inK(p,k)&&(!pop||(p.pop||[]).includes(pop))&&(!area||p.ar.includes(area)))).length;else break;
+  if(n>1)break;skip.add(step);if(step===1)area='';else kind='';step++;}}
 $('fPop').onclick=pick(0,v=>pop=v);$('fArea').onclick=pick(1,v=>area=v);$('fKind').onclick=pick(2,v=>kind=v);
 document.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{open=+b.dataset.i;draw()});
-$('clear').onclick=()=>{tr('איבה: מתחילים מחדש');kind=pop=area='';step=0;open=null;draw()};
+$('clear').onclick=()=>{tr('איבה: מתחילים מחדש');kind=pop=area='';step=0;open=null;skip.clear();draw()};
 $('list').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const p=a.closest('.card')?.querySelector('h3')?.textContent||'';tr(a.classList.contains('ghost')?'איבה: דיווח על שינוי מעמוד העובדים':'איבה: קישור לאתר תוכנית',{program:p})});
 $('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;if(c.checked)tr('איבה סימון: '+(P.find(p=>p.id===c.dataset.id)||{}).n);c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
 
