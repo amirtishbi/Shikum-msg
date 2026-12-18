@@ -3718,6 +3718,7 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-clear { min-height: 44px; border: 0; background: transparent; color: var(--x-teal) !important; font-weight: 700; text-decoration: underline; padding: 0 6px; }
 .tx-count { color: var(--x-soft); font-size: 15px; margin-inline-start: auto; }
 .tx-list { display: grid; gap: 14px; }
+.tx-how { background:#EEF4F2; color:#12343B; border-radius:8px; padding:6px 10px; }
 .tx-card { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; overflow: hidden; }
 .tx-card.sel { border-color: var(--x-teal); box-shadow: 0 0 0 2px var(--x-teal); }
 .tx-body { padding: 16px 18px 14px; display: grid; gap: 10px; }
@@ -13310,7 +13311,7 @@ function cardHtml(p,i){
   const site=p.url?`<dt>אתר</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url.replace(/^https?:\/\//,'').split('/')[0])}</a></dd>`:'';
   return `<article class="tx-card${sel.has(i)?' sel':''}">
 <div class="tx-body"><div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
-<dl>${p.population?`<dt>למי</dt><dd>${esc(p.population)}</dd>`:''}${p.goal?`<dt>מטרה</dt><dd>${esc(p.goal)}</dd>`:''}${p.duration?`<dt>משך</dt><dd>${esc(p.duration)}</dd>`:''}${p.location?`<dt>איפה</dt><dd>${esc(p.location)}</dd>`:''}${site}</dl></div>
+<dl>${p.population?`<dt>למי</dt><dd>${esc(p.population)}</dd>`:''}${p.goal?`<dt>מטרה</dt><dd>${esc(p.goal)}</dd>`:''}${p.duration?`<dt>משך</dt><dd>${esc(p.duration)}</dd>`:''}${p.location?`<dt>איפה</dt><dd>${esc(p.location)}</dd>`:''}${p.how?`<dt>איך פונים</dt><dd class="tx-how">${esc(p.how)}</dd>`:''}${site}</dl></div>
 <div class="tx-acts"><label class="tx-pick"><input type="checkbox" data-i="${i}" ${sel.has(i)?'checked':''}> להוסיף להודעה למבוטח</label><a class="tx-ghost" href="trum/nihul.html#${esc(p.id)}" target="_blank" rel="noopener">דיווח על שינוי</a></div>
 </article>`;
 }
@@ -13343,7 +13344,8 @@ function line(p,n){
   if(p.goal)       t+=`\nמטרת התוכנית: ${p.goal}`;
   if(p.duration)   t+=`\nמשך התוכנית: ${p.duration}`;
   if(p.location)   t+=`\nמקום: ${p.location}`;
-  t+= p.url ? `\nאפשר לפנות ישירות לתוכנית ולבדוק את הפרטים: ${p.url}` : `\nלפרטים על התוכנית אפשר לפנות אליי.`;
+  if(p.how){t+=`\nאיך פונים: ${p.how}`;if(p.url)t+=`\nאתר התוכנית: ${p.url}`;}
+  else t+= p.url ? `\nאפשר לפנות ישירות לתוכנית ולבדוק את הפרטים: ${p.url}` : `\nלפרטים על התוכנית אפשר לפנות אליי.`;
   return t;
 }
 function msg(){

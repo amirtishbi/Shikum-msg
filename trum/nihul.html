@@ -124,6 +124,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <label><span>משך</span><textarea id="duration" placeholder="ימים, שעות, כמה זמן"></textarea></label>
 <label><span>מקום</span><textarea id="location"></textarea></label>
 </div>
+<label><span>איך פונים</span><textarea id="how" placeholder="למשל: המבוטח פונה לתוכנית לבדיקת התאמה, ואז עובדת השיקום שולחת הפניה"></textarea></label>
 <label><span>אתר</span><input id="url" dir="auto"></label>
 <label><span>עוד משהו</span><textarea id="note" placeholder="כל מה שחשוב שאדע"></textarea></label>
 <hr>
@@ -145,7 +146,7 @@ const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',MAIL='amirti@nioi.gov.il';
 const GMAP={'הכנה לעיסוק ייחודי כטרום שיקום':'הכנה לעבודה','תקיעות/ הכנה לשיקום':'הכנה לעבודה','יוצאות ממעגל הזנות':'נפגעות תקיפה ויציאה מזנות','נפגעות תקיפה מינית':'נפגעות תקיפה ויציאה מזנות'};
 const COL={'בריאות הנפש':'#5E8291','על הרצף האוטיסטי':'#6F8C5F','לקות למידה קשה':'#93804F','נפגעי ראש':'#84719A','מחלימים מסרטן':'#B37F93','עיוורים':'#5F8682','ליקויי שמיעה':'#828F5F','אקדמיה':'#6E80A0','הכנה לעבודה':'#5F927F','נפגעות תקיפה ויציאה מזנות':'#9C6C7C'};
 const ST={active:'פעילה',closed:'לא קיימת יותר'};
-const $=i=>document.getElementById(i),T=['population','goal','duration','location','url'],L={population:'למי מיועדת',goal:'מטרת התוכנית',duration:'משך',location:'מקום',url:'אתר'};
+const $=i=>document.getElementById(i),T=['population','goal','duration','location','how','url'],L={population:'למי מיועדת',goal:'מטרת התוכנית',duration:'משך',location:'מקום',how:'איך פונים',url:'אתר'};
 const clean=s=>String(s||'').replace(/"/g,'').trim();
 let P=[],U=[],cur=null,GROUPS=[],AREAS=[];
 const boxes=(el,list,name)=>{$(el).innerHTML='';list.forEach(v=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name=name;i.value=v;l.append(i,' '+v);$(el).append(l)})};
