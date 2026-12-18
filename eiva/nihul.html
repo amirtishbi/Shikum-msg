@@ -103,6 +103,10 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 <label><span>מתי</span><textarea id="when" placeholder="ימים, שעות, מועד פתיחה"></textarea></label>
 <label><span>איך פונים</span><textarea id="how"></textarea></label>
 </div>
+<div class="grid2" id="conBox">
+<label><span>יצירת קשר (שם וטלפון)</span><input id="contact2" placeholder="רק בתוכניות של פנייה לבד"></label>
+<label><span>אתר</span><input id="site" dir="auto"></label>
+</div>
 <label><span>עוד משהו</span><textarea id="note" placeholder="כל מה שחשוב שאדע"></textarea></label>
 
 <hr>
@@ -123,7 +127,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',MAIL='amirti@nioi.gov.il';
 const K={a:'רק דרך עובד השיקום',b:'נרשם לבד, העובד מאשר',c:'פונה ישירות',x:'עדיין לא ברור'};
 const ST={active:'פעילה',pend:'יש שאלה פתוחה',closed:'נסגרה'};
-const $=i=>document.getElementById(i),T=['who','where','when','how'],L={who:'למי',where:'איפה',when:'מתי',how:'איך פונים',n:'שם התוכנית',s:'תיאור קצר',pendTxt:'מה לא ברור'};
+const $=i=>document.getElementById(i),T=['who','where','when','how','contact2','site'],L={who:'למי',where:'איפה',when:'מתי',how:'איך פונים',contact2:'יצירת קשר',site:'אתר',n:'שם התוכנית',s:'תיאור קצר',pendTxt:'מה לא ברור'};
 let P=[],cur=null,POPS=[],AREAS=[];
 const boxes=(el,list,name)=>{$(el).innerHTML='';list.forEach(v=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.name=name;i.value=v;l.append(i,' '+v);$(el).append(l)})};
 const setChecks=(name,vals)=>document.querySelectorAll(`[name=${name}]`).forEach(i=>i.checked=(vals||[]).includes(i.value));
@@ -135,7 +139,7 @@ function fill(){
  const id=$('prog').value;cur=P.find(p=>p.id===id)||null;
  $('newBox').hidden=!!cur;
  const p=cur||{};
- T.forEach(f=>$(f).value=p[f]||'');$('n').value='';$('s').value='';
+ T.forEach(f=>$(f).value=p[f==='contact2'?'contact':f]||'');$('n').value='';$('s').value='';
  setChecks('pop',p.pop);setChecks('ar',p.ar);radio('st',cur?stOf(p):'active');radio('k',p.k||'');$('pendTxt').value=p.pend||'';
  showPend();$('ok').hidden=true;$('err').hidden=true;
  if(cur&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
@@ -159,7 +163,7 @@ function changes(){
  if(val('k')!==cur.k)out.push('מי פונה: '+K[cur.k]+' ← '+(K[val('k')]||'לא סומן'));
  const cmp=(n,label,old)=>{const now=getChecks(n);if(now.join()!==(old||[]).filter(x=>now.includes(x)||true).join()&&now.slice().sort().join()!==(old||[]).slice().sort().join())out.push(label+': '+((old||[]).join(', ')||'לא סומן')+' ← '+(now.join(', ')||'לא סומן'))};
  cmp('pop','אוכלוסייה',cur.pop);cmp('ar','אזורים',cur.ar);
- T.forEach(f=>{const v=$(f).value.trim();if(v!==(cur[f]||''))out.push(L[f]+':\n  היה: '+(cur[f]||'')+'\n  עכשיו: '+v)});
+ T.forEach(f=>{const v=$(f).value.trim(),o=cur[f==='contact2'?'contact':f]||'';if(v!==o)out.push(L[f]+':\n  היה: '+o+'\n  עכשיו: '+v)});
  return out;
 }
 $('f').onsubmit=async e=>{

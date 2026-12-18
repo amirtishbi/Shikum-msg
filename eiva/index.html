@@ -188,7 +188,7 @@ function draw(){
  $('list').innerHTML=L.length?L.map(p=>`<article class="card${sel.has(p.id)?' sel':''}${p.closed?' closed':''}">
 ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכל השאר</div>`:''}${p.pend?`<div class="pend"><i>בבירור</i>${esc(p.pend)}</div>`:''}
 <div class="body"><div class="head"><div><h3>${esc(p.n)}</h3><p>${esc(p.s)}</p></div><span class="tag t-${K[p.k].c}">${K[p.k].t}</span></div>
-<dl><dt>למי</dt><dd>${esc(p.who)}<div class="pops">${(p.pop||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></dd><dt>איפה</dt><dd>${esc(p.where)}</dd><dt>מתי</dt><dd>${esc(p.when)}</dd><dt>איך פונים</dt><dd class="how">${esc(p.how)}</dd></dl></div>
+<dl><dt>למי</dt><dd>${esc(p.who)}<div class="pops">${(p.pop||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></dd><dt>איפה</dt><dd>${esc(p.where)}</dd><dt>מתי</dt><dd>${esc(p.when)}</dd><dt>איך פונים</dt><dd class="how">${esc(p.how)}</dd>${p.k==='c'&&(p.contact||p.site)?`<dt>יצירת קשר</dt><dd>${esc(p.contact||'')}${p.site?`<br><a href="${/^https?:/.test(p.site)?esc(p.site):'https://'+esc(p.site)}" target="_blank" rel="noopener">${esc(p.site.replace(/^https?:\/\//,'').split('/')[0])}</a>`:''}</dd>`:''}</dl></div>
 <div class="acts"><label class="pick"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}> להוסיף להודעה למבוטח</label><a class="ghost" href="nihul.html#${p.id}">דיווח על שינוי</a></div>
 </article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
 }
@@ -203,8 +203,9 @@ $('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.chec
 
 const line=p=>{
  const how={a:'ההפניה נעשית דרכי, עובד/ת השיקום. נקבע יחד את הצעד הבא.',b:'לפני ההרשמה נבדוק יחד את הזכאות שלך. אפשר לפנות אליי.',c:'אפשר לפנות אליהם ישירות.',x:'לפרטים ולהרשמה אפשר לפנות אליי.'}[p.k];
- const web=(p.how.match(/www\.[\w.\/-]+/)||[])[0];
- return `${p.n}: ${p.s}\n${p.where}. ${p.when}\n${how}${web?'\nלפרטים: '+web:''}`};
+ const web=p.k==='c'?p.site:(p.how.match(/www\.[\w.\/-]+/)||[])[0];
+ const con=p.k==='c'&&p.contact?'\nליצירת קשר: '+p.contact:'';
+ return `${p.n}: ${p.s}\n${p.where}. ${p.when}\n${how}${con}${web?'\nאתר: '+web:''}`};
 function msg(){
  const L=P.filter(p=>sel.has(p.id));
  $('msg').hidden=!L.length;$('hint').hidden=!!L.length;$('copy').disabled=!L.length;
