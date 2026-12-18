@@ -35,6 +35,8 @@ button{cursor:pointer}
 <style>
 .who-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:22px;display:grid;gap:10px}
 .who-box h2{font-size:20px}
+.toall{margin-top:16px;width:100%;min-height:64px;border:0;border-radius:16px;background:var(--teal);color:#fff;font-family:Rubik,Arial,sans-serif;font-size:20px;font-weight:700;text-align:start;padding:12px 20px;box-shadow:0 6px 18px #0F6B6B40;display:grid}
+.toall small{font-family:Assistant,Arial,sans-serif;font-weight:400;font-size:15px;opacity:.9}
 .qa{margin-top:22px;display:grid;gap:14px}
 .qa>h2{font-size:26px}
 .qa>p{margin:-6px 0 0;color:var(--soft)}
@@ -51,15 +53,22 @@ button{cursor:pointer}
 .done .okline{background:light-dark(#E2F1EC,#173A33);color:light-dark(#0B4F45,#BFE8DC);border-radius:10px;padding:10px 14px;font-weight:700;margin:0}
 .none{background:var(--card);border-radius:18px;padding:18px;color:var(--soft)}
 details.gen{margin:28px 0 0}
-details.gen>summary{list-style:none;cursor:pointer;background:var(--navy);color:#F6F3EC;border-radius:16px;padding:16px 20px;font-family:Rubik,Arial,sans-serif;font-size:20px;font-weight:700;min-height:56px}
-details.gen>summary::after{content:'＋';float:inline-end}
-details.gen[open]>summary::after{content:'－'}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.plist button{min-height:64px;text-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;display:grid;gap:2px}
+.plist button b{font-family:Rubik,Arial,sans-serif;font-size:18px}
+.plist button span{font-size:14px;color:var(--soft)}
+.plist button[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.plist .q1{color:var(--goldink)!important;font-weight:700}
+.showall{min-height:44px;border:0;background:transparent;color:var(--teal);font-weight:700;text-decoration:underline;justify-self:start;font-size:16px}
+details.gen>summary::-webkit-details-marker{display:none}
+details.gen>summary{list-style:none;cursor:pointer;background:var(--teal);box-shadow:0 6px 18px #0F6B6B40;color:#F6F3EC;border-radius:16px;padding:16px 20px;font-family:Rubik,Arial,sans-serif;font-size:20px;font-weight:700;min-height:56px}
 details.gen>summary small{display:block;font-family:Assistant,Arial,sans-serif;font-weight:400;font-size:15px;color:#C8DAD7}
 </style>
 <section class="wrap">
 <div class="who-box"><h2>מי עונה?</h2>
 <div class="grid2"><label><span>שם</span><input id="aName" autocomplete="name"></label><label><span>תפקיד או סניף</span><input id="aRole"></label></div>
 <p class="hint" style="margin:0">נשמר בטלפון שלך, כדי שלא תצטרכי לכתוב שוב.</p></div>
+<button type="button" class="toall" id="toAll">כל התוכניות: צפייה ועריכה<small>לעריכת כל תוכנית, גם בלי שאלה פתוחה</small></button>
 <div class="qa"><h2>שאלות שמחכות לתשובה</h2><p>לוחצים על התשובה המתאימה ושולחים. זה הכול.</p><div id="qa" style="display:grid;gap:14px"></div></div>
 </section>
 
@@ -87,8 +96,10 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .new-only[hidden]{display:none}
 </style>
 <main class="wrap">
-<details class="gen" id="gen"><summary>עדכון אחר בתוכנית<small>שינוי בשעות, בימים, באיש קשר, תוכנית שנסגרה או תוכנית חדשה</small></summary>
-<form id="f" novalidate>
+<details class="gen" id="gen"><summary>כל התוכניות: צפייה ועריכה<small>שינוי בשעות, בימים, באיש קשר, תוכנית שנסגרה או תוכנית חדשה</small></summary>
+<p class="hint" style="margin:14px 0 8px">בוחרים תוכנית, והטופס שלה נפתח למטה.</p>
+<div class="plist" id="plist"></div>
+<form id="f" novalidate hidden>
 <label><span>איזו תוכנית</span><select id="prog"></select></label>
 
 <div class="new-only" id="newBox" hidden>
@@ -216,9 +227,20 @@ const LS='eiva_who';try{const w=JSON.parse(localStorage.getItem(LS)||'{}');$('aN
 const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').value.trim(),r:$('aRole').value.trim()}))}catch(e){};if(!$('name').value)$('name').value=$('aName').value;if(!$('role').value)$('role').value=$('aRole').value};
 $('aName').onchange=saveWho;$('aRole').onchange=saveWho;
 async function post(data){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const o=await r.json();if(!r.ok||!o.success)throw 0}finally{clearTimeout(tm)}}
-function drawQA(){
+const Kn={a:'רק דרך עובד השיקום',b:'נרשם לבד, העובד מאשר',c:'פונה לבד',x:'מי פונה: לא ברור'};
+$('toAll').onclick=()=>{$('gen').open=true;$('gen').scrollIntoView({behavior:'smooth',block:'start'})};
+function drawPlist(){const box=$('plist');box.innerHTML='';
+ [...P.map(p=>({id:p.id,n:p.n,t:(p.closed?'נסגרה':Kn[p.k]),q:p.qs&&p.qs.length&&!p.closed})),{id:'',n:'+ תוכנית חדשה',t:'שלא מופיעה ברשימה'}].forEach(o=>{
+  const b=document.createElement('button');b.type='button';b.dataset.id=o.id;const n=document.createElement('b');n.textContent=o.n;const t=document.createElement('span');t.textContent=o.t;b.append(n,t);
+  if(o.q){const q=document.createElement('span');q.className='q1';q.textContent='יש שאלה פתוחה';b.append(q)}
+  b.onclick=()=>openProg(o.id);box.append(b)})}
+function openProg(id){$('gen').open=true;$('prog').value=id;fill();$('f').hidden=false;
+ document.querySelectorAll('#plist button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));
+ setTimeout(()=>$('f').scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function drawQA(only){
  const box=$('qa');box.innerHTML='';
- const L=P.filter(p=>p.qs&&p.qs.length&&!p.closed);
+ const L=P.filter(p=>p.qs&&p.qs.length&&!p.closed&&(!only||p.id===only));
+ if(only){const all=document.createElement('button');all.type='button';all.className='showall';all.textContent='להצגת כל השאלות הפתוחות';all.onclick=()=>{history.replaceState(null,'',location.pathname);drawQA()};box.append(all)}
  if(!L.length){box.innerHTML='<p class="none">אין כרגע שאלות פתוחות. תודה!</p>';return}
  L.forEach(p=>{const c=document.createElement('article');c.className='qc';const h=document.createElement('h3');h.textContent=p.n;c.append(h);
   const st=p.qs.map(()=>({v:'',t:''}));
@@ -247,8 +269,10 @@ fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{
  P=d.programs;POPS=d.populations;AREAS=d.areas;boxes('popBox',POPS,'pop');boxes('areaBox',AREAS,'ar');
  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
  $('prog').append(...P.map(p=>opt(p.id,p.n+(p.closed?' (נסגרה)':''))),opt('','תוכנית חדשה שלא ברשימה'));
- drawQA();
- const h=decodeURIComponent(location.hash.slice(1));if(P.some(p=>p.id===h)){$('prog').value=h;$('gen').open=true;setTimeout(()=>$('gen').scrollIntoView({behavior:'smooth'}),100)}
+ drawQA();drawPlist();
+ const h=decodeURIComponent(location.hash.slice(1)),hp=P.find(p=>p.id===h);
+ if(hp&&hp.qs&&hp.qs.length&&!hp.closed){drawQA(h);setTimeout(()=>$('qa').scrollIntoView({behavior:'smooth'}),100)}
+ else if(hp){openProg(h)}
  fill();
 }).catch(()=>err('לא הצלחתי לטעון את רשימת התוכניות. כדאי לרענן את העמוד.'));
 }
