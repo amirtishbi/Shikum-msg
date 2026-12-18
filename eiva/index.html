@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>תוכניות לנפגעי איבה: טיוטה</title>
 <meta name="robots" content="noindex">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="456ba13d-2e1d-4855-a635-9500ed668346"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Assistant:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#0E1C1F);--card:light-dark(#FFFDF8,#152A2E);--ink:light-dark(#12343B,#EAF2F0);--soft:light-dark(#4B5F63,#A9BFBC);--line:light-dark(#DDD5C3,#28444A);--navy:light-dark(#12343B,#2F6470);--teal:light-dark(#0F6B6B,#1E8F8A);--gold:#E9AE4A;--goldbg:light-dark(#FBEBC9,#4A3A17);--goldink:light-dark(#6B4A0B,#F6D898)}
@@ -131,7 +132,7 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 <p class="hint" id="after" hidden>הועתק. עכשיו מדביקים בווצאפ או במייל למבוטח.</p>
 <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
 <p class="hint">משהו השתנה? שעה, יום, מועד פתיחה או תוכנית שנסגרה?</p>
-<a class="report" href="nihul.html">דיווח על שינוי</a>
+<a class="report" href="nihul.html" onclick="try{umami.track('איבה: דיווח על שינוי מעמוד העובדים')}catch(e){}">דיווח על שינוי</a>
 </aside>
 <div class="mbar" id="mbar" hidden><span id="mtxt"></span><button id="mgo">להודעה ולהעתקה</button></div>
 </main>
@@ -158,6 +159,7 @@ dialog::backdrop{background:#0b1a1dcc}
 
 <script>
 {
+const tr=(n,d)=>{try{window.umami&&umami.track(String(n).slice(0,50),d)}catch(e){}};
 const K={
  a:{t:'רק דרך עובד השיקום',d:'העובד שולח הפניה. המבוטח לא פונה לבד.',c:'a'},
  b:{t:'נרשם לבד, העובד מאשר',d:'המבוטח פונה לתוכנית, וזכאות נבדקת מול העובד.',c:'b'},
@@ -193,11 +195,12 @@ ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכ�
 </article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
 }
 $('showPend').onchange=draw;
-const pick=(i,set)=>e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);if(i===step)step++;open=null;draw();if(step>=3&&i===2)$('bar').scrollIntoView({behavior:'smooth',block:'start'})};
+const pick=(i,set)=>e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);tr('איבה סינון: '+['למי','איפה','מי פונה'][i]+': '+(b.firstChild.textContent||'הכול'));if(i===step)step++;open=null;draw();if(step>=3&&i===2)$('bar').scrollIntoView({behavior:'smooth',block:'start'})};
 $('fPop').onclick=pick(0,v=>pop=v);$('fArea').onclick=pick(1,v=>area=v);$('fKind').onclick=pick(2,v=>kind=v);
 document.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{open=+b.dataset.i;draw()});
-$('clear').onclick=()=>{kind=pop=area='';step=0;open=null;draw()};
-$('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
+$('clear').onclick=()=>{tr('איבה: מתחילים מחדש');kind=pop=area='';step=0;open=null;draw()};
+$('list').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const p=a.closest('.card')?.querySelector('h3')?.textContent||'';tr(a.classList.contains('ghost')?'איבה: דיווח על שינוי מעמוד העובדים':'איבה: קישור לאתר תוכנית',{program:p})});
+$('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;if(c.checked)tr('איבה סימון: '+(P.find(p=>p.id===c.dataset.id)||{}).n);c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
 
 
 
@@ -214,7 +217,7 @@ function msg(){
  $('msg').textContent=L.length?`שלום,\nריכזתי עבורך תוכניות שיכולות להתאים לך:\n\n${L.map((p,i)=>(i+1)+'. '+line(p)).join('\n\n')}\n\nאשמח לדבר על זה, ולבחור יחד מה הכי מתאים לך.`:'';
 }
 async function copy(t,btn,done){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent=done;setTimeout(()=>btn.textContent=o,1800);return true}catch(e){btn.textContent='לא הועתק, סמנו את הטקסט והעתיקו';return false}}
-$('copy').onclick=async()=>{if(await copy($('msg').textContent,$('copy'),'הועתק ✓'))$('after').hidden=false};
+$('copy').onclick=async()=>{if(await copy($('msg').textContent,$('copy'),'הועתק ✓')){$('after').hidden=false;const L=P.filter(p=>sel.has(p.id));tr('איבה: העתקת הודעה למבוטח',{count:L.length,programs:L.map(p=>p.n).join(', '),pop:pop||'הכול',area:area||'הכול',kind:kind||'הכול'});L.forEach(p=>tr('איבה הועתקה: '+p.n))}};
 $('mgo').onclick=()=>document.querySelector('.side').scrollIntoView({behavior:'smooth'});
 
 fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{P=d.programs;POPS=d.populations;AREAS=d.areas;const [y,m,dd]=d.updated.split('-');$('upd').textContent='עודכן לאחרונה: '+(+dd)+'.'+(+m)+'.'+y+'. תוכנית שמסומנת "בבירור" ממתינה לאישור של מנהלת התוכנית.';draw();msg()}).catch(()=>{$('list').innerHTML='<p class="empty">לא הצלחתי לטעון את התוכניות. כדאי לרענן את העמוד.</p>'});

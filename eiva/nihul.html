@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ניהול התוכניות לנפגעי איבה</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="456ba13d-2e1d-4855-a635-9500ed668346"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Assistant:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#0E1C1F);--card:light-dark(#FFFDF8,#152A2E);--ink:light-dark(#12343B,#EAF2F0);--soft:light-dark(#4B5F63,#A9BFBC);--line:light-dark(#DDD5C3,#28444A);--navy:light-dark(#12343B,#2F6470);--teal:light-dark(#0F6B6B,#1E8F8A);--gold:#E9AE4A;--goldbg:light-dark(#FBEBC9,#4A3A17);--goldink:light-dark(#6B4A0B,#F6D898);--field:light-dark(#F6F3EC,#0F2226)}
@@ -156,6 +157,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 
 <script>
 {
+const tr=(n,d)=>{try{window.umami&&umami.track(String(n).slice(0,50),d)}catch(e){}};
 const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',MAIL='amirti@nioi.gov.il';
 const K={a:'רק דרך עובד השיקום',b:'נרשם לבד, העובד מאשר',c:'פונה ישירות',x:'עדיין לא ברור'};
 const ST={active:'פעילה',pend:'יש שאלה פתוחה',closed:'נסגרה'};
@@ -213,7 +215,7 @@ $('f').onsubmit=async e=>{
  try{
   const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
   const o=await r.json();if(!r.ok||!o.success)throw 0;
-  $('ok').hidden=false;$('note').value='';b.textContent='שליחת עדכון נוסף';$('ok').scrollIntoView({block:'center',behavior:'smooth'});
+  tr('ניהול איבה: עדכון נשלח',{program:pname,changes:ch.length});$('ok').hidden=false;$('note').value='';b.textContent='שליחת עדכון נוסף';$('ok').scrollIntoView({block:'center',behavior:'smooth'});
  }catch(x){
   b.textContent='ניסיון נוסף';
   $('err').innerHTML='';$('err').append('לא הצלחתי לשלוח מכאן. אפשר להעתיק את העדכון ולשלוח במייל אל '+MAIL);
@@ -228,13 +230,13 @@ const saveWho=()=>{try{localStorage.setItem(LS,JSON.stringify({n:$('aName').valu
 $('aName').onchange=saveWho;$('aRole').onchange=saveWho;
 async function post(data){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});const o=await r.json();if(!r.ok||!o.success)throw 0}finally{clearTimeout(tm)}}
 const Kn={a:'רק דרך עובד השיקום',b:'נרשם לבד, העובד מאשר',c:'פונה לבד',x:'מי פונה: לא ברור'};
-$('toAll').onclick=()=>{$('gen').open=true;$('gen').scrollIntoView({behavior:'smooth',block:'start'})};
+$('toAll').onclick=()=>{tr('ניהול איבה: כל התוכניות');$('gen').open=true;$('gen').scrollIntoView({behavior:'smooth',block:'start'})};
 function drawPlist(){const box=$('plist');box.innerHTML='';
  [...P.map(p=>({id:p.id,n:p.n,t:(p.closed?'נסגרה':Kn[p.k]),q:p.qs&&p.qs.length&&!p.closed})),{id:'',n:'+ תוכנית חדשה',t:'שלא מופיעה ברשימה'}].forEach(o=>{
   const b=document.createElement('button');b.type='button';b.dataset.id=o.id;const n=document.createElement('b');n.textContent=o.n;const t=document.createElement('span');t.textContent=o.t;b.append(n,t);
   if(o.q){const q=document.createElement('span');q.className='q1';q.textContent='יש שאלה פתוחה';b.append(q)}
   b.onclick=()=>openProg(o.id);box.append(b)})}
-function openProg(id){$('gen').open=true;$('prog').value=id;fill();$('f').hidden=false;
+function openProg(id){tr('ניהול איבה: פתיחת עריכה',{program:(P.find(p=>p.id===id)||{n:'תוכנית חדשה'}).n});$('gen').open=true;$('prog').value=id;fill();$('f').hidden=false;
  document.querySelectorAll('#plist button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===id));
  setTimeout(()=>$('f').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function drawQA(only){
@@ -260,7 +262,7 @@ function drawQA(only){
    const text=p.qs.map((q,i)=>q.q+' '+st[i].v+(st[i].t?': '+st[i].t:'')).join('\n')+(note.value.trim()?'\nהערה: '+note.value.trim():'');
    s2.disabled=true;s2.textContent='שולח...';
    try{await post({access_key:KEY,subject:'תשובה לשאלה פתוחה: '+p.n,from_name:'עדכון תוכניות איבה','תוכנית':p.n,'התשובה':text,'שם':$('aName').value.trim(),'תפקיד או סניף':$('aRole').value.trim()||'לא נכתב'});
-    c.classList.add('done');c.innerHTML='';const h2=document.createElement('h3');h2.textContent=p.n;const ok=document.createElement('p');ok.className='okline';ok.textContent='✓ התשובה נשלחה. תודה! העדכון יופיע אצל העובדים בתוך זמן קצר.';c.append(h2,ok)}
+    tr('ניהול איבה: תשובה לשאלה פתוחה',{program:p.n});c.classList.add('done');c.innerHTML='';const h2=document.createElement('h3');h2.textContent=p.n;const ok=document.createElement('p');ok.className='okline';ok.textContent='✓ התשובה נשלחה. תודה! העדכון יופיע אצל העובדים בתוך זמן קצר.';c.append(h2,ok)}
    catch(x){s2.disabled=false;s2.textContent='ניסיון נוסף';e2.textContent='לא הצלחתי לשלוח. אפשר לכתוב את התשובה במייל אל '+MAIL;e2.hidden=false}};
   c.append(note,e2,s2);box.append(c)});
 }
