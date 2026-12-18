@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>אילו תוכניות עדיין פתוחות?</title>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="456ba13d-2e1d-4855-a635-9500ed668346"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Assistant:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EC,#0E1C1F);--card:light-dark(#FFFDF8,#152A2E);--ink:light-dark(#12343B,#EAF2F0);--soft:light-dark(#4B5F63,#A9BFBC);--line:light-dark(#DDD5C3,#28444A);--navy:light-dark(#12343B,#2F6470);--teal:light-dark(#0F6B6B,#1E8F8A);--gold:#E9AE4A;--field:light-dark(#F6F3EC,#0F2226);--okbg:light-dark(#E2F1EC,#173A33);--okink:light-dark(#0B4F45,#BFE8DC);--goldbg:light-dark(#FBEBC9,#4A3A17);--goldink:light-dark(#6B4A0B,#F6D898)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;padding-bottom:110px}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;margin:0;line-height:1.2}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+.top{background:var(--navy);color:#F6F3EC;padding:24px 0 26px}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.top p{margin:8px 0 0;color:#C8DAD7;font-size:18px}
+.banner{display:block;width:100%;height:auto;border-radius:14px;margin:18px 0 0;border:1px solid var(--line)}
+.how{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:18px}
+.how ol{margin:6px 0 0;padding-inline-start:22px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--field);width:100%}
+h2{font-size:24px;margin:28px 0 4px}
+.gsub{color:var(--soft);margin:0 0 12px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:grid;gap:8px}
+.item.on{border-color:var(--teal);background:var(--okbg)}
+.row{display:flex;gap:12px;align-items:center}
+.row div{flex:1}
+.row h3{font-size:19px}
+.why{font-size:15px;color:var(--soft);margin:2px 0 0}
+.tg{flex:none;min-height:48px;min-width:118px;border:2px solid var(--line);border-radius:12px;background:var(--field);font-weight:700;padding:0 12px}
+.on .tg{background:var(--teal);border-color:var(--teal);color:#fff}
+.item input[hidden]{display:none}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--navy);color:#F6F3EC;padding:12px 18px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0004;z-index:5}
+.bar .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar span{flex:1;font-weight:600}
+.send{min-height:50px;border:0;border-radius:12px;background:var(--gold);color:#12343B;font-weight:700;font-size:17px;padding:0 22px}
+.send:disabled{opacity:.6}
+.msg{border-radius:12px;padding:12px 14px;font-weight:700;margin:14px 0 0}
+.ok{background:var(--okbg);color:var(--okink)}.err{background:var(--goldbg);color:var(--goldink)}
+a{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>אילו תוכניות עדיין פתוחות?</h1><p>תוכניות טרום שיקום. סמני את אלה שעדיין פעילות, ושלחי הכול בבת אחת.</p></div></header>
+<main class="wrap">
+
+<div class="how"><b>מה עושים?</b><ol><li>עוברים על הרשימה, ולוחצים "✓ עדיין פתוחה" ליד כל תוכנית שפעילה.</li><li>אם יש מועד פתיחה או פרט חשוב, כותבים אותו בשדה שנפתח.</li><li>בסוף לוחצים "שליחה", והכול מגיע אליי מרוכז.</li></ol>
+<div class="who"><label>שם<input id="nm" autocomplete="name"></label><label>תפקיד או סניף<input id="rl"></label></div></div>
+<div id="list"></div>
+<p class="msg ok" id="ok" hidden>תודה! הכול נשלח מרוכז. התוכניות שסימנת ייכנסו לעמוד של העובדים בתוך זמן קצר.</p>
+<p class="msg err" id="err" hidden></p>
+<p style="margin-top:22px;font-size:15px"><a href="nihul.html">חזרה לעמוד העדכון</a></p>
+</main>
+<div class="bar"><div class="wrap"><span id="cnt"></span><button class="send" id="send">שליחה</button></div></div>
+<script>
+{
+const KEY='4a0b16a1-c4e1-4667-8232-6f82d442a82e',G=[{"t": "פיילוטים, ייתכן שנסגרו", "s": "אם עדיין פועלים, סמני.", "items": [{"n": "פיילוט : תכנית \"חוזרים לעבודה\" לצעירים מחלימים מסרטן", "w": "מחלימים מסרטן"}, {"n": "חוזרים למסלול - תכנית פיילוט במדיקל קר", "w": "מחלימים מסרטן"}, {"n": "כל יכול פיילוט - טרום הכשרה קצרת מועד למיומנויות במחשבים ואנגלית כהכנה לעבודה במוקד טלפוני -", "w": "הכנה לעיסוק ייחודי כטרום שיקום"}]}, {"t": "שאר התוכניות: האם עדיין פתוחות?", "s": "סמני כל תוכנית שעדיין פעילה. מה שלא יסומן ייבדק מולך.", "items": [{"n": "מכינת אשנב", "w": "בריאות הנפש"}, {"n": "הגראז'- מכינה חברתית לאומנויות", "w": "בריאות הנפש"}, {"n": "הנדימן", "w": "בריאות הנפש"}, {"n": "רואים רחוק\" (לקראת שירות בצבא בתפקיד מקצועי)", "w": "על הרצף האוטיסטי"}, {"n": "תכנית \"טל", "w": "על הרצף האוטיסטי"}, {"n": "מכינת \"דרור", "w": "על הרצף האוטיסטי"}, {"n": "מכינת \"אבני דרך לחיים", "w": "על הרצף האוטיסטי"}, {"n": "מחישוב לשילוב\" הכנה לעבודה בתחום הפיננסים לבוגרים על הרצף האוטיסטי", "w": "על הרצף האוטיסטי"}, {"n": "תוכנית הכשרה לתעסוקה – ניצן אונים כפר סבא- לבוגרים על הרצף האוטיסטי", "w": "על הרצף האוטיסטי"}, {"n": "תוכנית טרום שיקום \"אורות\" במכללת גורדון", "w": "על הרצף האוטיסטי"}, {"n": "ניצן אונים", "w": "לקות למידה קשה"}, {"n": "אבחון וטיפול שיקומי- תעסוקתי בנפגעי ראש", "w": "נפגעי ראש"}, {"n": "תוכנית 'סולם'", "w": "נפגעי ראש"}, {"n": "מכינת על\"ה", "w": "עיוורים"}, {"n": "השלמת השכלה ואוריינות מחשב לאנשים עם תעודת עיוור", "w": "עיוורים"}, {"n": "מכינה ללק\"ש", "w": "ליקויי שמיעה"}, {"n": "מכינת \"צוותא", "w": "אקדמיה"}, {"n": "להיות סטודנט", "w": "אקדמיה"}, {"n": "It works תוכנית טרום שיקום במסלול בדיקות תוכנה - TAP", "w": "הכנה לעיסוק ייחודי כטרום שיקום"}, {"n": "בניית אתרים בחברת Tech Jump", "w": "הכנה לעיסוק ייחודי כטרום שיקום"}, {"n": "Age & Work/ Job Hub", "w": "הכנה לעבודה"}, {"n": "WINWORK", "w": "הכנה לעבודה"}, {"n": "תוכנית הכנה וליווי בהשמה - מודל קהילה עובדת", "w": "הכנה לעבודה"}, {"n": "תוכנית \"סלעית", "w": "יוצאות ממעגל הזנות"}, {"n": "יוצרות עתיד", "w": "יוצאות ממעגל הזנות"}, {"n": "תעסוקה מיטיבה", "w": "יוצאות ממעגל הזנות"}, {"n": "בדרכך", "w": "נפגעות תקיפה מינית"}]}],TAG='טרום שיקום',$=i=>document.getElementById(i);
+const tr=(n,d)=>{try{window.umami&&umami.track(n,d)}catch(e){}};
+const st={};let total=0;
+try{const w=JSON.parse(localStorage.getItem('eiva_who')||'{}');$('nm').value=w.n||'';$('rl').value=w.r||''}catch(e){}
+G.forEach(g=>{const h=document.createElement('h2');h.textContent=g.t;$('list').append(h);if(g.s){const p=document.createElement('p');p.className='gsub';p.textContent=g.s;$('list').append(p)}
+ g.items.forEach(it=>{total++;const k=it.n;st[k]={on:false,note:''};
+  const c=document.createElement('div');c.className='item';const r=document.createElement('div');r.className='row';const d=document.createElement('div');
+  const h=document.createElement('h3');h.textContent=it.n;d.append(h);if(it.w){const w=document.createElement('p');w.className='why';w.textContent=it.w;d.append(w)}
+  const b=document.createElement('button');b.type='button';b.className='tg';b.textContent='עדיין פתוחה?';b.setAttribute('aria-pressed','false');
+  const n=document.createElement('input');n.placeholder='מועד פתיחה או פרט חשוב (לא חובה)';n.hidden=true;n.setAttribute('aria-label','פרט על '+it.n);n.oninput=()=>st[k].note=n.value.trim();
+  b.onclick=()=>{st[k].on=!st[k].on;c.classList.toggle('on',st[k].on);b.textContent=st[k].on?'✓ עדיין פתוחה':'עדיין פתוחה?';b.setAttribute('aria-pressed',st[k].on);n.hidden=!st[k].on;if(st[k].on)n.focus();count()};
+  r.append(d,b);c.append(r,n);$('list').append(c)})});
+function count(){const o=Object.values(st).filter(x=>x.on).length;$('cnt').textContent=o?'סימנת '+o+' פתוחות מתוך '+total:'עוד לא סומנה תוכנית פתוחה'}
+count();
+$('send').onclick=async()=>{$('err').hidden=true;$('ok').hidden=true;
+ const name=$('nm').value.trim();if(!name){$('err').textContent='כתבי למעלה את השם שלך, כדי שאדע ממי הסימון.';$('err').hidden=false;$('nm').focus();return}
+ try{localStorage.setItem('eiva_who',JSON.stringify({n:name,r:$('rl').value.trim()}))}catch(e){}
+ const open=Object.entries(st).filter(([,v])=>v.on),closed=Object.entries(st).filter(([,v])=>!v.on);
+ const text='עדיין פתוחות ('+open.length+'):\n'+(open.map(([k,v])=>'✓ '+k+(v.note?' - '+v.note:'')).join('\n')||'אין')+'\n\nלא סומנו, כנראה סגורות ('+closed.length+'):\n'+(closed.map(([k])=>'- '+k).join('\n')||'אין');
+ const b=$('send');b.disabled=true;b.textContent='שולח...';
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:KEY,subject:TAG+': סימון תוכניות פתוחות',from_name:'בדיקת תוכניות '+TAG,'הסימון':text,'שם':name,'תפקיד או סניף':$('rl').value.trim()||'לא נכתב'})});const o=await r.json();if(!r.ok||!o.success)throw 0;
+  tr(TAG+': סימון תוכניות פתוחות נשלח',{open:open.length,total});$('ok').hidden=false;b.textContent='נשלח ✓';$('ok').scrollIntoView({behavior:'smooth',block:'center'})}
+ catch(x){b.disabled=false;b.textContent='ניסיון נוסף';$('err').textContent='לא הצלחתי לשלוח. נסי שוב בעוד רגע, או כתבי לי במייל: amirti@nioi.gov.il';$('err').hidden=false}
+ finally{clearTimeout(tm)}};
+}
+</script>
+</body>
+</html>
