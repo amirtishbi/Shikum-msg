@@ -43,17 +43,15 @@ button{cursor:pointer}
 .kind[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--card) inset}
 .k-a{background:var(--navy);color:#F6F3EC}.k-b{background:var(--gold);color:#12343B}.k-c{background:var(--teal);color:#F6F3EC}.k-all{background:transparent;color:var(--ink);border:2px solid var(--line)}
 </style>
-<section class="who"><div class="wrap">
-<h2>קודם כול: מי פונה?</h2>
-<div class="kinds" id="kinds"></div>
-</div></section>
 
 <style>
 main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding-top:22px;padding-bottom:60px;align-items:start}
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .filters{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 4px;margin-bottom:16px;display:grid;gap:10px}
-.frow{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;align-items:start}
-.frow>b{font-family:Rubik,Arial,sans-serif;font-size:18px;padding-top:9px}
+.frow{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:10px;align-items:start}
+.frow>b{font-family:Rubik,Arial,sans-serif;font-size:18px;padding-top:9px;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.frow i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#12343B;display:grid;place-items:center;font-size:15px;flex:none}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr)}.frow>b{padding-top:0}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;border:2px solid var(--line);background:transparent;border-radius:999px;padding:0 16px;font-size:16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#F6F3EC}
@@ -91,8 +89,9 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 <main class="wrap">
 <section aria-label="רשימת התוכניות">
 <div class="filters">
-<div class="frow"><b>למי</b><div class="chips" id="fPop"></div></div>
-<div class="frow"><b>איפה</b><div class="chips" id="fArea"></div></div>
+<div class="frow"><b><i>1</i>למי</b><div class="chips" id="fPop"></div></div>
+<div class="frow"><b><i>2</i>איפה</b><div class="chips" id="fArea"></div></div>
+<div class="frow"><b><i>3</i>מי פונה</b><div class="chips" id="fKind"></div></div>
 <div class="bar"><label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label><button class="clear" id="clear" hidden>ניקוי הסינון</button><span class="count" id="count"></span></div>
 </div>
 <div class="list" id="list"></div>
@@ -102,7 +101,10 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 <style>
 .side{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
 @media(max-width:900px){.side{position:static}}
-.side h2{font-size:22px}
+.side h2{font-size:22px;display:flex;gap:8px;align-items:center}
+.st{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#12343B;display:grid;place-items:center;font-size:16px;flex:none}
+.mbar{display:none}
+@media(max-width:900px){.mbar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--navy);color:#F6F3EC;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;box-shadow:0 -4px 18px #0004}.mbar[hidden]{display:none}.mbar span{flex:1;font-weight:600}.mbar button{min-height:48px;border:0;border-radius:12px;background:var(--gold);color:#12343B;font-weight:700;padding:0 18px;font-size:16px}body{padding-bottom:80px}}
 .side .hint{color:var(--soft);font-size:15px;margin:0}
 #msg{white-space:pre-wrap;font-family:inherit;background:light-dark(#F3EFE6,#0F2226);border-radius:12px;padding:14px;font-size:15px;line-height:1.5;max-height:52vh;overflow:auto;margin:0}
 .main-btn{min-height:48px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-weight:700;font-size:17px}
@@ -110,14 +112,16 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 .report{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;min-height:48px;border:2px dashed var(--gold);border-radius:12px;background:transparent;font-weight:700;font-size:16px}
 </style>
 <aside class="side" aria-label="ההודעה למבוטח">
-<h2>ההודעה למבוטח</h2>
-<p class="hint" id="hint">סמנו תוכנית אחת או יותר, וההודעה תיבנה כאן.</p>
+<h2><i class="st">4</i>ההודעה למבוטח</h2>
+<p class="hint" id="hint">מסמנים בכרטיסים "להוסיף להודעה למבוטח", וההודעה נבנית כאן. אחר כך מעתיקים ושולחים לו בווצאפ או במייל.</p>
 <pre id="msg" hidden></pre>
-<button class="main-btn" id="copy" disabled>העתקת ההודעה</button>
+<button class="main-btn" id="copy" disabled>העתקת ההודעה למבוטח</button>
+<p class="hint" id="after" hidden>הועתק. עכשיו מדביקים בווצאפ או במייל למבוטח.</p>
 <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
 <p class="hint">משהו השתנה? שעה, יום, מועד פתיחה או תוכנית שנסגרה?</p>
 <a class="report" href="nihul.html">דיווח על שינוי</a>
 </aside>
+<div class="mbar" id="mbar" hidden><span id="mtxt"></span><button id="mgo">להודעה ולהעתקה</button></div>
 </main>
 
 <style>
@@ -153,30 +157,30 @@ const $=i=>document.getElementById(i);
 let kind='',pop='',area='',POPS=[],AREAS=[],sel=new Set(),editing=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('kinds').innerHTML=['a','b','c'].map(k=>`<button class="kind k-${k}" data-k="${k}" aria-pressed="false"><b>${K[k].t}</b><span>${K[k].d}</span></button>`).join('')+
- `<button class="kind k-all" data-k="" aria-pressed="true"><b>כל התוכניות</b><span>לחיצה על סוג מסננת את הרשימה</span></button>`;
-$('kinds').onclick=e=>{const b=e.target.closest('.kind');if(!b)return;kind=b.dataset.k;
- document.querySelectorAll('.kind').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+
 
 function draw(){
  const sp=$('showPend').checked,ok=p=>(sp||!p.pend)&&!p.closed;
- const fit=(p,o={})=>{const k2=o.k??kind,po=o.pop??pop,ar=o.area??area;return ok(p)&&(!k2||p.k===k2)&&(!po||(p.pop||[]).includes(po))&&(!ar||p.ar.includes(ar))};
+ const inK=(p,k2)=>!k2||(k2==='self'?p.k==='c':(p.k==='a'||p.k==='b'));
+ const fit=(p,o={})=>{const k2=o.k??kind,po=o.pop??pop,ar=o.area??area;return ok(p)&&inK(p,k2)&&(!po||(p.pop||[]).includes(po))&&(!ar||p.ar.includes(ar))};
  const L=P.filter(p=>fit(p));
  const chips=(el,list,curv,key)=>{$(el).innerHTML=['',...list].map(v=>{const n=P.filter(p=>fit(p,{[key]:v})).length;return `<button class="chip${n||v===curv?'':' zero'}" data-v="${esc(v)}" aria-pressed="${v===curv}">${v?esc(v):'הכול'}<small>${n}</small></button>`}).join('')};
  chips('fPop',POPS,pop,'pop');chips('fArea',AREAS,area,'area');
+ $('fKind').innerHTML=[['self','פנייה לבד'],['worker','על ידי עובד השיקום'],['','כל התוכניות']].map(([v,t])=>{const n=P.filter(p=>fit(p,{k:v})).length;return `<button class="chip${n||v===kind?'':' zero'}" data-v="${v}" aria-pressed="${v===kind}">${t}<small>${n}</small></button>`}).join('');
  $('clear').hidden=!(kind||pop||area);
  $('count').textContent=L.length+' תוכניות';
  $('list').innerHTML=L.length?L.map(p=>`<article class="card${sel.has(p.id)?' sel':''}${p.closed?' closed':''}">
 ${p.closed?`<div class="pend"><i>נסגרה</i>מוסתרת מהרשימה לכל השאר</div>`:''}${p.pend?`<div class="pend"><i>בבירור</i>${esc(p.pend)}</div>`:''}
 <div class="body"><div class="head"><div><h3>${esc(p.n)}</h3><p>${esc(p.s)}</p></div><span class="tag t-${K[p.k].c}">${K[p.k].t}</span></div>
 <dl><dt>למי</dt><dd>${esc(p.who)}<div class="pops">${(p.pop||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></dd><dt>איפה</dt><dd>${esc(p.where)}</dd><dt>מתי</dt><dd>${esc(p.when)}</dd><dt>איך פונים</dt><dd class="how">${esc(p.how)}</dd></dl></div>
-<div class="acts"><label class="pick"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}> להוסיף להודעה</label><a class="ghost" href="nihul.html#${p.id}">דיווח על שינוי</a></div>
+<div class="acts"><label class="pick"><input type="checkbox" data-id="${p.id}" ${sel.has(p.id)?'checked':''}> להוסיף להודעה למבוטח</label><a class="ghost" href="nihul.html#${p.id}">דיווח על שינוי</a></div>
 </article>`).join(''):`<p class="empty">אין תוכניות שמתאימות לסינון הזה.</p>`;
 }
 $('showPend').onchange=draw;
 $('fPop').onclick=e=>{const b=e.target.closest('.chip');if(b){pop=b.dataset.v;draw()}};
 $('fArea').onclick=e=>{const b=e.target.closest('.chip');if(b){area=b.dataset.v;draw()}};
-$('clear').onclick=()=>{kind=pop=area='';document.querySelectorAll('.kind').forEach(x=>x.setAttribute('aria-pressed',!x.dataset.k));draw()};
+$('clear').onclick=()=>{kind=pop=area='';draw()};
+$('fKind').onclick=e=>{const b=e.target.closest('.chip');if(b){kind=b.dataset.v;draw()}};
 $('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
 
 
@@ -188,11 +192,13 @@ const line=p=>{
 function msg(){
  const L=P.filter(p=>sel.has(p.id));
  $('msg').hidden=!L.length;$('hint').hidden=!!L.length;$('copy').disabled=!L.length;
- $('copy').textContent=L.length?`העתקת ההודעה (${L.length})`:'העתקת ההודעה';
+ $('copy').textContent=L.length?`העתקת ההודעה למבוטח (${L.length} תוכניות)`:'העתקת ההודעה למבוטח';$('after').hidden=true;
+ $('mbar').hidden=!L.length;$('mtxt').textContent='נבחרו '+L.length+' תוכניות';
  $('msg').textContent=L.length?`שלום,\nריכזתי עבורך תוכניות שיכולות להתאים לך:\n\n${L.map((p,i)=>(i+1)+'. '+line(p)).join('\n\n')}\n\nאשמח לדבר על זה, ולבחור יחד מה הכי מתאים לך.`:'';
 }
 async function copy(t,btn,done){try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent=done;setTimeout(()=>btn.textContent=o,1800);return true}catch(e){btn.textContent='לא הועתק, סמנו את הטקסט והעתיקו';return false}}
-$('copy').onclick=()=>copy($('msg').textContent,$('copy'),'הועתק ✓');
+$('copy').onclick=async()=>{if(await copy($('msg').textContent,$('copy'),'הועתק ✓'))$('after').hidden=false};
+$('mgo').onclick=()=>document.querySelector('.side').scrollIntoView({behavior:'smooth'});
 
 fetch('programs.json?'+Date.now()).then(r=>r.json()).then(d=>{P=d.programs;POPS=d.populations;AREAS=d.areas;const [y,m,dd]=d.updated.split('-');$('upd').textContent='עודכן לאחרונה: '+(+dd)+'.'+(+m)+'.'+y+'. תוכנית שמסומנת "בבירור" ממתינה לאישור של מנהלת התוכנית.';draw();msg()}).catch(()=>{$('list').innerHTML='<p class="empty">לא הצלחתי לטעון את התוכניות. כדאי לרענן את העמוד.</p>'});
 }
