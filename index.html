@@ -12384,7 +12384,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
           return cb && cb.checked;
         });
       });
-      /* מתי נכנס — לתשלומים החודשיים האוטומטיים (דמי שיקום ונסיעות) */
+      /* מתי נכנס — רק לסטודנטים: דמי שיקום ונסיעות משולמים אוטומטית */
       const monthly = data.blocks.some(function (block) {
         return block.items.some(function (item) {
           if (!/^(gimlah_ein|gimlah_chelkit|travel_.+)$/.test(item.key)) return false;
@@ -12392,7 +12392,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
           return cb && cb.checked;
         });
       });
-      if (monthly) parts.push('🗓️ מתי זה נכנס? התשלומים החודשיים נכנסים לרוב עד ה-10 בחודש, אך אין תאריך קבוע ולפעמים זה יכול להשתנות.');
+      if (monthly && tabId === 'students') parts.push('🗓️ מתי זה נכנס? התשלומים החודשיים נכנסים לרוב עד ה-10 בחודש, אך אין תאריך קבוע ולפעמים זה יכול להשתנות.');
       if (partial) parts.push('📅 חודש לא מלא: כשהתוכנית מתחילה או מסתיימת באמצע החודש, התשלום על אותו חודש מחושב לפי מספר הימים בפועל. נסיעות ושכר דירה משולמים בהתאם לתאריכי התוכנית, ולכן ייתכן שתראו סכום חלקי, או שהתשלום על אותו חודש יגיע בשתי פעימות.');
     }
     if (data.closing) parts.push(data.closing);
