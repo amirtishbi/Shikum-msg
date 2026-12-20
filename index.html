@@ -13400,7 +13400,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
       <div class="tx-filters" id="txFilters">
         <div class="tx-frow" data-i="0"><b><i>1</i>למי מחפשים?</b><div class="tx-chips" id="txPop"></div><button type="button" class="tx-sum" data-i="0"></button></div>
         <div class="tx-frow" data-i="1"><b><i>2</i>באיזה אזור?</b><div class="tx-chips" id="txArea"></div><button type="button" class="tx-sum" data-i="1"></button></div>
-        <div class="tx-bar" id="txBar"><button type="button" class="tx-clear" id="txClear" hidden>מתחילים מחדש</button><span class="tx-count" id="txCount"></span></div>
+        <div class="tx-bar" id="txBar"><button type="button" class="tx-clear" id="txClear" hidden>חיפוש חדש</button><span class="tx-count" id="txCount"></span></div>
       </div>
       <div class="tx-list" id="txList"></div>
       <p class="tx-note">ריכוז ארצי, מעודכן אוגוסט 2025. סכומים וחוזרים נמצאים בקובץ האקסל של ריכוז התוכניות, בפורטל השיקום.</p>
@@ -13488,7 +13488,7 @@ function draw(){
   const ready=searching||step>=2;
   $x('txList').hidden=!ready; $x('txBar').hidden=!ready&&!(step>0);
   $x('txClear').hidden=!(step>0||searching);
-  $x('txClear').textContent=searching?'ניקוי החיפוש':'מתחילים מחדש';
+  $x('txClear').textContent=searching?'ניקוי החיפוש':'חיפוש חדש';
   $x('txCount').textContent=ready?(L.length===1?'תוכנית אחת':L.length+' תוכניות'):'';
   $x('txList').innerHTML=L.length?L.map(o=>cardHtml(o.p,o.i)).join(''):`<p class="tx-empty">${searching?'לא נמצאו תוכניות. נסו מילה אחרת.':'אין תוכניות שמתאימות לסינון הזה.'}</p>`;
 }
