@@ -5755,7 +5755,7 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
         <template id="org-open-msg2">👨‍🎓👩🏽‍🎓 לקראת שנת הלימודים הבאה באוניברסיטה הפתוחה, <span class="sm-swap" data-mail="שלחו אליי במייל אחד:" data-site="העלו לאתר ביטוח לאומי, הכול באותה שליחה:"></span>
 • אישור הרשמה רשמי לקורסים של סמסטר א', עם מספר נקודות הזכות (נ"ז) של כל קורס
 • גיליון ציונים (משנה שנייה ומעלה)
-• קבלות שכר לימוד. בפתוחה, ההחזר על כל התואר הוא עד 3 פעמים %TUITION% ש"ח
+• קבלות שכר לימוד. ההחזר השנתי הוא עד %TUITION% ש"ח: עד %SEMA% ש"ח בסמסטר א', והיתרה, %SEMB% ש"ח, בסמסטר ב'
 • לוח מפגשי הנחיה, אם יש
 • אישור על רמת האנגלית, אם לומדים אנגלית
 
@@ -9276,7 +9276,7 @@ function dashboardTileClick(filterId, tileEl) {
     const on = card.querySelector('.submit-picker .branch-pill.active');
     const mode = on ? on.dataset.mode : 'mail';
     body.innerHTML = org === 'open'
-      ? document.getElementById('org-open-' + id).innerHTML.trim().replace('%TUITION%', amt('tuitionYear'))
+      ? document.getElementById('org-open-' + id).innerHTML.trim().replace(/%TUITION%/g, amt('tuitionYear')).replace(/%SEMA%/g, amt('tuitionSemA')).replace(/%SEMB%/g, amt('tuitionSemB'))
       : _orgRegularHtml[id];
     body.querySelectorAll('.sm-swap').forEach(function (sp) { sp.textContent = sp.getAttribute('data-' + mode); });
     card.querySelectorAll('.org-picker .branch-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.org === org); });
