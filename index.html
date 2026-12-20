@@ -5746,6 +5746,24 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
           <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg2', 'mail')">📧 מייל</button>
           <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg2', 'site')">🌐 אתר</button>
         </div>
+        <div class="branch-picker org-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איפה לומדים:</span>
+          <button type="button" class="branch-pill active" data-org="regular" onclick="selectStudyOrg('msg2', 'regular')">🏫 מוסד רגיל</button>
+          <button type="button" class="branch-pill" data-org="open" onclick="selectStudyOrg('msg2', 'open')">📚 האוניברסיטה הפתוחה</button>
+        </div>
+        <div class="staff-note org-note" style="font-size:1.1rem" hidden onclick="event.stopPropagation()">ℹ️ לעובד: חישוב שעות בפתוחה<br>• נ"ז = שעת לימוד. בלי חישוב 45 דק' ובלי שעות מעטפת.<br>• מפגשי הנחיה מחויבים, אם הסטודנט נוכח: נספרים בנוסף, לפי 45 דק'.<br>• אנגלית (ש"ש): טרום בסיסי 4, בסיסי 3, מתקדמים א' 3, מתקדמים ב' 6. לפי 45 דק' רק אם פרונטלי.<br>• תואר: כ־108 נ"ז, לפחות 18 קורסים, 4 עד 6 נ"ז לקורס.<br>• שכ"ל: עד 300% לכל התואר, כולל אנגלית. אם התוכנית ארוכה מ־3 שנים: 200% לפי הקורסים, ו־100% הנותרים אחרי 2/3 מהנ"ז. יש להבהיר למבוטח בתחילת התוכנית.</div>
+        <template id="org-open-msg2">👨‍🎓👩🏽‍🎓 לקראת שנת הלימודים הבאה באוניברסיטה הפתוחה, <span class="sm-swap" data-mail="שלחו אליי במייל אחד:" data-site="העלו לאתר ביטוח לאומי, הכול באותה שליחה:"></span>
+• אישור הרשמה רשמי לקורסים של סמסטר א', עם מספר נקודות הזכות (נ"ז) של כל קורס
+• גיליון ציונים (משנה שנייה ומעלה)
+• קבלות שכר לימוד. בפתוחה, ההחזר על כל התואר הוא עד 3 פעמים %TUITION% ש"ח
+• לוח מפגשי הנחיה, אם יש
+• אישור על רמת האנגלית, אם לומדים אנגלית
+
+📚 דמי השיקום מחושבים לפי הנ"ז: כל נקודה היא שעת לימוד אחת. למשל, קורס של 6 נ"ז וקורס של 4 נ"ז הם יחד 10 שעות.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></template>
         <div class="card-body" id="msg2">👨‍🎓👩🏽‍🎓לקראת שנת הלימודים הבאה, <span class="sm-swap" data-mail="שלחו אלי את המסמכים הבאים למייל :" data-site="העלו לאתר ביטוח לאומי את המסמכים הבאים:">שלחו אלי את המסמכים הבאים למייל :</span>
 • גיליון ציונים (אם אתם בשנה שנייה ומעלה)
 • אישור קבלה ללימודים (למי שנמצא בשנה ראשונה)
@@ -5800,6 +5818,23 @@ https://www.btl.gov.il/טפסים%20ואישורים/Documents/t278.pdf
           <button type="button" class="branch-pill active" data-mode="mail" onclick="selectSubmitMode('msg3', 'mail')">📧 מייל</button>
           <button type="button" class="branch-pill" data-mode="site" onclick="selectSubmitMode('msg3', 'site')">🌐 אתר</button>
         </div>
+        <div class="branch-picker org-picker" onclick="event.stopPropagation()">
+          <span class="branch-picker-label">איפה לומדים:</span>
+          <button type="button" class="branch-pill active" data-org="regular" onclick="selectStudyOrg('msg3', 'regular')">🏫 מוסד רגיל</button>
+          <button type="button" class="branch-pill" data-org="open" onclick="selectStudyOrg('msg3', 'open')">📚 האוניברסיטה הפתוחה</button>
+        </div>
+        <div class="staff-note org-note" style="font-size:1.1rem" hidden onclick="event.stopPropagation()">ℹ️ לעובד: חישוב שעות בפתוחה<br>• נ"ז = שעת לימוד. בלי חישוב 45 דק' ובלי שעות מעטפת.<br>• מפגשי הנחיה מחויבים, אם הסטודנט נוכח: נספרים בנוסף, לפי 45 דק'.<br>• אנגלית (ש"ש): טרום בסיסי 4, בסיסי 3, מתקדמים א' 3, מתקדמים ב' 6. לפי 45 דק' רק אם פרונטלי.<br>• תואר: כ־108 נ"ז, לפחות 18 קורסים, 4 עד 6 נ"ז לקורס.<br>• שכ"ל: עד 300% לכל התואר, כולל אנגלית. אם התוכנית ארוכה מ־3 שנים: 200% לפי הקורסים, ו־100% הנותרים אחרי 2/3 מהנ"ז. יש להבהיר למבוטח בתחילת התוכנית.</div>
+        <template id="org-open-msg3">👨‍🎓👩🏽‍🎓 לקראת סמסטר ב' באוניברסיטה הפתוחה, <span class="sm-swap" data-mail="שלחו אליי במייל אחד:" data-site="העלו לאתר ביטוח לאומי, הכול באותה שליחה:"></span>
+• אישור הרשמה רשמי לקורסים של סמסטר ב', עם מספר נקודות הזכות (נ"ז) של כל קורס
+• גיליון ציונים (גם אם חלקי, זה בסדר)
+• לוח מפגשי הנחיה, אם יש
+• אישור על רמת האנגלית, אם לומדים אנגלית
+
+📚 דמי השיקום מחושבים לפי הנ"ז: כל נקודה היא שעת לימוד אחת. למשל, קורס של 6 נ"ז וקורס של 4 נ"ז הם יחד 10 שעות.<span class="sm-swap" data-mail="" data-site="
+
+📤 איך מעלים לאתר:
+🔗 https://b2b.btl.gov.il/BTL.ILG.Payments/DocumentsForm.aspx
+בוחרים מחלקת קצבאות, נושא: שיקום, ובסניף המטפל בוחרים את הסניף שלכם. קטגוריה: עיסוקים, מסמך: לימודים/הכשרה מקצועית."></span></template>
         <div class="card-body" id="msg3">👨‍🎓👩🏽‍🎓לקראת סמסטר ב', <span class="sm-swap" data-mail="שלחו אלי את המסמכים הבאים למייל :" data-site="העלו לאתר ביטוח לאומי את המסמכים הבאים:">שלחו אלי את המסמכים הבאים למייל :</span>
 • מערכת שעות סמסטר ב'– חשוב שיהיה כתוב כמה נ"ז/ש"ס יש
 • גיליון ציונים (גם אם חלקי, זה בסדר)
@@ -9231,6 +9266,22 @@ function dashboardTileClick(filterId, tileEl) {
   }
 
   /* ===== בורר "איך המבוטח שולח" (מייל / אתר B2B) — שיקום מקצועי. ברירת מחדל: מייל, חוזר למייל בכל פתיחה ===== */
+  /* בחירת מוסד: רגיל / האוניברסיטה הפתוחה — מחליף את ההודעה בגרסה ייעודית ומציג הערה לעובד */
+  const _orgRegularHtml = {};
+  function selectStudyOrg(id, org) {
+    const body = document.getElementById(id);
+    const card = body && body.closest('.card');
+    if (!card) return;
+    if (!(id in _orgRegularHtml)) _orgRegularHtml[id] = body.innerHTML;
+    const on = card.querySelector('.submit-picker .branch-pill.active');
+    const mode = on ? on.dataset.mode : 'mail';
+    body.innerHTML = org === 'open'
+      ? document.getElementById('org-open-' + id).innerHTML.trim().replace('%TUITION%', amt('tuitionYear'))
+      : _orgRegularHtml[id];
+    body.querySelectorAll('.sm-swap').forEach(function (sp) { sp.textContent = sp.getAttribute('data-' + mode); });
+    card.querySelectorAll('.org-picker .branch-pill').forEach(function (b) { b.classList.toggle('active', b.dataset.org === org); });
+    card.querySelectorAll('.org-note').forEach(function (n) { n.hidden = org !== 'open'; });
+  }
   function selectSubmitMode(id, mode) {
     const body = document.getElementById(id);
     if (!body) return;
@@ -9242,6 +9293,7 @@ function dashboardTileClick(filterId, tileEl) {
   function resetSubmitMode(card) {
     if (!card || !card.querySelector('.submit-picker')) return;
     const body = card.querySelector('.card-body');
+    if (body && body.id && card.querySelector('.org-picker')) selectStudyOrg(body.id, 'regular');
     if (body && body.id) selectSubmitModeSilent(body, card);
   }
   function selectSubmitModeSilent(body, card) {
