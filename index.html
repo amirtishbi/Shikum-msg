@@ -14241,7 +14241,11 @@ function play(k,vol){if(!ctx||!bufs[k])return;const s=ctx.createBufferSource(),g
 function musicOn(){if(!ctx||pad)return;
   if(!bufs.piano){setTimeout(function(){if(running&&!paused&&soundOn)musicOn();},300);return;}
   padG=ctx.createGain();padG.gain.value=0;padG.connect(ctx.destination);
-  pad=ctx.createBufferSource();pad.buffer=bufs.piano;pad.loop=true;pad.connect(padG);pad.start();
+  pad=ctx.createBufferSource();pad.buffer=bufs.piano;pad.loop=true;
+  /* מרככים את הצלילים הגבוהים של הפסנתר כדי שלא יצרמו */
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.Q.value=.5;
+  const hs=ctx.createBiquadFilter();hs.type='highshelf';hs.frequency.value=900;hs.gain.value=-7;
+  pad.connect(lp);lp.connect(hs);hs.connect(padG);pad.start();
   const t0=ctx.currentTime;padG.gain.setValueAtTime(0,t0);padG.gain.linearRampToValueAtTime(.5,t0+2.5);}
 function stopSound(fade){
   if(!pad||!ctx)return;const p=pad,g=padG,t0=ctx.currentTime,f=fade||.8;pad=null;padG=null;
