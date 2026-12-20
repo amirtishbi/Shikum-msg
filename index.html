@@ -5014,6 +5014,13 @@ body.dark-mode .ck-box{background:#fffaf0;}
       <h1>כל התבניות<br class="h1-br"> במקום אחד!</h1>
       <p>שיקום מקצועי</p>
     </div>
+    <div class="live-stats" id="liveStats" hidden title="מתעדכן כל חצי שעה" aria-label="פעילות באתר ב-7 הימים האחרונים">
+      <span class="ls-dot" aria-hidden="true"></span>
+      <span class="ls-lbl">ב-7 הימים האחרונים</span>
+      <span class="ls-item"><b class="ls-num" id="lsVisits">0</b> כניסות</span>
+      <span class="ls-sep" aria-hidden="true"></span>
+      <span class="ls-item"><b class="ls-num" id="lsCopies">0</b> העתקות</span>
+    </div>
     <button type="button" class="br-head-btn" id="brHeadBtn" onclick="brOpen()" aria-label="דקה לנשום" title="דקה לנשום"><img alt="" id="brHeadBtnImg"></button>
     <button type="button" class="changelog-btn" onclick="headHelpClick()" aria-label="סיור באתר">
       <span class="cl-txt">🦥 סיור באתר</span><span class="cl-q" aria-hidden="true">?</span>
@@ -14524,6 +14531,43 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(ru
   window.addEventListener('load', function () { fit(); setTimeout(fit, 400); });
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+})();
+</script>
+<!-- ===== מונה "ב-7 הימים האחרונים" בכותרת (מחשב בלבד). הנתונים: stats.json בענף stats,
+     מתעדכן כל חצי שעה ע"י GitHub Action (week-stats.yml) מ-Umami. אם אין נתונים — המונה לא מוצג ===== -->
+<style>
+.live-stats{margin-inline:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 16px;font-size:.92rem;white-space:nowrap}
+.live-stats[hidden]{display:none}
+.live-stats .ls-lbl{opacity:.8;font-size:.82rem}
+.live-stats .ls-num{font-size:1.15rem;font-weight:900;color:#ffd166;margin-inline-end:3px;font-variant-numeric:tabular-nums}
+.live-stats .ls-sep{width:1px;height:16px;background:rgba(255,255,255,.3)}
+.live-stats .ls-dot{width:8px;height:8px;border-radius:50%;background:#7ee8a6;animation:lsPulse 2s infinite}
+@keyframes lsPulse{0%{box-shadow:0 0 0 0 rgba(126,232,166,.7)}70%{box-shadow:0 0 0 8px rgba(126,232,166,0)}100%{box-shadow:0 0 0 0 rgba(126,232,166,0)}}
+@media (max-width:600px){.live-stats{display:none!important}}
+</style>
+<script>
+(function(){
+  if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) return;
+  var URL = 'https://raw.githubusercontent.com/amirtishbi/shikum-msg/stats/stats.json';
+  function countUp(el, to){
+    var t0 = null;
+    function step(t){ if(!t0) t0 = t; var p = Math.min(1, (t - t0) / 1200);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('he-IL');
+      if (p < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function load(){
+    fetch(URL + '?t=' + Math.floor(Date.now() / 300000)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d || !(d.visits > 0)) return;
+      var box = document.getElementById('liveStats'); if (!box) return;
+      var first = box.hidden; box.hidden = false;
+      var v = document.getElementById('lsVisits'), c = document.getElementById('lsCopies');
+      if (first) { countUp(v, d.visits); countUp(c, d.copies || 0); }
+      else { v.textContent = d.visits.toLocaleString('he-IL'); c.textContent = (d.copies || 0).toLocaleString('he-IL'); }
+    }).catch(function(){});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+  setInterval(load, 30 * 60 * 1000);
 })();
 </script>
 </body>

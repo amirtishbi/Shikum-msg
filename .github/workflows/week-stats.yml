@@ -1,0 +1,35 @@
+# מונה "ב-7 הימים האחרונים" (כניסות + העתקות) — כל חצי שעה שולף מ-Umami ושומר stats.json בענף stats
+name: מונה כניסות והעתקות
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: week-stats
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: שליפה מ-Umami
+        run: node .github/scripts/week-stats.js /tmp/stats.json
+      - name: שמירה בענף stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin stats; then
+            git checkout -q -B stats FETCH_HEAD
+          else
+            git checkout -q --orphan stats
+            git rm -rfq .
+          fi
+          cp /tmp/stats.json stats.json
+          git add stats.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "מונה: עדכון אוטומטי"
+          git push -q origin stats
