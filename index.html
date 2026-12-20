@@ -14292,7 +14292,9 @@ function finish(){closeRun();stopSound(3);happy();[].forEach.call(document.query
 window.brTogglePause=function(){paused=!paused;$('brPauseBtn').textContent=paused?'המשך':'השהיה';$('bpRun').classList.toggle('bp-paused',paused);if(paused)stopSound();else curSeg=null;};
 window.brBack=function(){const wasRunning=running;closeRun();stopSound();show('brPick');$('brOverlay').classList.add('br-open');if(wasRunning)track('נשימה: יציאה באמצע',{pattern:sel&&sel.id});};
 window.brOpen=function(){if(soundOn)ac();wakeOn();const hi=document.querySelector('#brCard img');if(hi&&!$('brHeadImg').src)$('brHeadImg').src=hi.src;show('brPick');$('brOverlay').classList.add('br-open');track('נשימה: פתיחה');};
-window.brReact=function(b,label){[].forEach.call(document.querySelectorAll('.br-fb-btn'),function(x){x.classList.toggle('br-picked',x===b);});$('brFbThanks').textContent='תודה! קיבלתי 🙏';track('נשימה משוב: '+label,{pattern:sel&&sel.id});};
+window.brReact=function(b,label){[].forEach.call(document.querySelectorAll('.br-fb-btn'),function(x){x.classList.toggle('br-picked',x===b);});$('brFbThanks').textContent='תודה! קיבלתי 🙏';track('נשימה משוב: '+label,{pattern:sel&&sel.id});
+  /* אחרי משוב — חוזרים למסך הבית (רגע קצר כדי לראות את התודה) */
+  setTimeout(function(){if($('brEnd').classList.contains('br-on')&&$('brOverlay').classList.contains('br-open'))brClose();},1200);};
 window.brWrite=function(){track('נשימה: כתבו לי');brClose();if(typeof writeToAmir==='function')writeToAmir({title:'משוב על דקה לנשום',q:'איך היה התרגיל? מה אהבתם, ומה הייתם משנים?'});};
 window.brClose=function(){closeRun();stopSound();wakeOff();$('brOverlay').classList.remove('br-open');};
 /* מחשב במסך קטן: הכרטיסים בצד מתכווצים לכפתורים — מוסיפים כפתור "לנשום" ליד "הצטרפות לעדכונים" */
