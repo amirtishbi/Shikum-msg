@@ -14157,7 +14157,7 @@ function segAt(tt){if(tt<0)return null;for(let i=0;i<segs.length;i++){if(tt<segs
 function yAt(tt){const g=segAt(tt);if(!g)return 0;return g.y0+(g.y1-g.y0)*ease((tt-g.s)/g.d);}
 let W,H,laneH,pps,dotX,amp,base;
 function layout(){W=innerWidth;H=innerHeight;const phone=W<700;
-  pps=phone?26:36;dotX=phone?W*.64:W*.72;laneH=phone?Math.min(250,H*.3):Math.min(280,H*.36);
+  pps=phone?26:36;dotX=phone?W*.8:W*.72;laneH=phone?Math.min(250,H*.3):Math.min(280,H*.36);
   const laneTop=phone?H*.5:H*.48;amp=laneH*.6;base=laneH*.8;
   $('bpLane').style.top=laneTop+'px';$('bpLane').style.height=laneH+'px';$('bpPhase').style.top=(phone?H*.19:H*.17)+'px';}
 window.addEventListener('resize',function(){if(running){layout();draw();}});
@@ -14169,7 +14169,7 @@ function draw(){
   $('bpAhead').setAttribute('d',a);$('bpAheadSh').setAttribute('d',a);
   $('bpAheadFill').setAttribute('d',a+' L'+sx(tEnd).toFixed(1)+' '+laneH+' L'+dotX.toFixed(1)+' '+laneH+'Z');
   $('bpPast').setAttribute('d',line(tBeg,t));
-  const yv=yAt(t),dr=30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
+  const yv=yAt(t),landing=t<LAND_D,dr=landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
   const g=segAt(t)||segs[segs.length-1];const into=t-g.s;
   /* כיתוב בתחילת כל קטע, איפה שהפעולה מתחילה: "מכניסים" מתחת לקו התחתון, השאר מעל הקו */
   let html='';
@@ -14194,7 +14194,7 @@ function draw(){
   else{w=WORD[g.k]+ARROW[g.k];h=g.h;}
   if($('bpW').textContent!==w)$('bpW').textContent=w;$('bpH').textContent=h;
   for(let i=0;i<3;i++){$('bpSt'+i).classList.toggle('on',i===g.stage);$('bpSt'+i).classList.toggle('done',i<g.stage);}
-  $('bpCount').textContent=g.stage===1?('נשימה '+g.br+' מתוך '+breaths):(g.stage===0?'הכנה קצרה':'כמעט סיימנו');
+  $('bpCount').textContent=g.stage===1?('נשימה '+g.br+' מתוך '+breaths):(g.stage===0?('מתחילים בעוד '+Math.max(1,Math.ceil(LAND_D-t))):'כמעט סיימנו');
   const prog=Math.min(1,t/total);$('bpBar').style.width=(prog*100)+'%';
   if(Math.abs(prog-lastSky)>.004){lastSky=prog;sky(prog);}
   if(g!==curSeg){curSeg=g;if(running&&!paused){sound(g.k);buzz(g.k);}}
@@ -14232,15 +14232,18 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function buzz(k){try{if((k==='in'||k==='out')&&navigator.vibrate&&window.matchMedia('(pointer: coarse)').matches)navigator.vibrate(k==='in'?25:[15,60,15]);}catch(e){}}
 (function(){const a=document.querySelector('#brCard img'),b=$('brHeadBtnImg');if(a&&b)b.src=a.src;})();
 
-function frame(now){if(!running)return;const dt=Math.min(.5,(now-last)/1000);last=now;if(!paused)t+=dt;
-  if(t>=total+1.2){finish();return;}draw();raf=requestAnimationFrame(frame);}
+let lastTick=0,dog=0;
+function frame(){if(!running)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  const now=performance.now();const dt=Math.max(0,Math.min(.5,(now-last)/1000));last=now;lastTick=now;if(!paused)t+=dt;
+  if(t>=total+1.2){finish();return;}try{draw();}catch(e){}}
+function startDog(){clearInterval(dog);dog=setInterval(function(){if(!running){clearInterval(dog);return;}if(performance.now()-lastTick>250)frame();},200);}
 function closeRun(){running=false;$('bpRun').classList.remove('bp-paused');cancelAnimationFrame(raf);$('bpRun').classList.remove('bp-open');}
 window.brStart=function(){
   if(!sel)return;if(soundOn)ac();wakeOn();
   $('brOverlay').classList.remove('br-open');nextTheme();build();
   $('bpRun').classList.add('bp-open');layout();
   t=0;curSeg=null;paused=false;$('brPauseBtn').textContent='השהיה';running=true;last=performance.now();draw();
-  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  lastTick=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);startDog();
   track('נשימה: התחלה',{pattern:sel.id,mins:mins,sound:soundOn});
 };
 function finish(){closeRun();stopSound(3);happy();show('brEnd');$('brOverlay').classList.add('br-open');track('נשימה: סיום',{pattern:sel.id});}
