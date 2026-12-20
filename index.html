@@ -14108,8 +14108,8 @@ const PATTERNS=[
 const WORD={in:'מכניסים',in2:'עוד קצת',hold:'עוצרים',hold0:'עוצרים',out:'מוציאים'};
 const ARROW={in:' ↑',in2:' ↑',out:' ↓',hold:'',hold0:''};
 const LAND=[[0,'שבו בנוחות','כפות הרגליים על הרצפה'],[3.5,'מורידים את הכתפיים','משחררים את הלסת'],[7,'מתחילים','עקבו אחרי הנקודה']];
-const BACK=[[0,'נושמים רגיל','בלי לשלוט בנשימה'],[3,'מרגישים את הגוף','איך הוא עכשיו?'],[6,'אפשר לחזור ליום','לאט, בלי למהר']];
-const LAND_D=10,BACK_D=9;
+const BACK=[[0,'נושמים רגיל','בלי לשלוט בנשימה'],[3,'מרגישים את הגוף','איך הוא עכשיו?'],[6,'אפשר לחזור ליום','לאט, בלי למהר'],[9,'ולחייך 🙂','כאילו ראינו מישהו שאנחנו ממש אוהבים']];
+const LAND_D=10,BACK_D=13;
 const $=function(id){return document.getElementById(id);};
 let sel=null,mins=1,soundOn=true,running=false,paused=false,raf=0,t=0,last=0,segs=[],total=0,breaths=0,curSeg=null;
 function track(n,d){try{if(window.umami&&typeof umami.track==='function')umami.track(n,d);}catch(e){}}
