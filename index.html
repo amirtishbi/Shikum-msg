@@ -14052,6 +14052,12 @@ window.closeTrumPrograms = function(){
 .bp-sl .sec{font-weight:700;opacity:.85;margin-inline-start:4px}
 .bp-stg{position:absolute;transform:translate(-50%,0);font-size:12px;font-weight:800;color:#fff;background:rgba(31,59,69,.55);padding:2px 9px;border-radius:999px;white-space:nowrap}
 .bp-stg.flag{background:#0f766e}
+.bp-pause{display:none;position:absolute;inset:0;z-index:2;background:rgba(15,30,35,.35);align-items:center;justify-content:center;cursor:pointer}
+.bp-run.bp-paused .bp-pause{display:flex}
+.bp-pause-box{background:rgba(255,255,255,.9);border-radius:22px;padding:22px 34px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.bp-pause-t{font-size:40px;font-weight:800;color:#0f766e}
+.bp-pause-h{font-size:16px;color:#4d6973;margin-top:6px;font-weight:600}
+.bp-run.bp-paused #brPauseBtn{background:#0f766e;color:#fff}
 .bp-ctrl{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3}
 .bp-ctrl button{padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.82);font-weight:700;font-size:15px;border:0;cursor:pointer;color:#1f3b45;font-family:inherit}
 .br-legend{display:flex;gap:8px;margin:0 0 14px}
@@ -14073,17 +14079,18 @@ body.dark-mode .br-lg path{stroke:#5eead4}
     <svg id="bpPath">
       <defs>
         <linearGradient id="bpFillUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <filter id="bpGlowF" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="bpGlowF" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="12"/></filter>
       </defs>
       <path id="bpAheadFill" fill="url(#bpFillUp)"/>
       <path id="bpAheadSh" fill="none" stroke="rgba(20,40,50,.22)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpAhead" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpPast" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle id="bpDotGlow" r="16" fill="#14b8a6" opacity=".5" filter="url(#bpGlowF)"/>
-      <circle id="bpDot" r="10" fill="#0f766e" stroke="#fff" stroke-width="3"/>
+      <circle id="bpDotGlow" r="48" fill="#14b8a6" opacity=".45" filter="url(#bpGlowF)"/>
+      <circle id="bpDot" r="30" fill="#fff" stroke="#0f766e" stroke-width="7"/><circle id="bpDotCore" r="9" fill="#0f766e"/>
     </svg>
     <div id="bpTags"></div>
   </div>
+  <div class="bp-pause" id="bpPause" onclick="brTogglePause()"><div class="bp-pause-box"><div class="bp-pause-t">מושהה ⏸</div><div class="bp-pause-h">לחצו "המשך" כדי לחזור בדיוק לאותה נקודה</div></div></div>
   <div class="bp-ctrl"><button type="button" id="brPauseBtn" onclick="brTogglePause()">השהיה</button><button type="button" onclick="brBack()">יציאה</button></div>
 </div>
 <script>
@@ -14162,7 +14169,7 @@ function draw(){
   $('bpAhead').setAttribute('d',a);$('bpAheadSh').setAttribute('d',a);
   $('bpAheadFill').setAttribute('d',a+' L'+sx(tEnd).toFixed(1)+' '+laneH+' L'+dotX.toFixed(1)+' '+laneH+'Z');
   $('bpPast').setAttribute('d',line(tBeg,t));
-  ['bpDot','bpDotGlow'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});
+  const yv=yAt(t),dr=30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
   const g=segAt(t)||segs[segs.length-1];const into=t-g.s;
   /* כיתוב בתחילת כל קטע, איפה שהפעולה מתחילה: "מכניסים" מתחת לקו התחתון, השאר מעל הקו */
   let html='';
@@ -14170,9 +14177,9 @@ function draw(){
     if(s.s>tEnd||s.s+s.d<tBeg||!WORD[s.k]||s.k==='in2')continue;
     const now=s===g||(g.k==='in2'&&s===segs[segs.indexOf(g)-1]);
     const below=(s.k==='in'||s.k==='hold0');
-    let x=sx(s.s)-4,y=sy(s.s);if(now){x=dotX;y=sy(t);}
+    let x=sx(s.s)-4,y=sy(s.s),off=16;if(now){x=dotX;y=sy(t);off=30*(.85+.3*yAt(t))+10;}
     if(x<30||x>W+40)continue;
-    const top=below?y+16:y-16;
+    const top=below?y+off:y-off;
     const cls=(now?'now':(s.s+s.d<=t?'past':''))+(below?' dn':'');
     const sec=now?'<span class="sec">'+Math.max(1,Math.ceil((g.k==='in2'?g.s+g.d:s.s+s.d)-t))+'</span>':'';
     html+='<span class="bp-sl '+cls+'" style="left:'+x.toFixed(0)+'px;top:'+top.toFixed(0)+'px">'+WORD[s.k]+ARROW[s.k]+sec+'</span>';
@@ -14227,7 +14234,7 @@ function buzz(k){try{if((k==='in'||k==='out')&&navigator.vibrate&&window.matchMe
 
 function frame(now){if(!running)return;const dt=Math.min(.5,(now-last)/1000);last=now;if(!paused)t+=dt;
   if(t>=total+1.2){finish();return;}draw();raf=requestAnimationFrame(frame);}
-function closeRun(){running=false;cancelAnimationFrame(raf);$('bpRun').classList.remove('bp-open');}
+function closeRun(){running=false;$('bpRun').classList.remove('bp-paused');cancelAnimationFrame(raf);$('bpRun').classList.remove('bp-open');}
 window.brStart=function(){
   if(!sel)return;if(soundOn)ac();wakeOn();
   $('brOverlay').classList.remove('br-open');nextTheme();build();
@@ -14237,7 +14244,7 @@ window.brStart=function(){
   track('נשימה: התחלה',{pattern:sel.id,mins:mins,sound:soundOn});
 };
 function finish(){closeRun();stopSound(3);happy();show('brEnd');$('brOverlay').classList.add('br-open');track('נשימה: סיום',{pattern:sel.id});}
-window.brTogglePause=function(){paused=!paused;$('brPauseBtn').textContent=paused?'המשך':'השהיה';if(paused)stopSound();else curSeg=null;};
+window.brTogglePause=function(){paused=!paused;$('brPauseBtn').textContent=paused?'המשך':'השהיה';$('bpRun').classList.toggle('bp-paused',paused);if(paused)stopSound();else curSeg=null;};
 window.brBack=function(){const wasRunning=running;closeRun();stopSound();show('brPick');$('brOverlay').classList.add('br-open');if(wasRunning)track('נשימה: יציאה באמצע',{pattern:sel&&sel.id});};
 window.brOpen=function(){if(soundOn)ac();wakeOn();const hi=document.querySelector('#brCard img');if(hi&&!$('brHeadImg').src)$('brHeadImg').src=hi.src;show('brPick');$('brOverlay').classList.add('br-open');track('נשימה: פתיחה');};
 window.brClose=function(){closeRun();stopSound();wakeOff();$('brOverlay').classList.remove('br-open');};
