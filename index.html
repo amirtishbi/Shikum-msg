@@ -14250,8 +14250,8 @@ function ac(){
   return ctx;
 }
 function play(k,vol){if(!ctx||!bufs[k])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=bufs[k];g.gain.value=vol;
-  /* צלילי ההכנסה וההוצאה: מנמיכים בערך באוקטבה ומרככים את הגבוהים, כדי שלא יצרמו */
-  if(k==='bin'||k==='bout'){s.playbackRate.value=.55;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=.5;s.connect(lp);lp.connect(g);g.gain.value=vol*1.3;}
+  /* צלילי ההכנסה וההוצאה: קצת נמוכים ורכים יותר, אבל עדיין נשמעים גם ברמקול קטן של טלפון/מחשב נייד */
+  if(k==='bin'||k==='bout'){s.playbackRate.value=.75;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.5;s.connect(lp);lp.connect(g);g.gain.value=vol*2;}
   else s.connect(g);
   g.connect(ctx.destination);s.start();}
 function musicOn(){if(!ctx||pad)return;
