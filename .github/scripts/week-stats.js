@@ -1,5 +1,5 @@
-// מונה "ב-7 הימים האחרונים": שולף מ-Umami (דרך קישור השיתוף, בלי מפתח) כניסות לאתר התבניות
-// והעתקות (העתקה + שליחה בוואטסאפ + התחלת צפייה בסרטון), ושומר ל-stats.json.
+// מונה "בשבוע האחרון": 7 הימים האחרונים בלי שישי ושבת. שולף מ-Umami (דרך קישור השיתוף, בלי מפתח) כניסות לאתר התבניות
+// ושימושים (העתקה, וואטסאפ, צפייה בסרטון, נשימה, טופס 2361, מחשבונים, פתיחת מייל, בקשת סניף חסר), ושומר ל-stats.json.
 // האתר קורא את הקובץ מענף stats (כדי לא לגרום לבנייה מחדש של האתר ולרענון אוטומטי אצל הצוות).
 const fs = require('fs');
 const BASE = 'https://cloud.umami.is/analytics/eu/api';
@@ -22,19 +22,33 @@ const isCopy = name =>
   const sh = await (await fetch(`${BASE}/share/${SHARE_ID}`)).json();
   if (!sh.token || !sh.websiteId) throw new Error('share: ' + JSON.stringify(sh).slice(0, 200));
   const headers = { 'x-umami-share-token': sh.token, 'x-umami-share-context': '1', accept: 'application/json' };
-  const end = Date.now(), start = end - 7 * 864e5;
-  const get = async path => {
-    const r = await fetch(`${BASE}/websites/${sh.websiteId}/${path}&startAt=${start}&endAt=${end}`, { headers });
+  // 7 הימים האחרונים לפי לוח השנה בישראל (כולל היום), בלי שישי ושבת
+  const ilParts = ms => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  const ilMidnight = ms => { const p = ilParts(ms); const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second); return Date.UTC(+p.year, +p.month - 1, +p.day) - (asUtc - Math.floor(ms / 1000) * 1000); };
+  const now = Date.now();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const s0 = ilMidnight(ilMidnight(now) - i * 864e5 + 12 * 36e5); // חצות של היום ה-i אחורה (עמיד לשעון קיץ)
+    const wd = ilParts(s0 + 12 * 36e5).weekday;
+    if (wd === 'Fri' || wd === 'Sat') continue;
+    const e0 = i === 0 ? now : ilMidnight(s0 + 36 * 36e5) - 1;
+    days.push([s0, e0]);
+  }
+  const get = async (path, a, b) => {
+    const r = await fetch(`${BASE}/websites/${sh.websiteId}/${path}&startAt=${a}&endAt=${b}`, { headers });
     const t = await r.text();
     if (!r.ok) throw new Error(`${path} -> ${r.status} ${t.slice(0, 200)}`);
     return JSON.parse(t);
   };
-  const st = await get('stats?path=c.%2FShikum-msg');
-  const ev = await get('metrics?type=event&limit=2000');
   const v = x => (x && typeof x === 'object') ? Number(x.value) : Number(x);
-  const visits = v(st.visits);
-  const copies = ev.filter(e => isCopy(e.x)).reduce((s, e) => s + Number(e.y), 0);
+  let visits = 0, copies = 0;
+  for (const [a, b] of days) {
+    const st = await get('stats?path=c.%2FShikum-msg', a, b);
+    const ev = await get('metrics?type=event&limit=2000', a, b);
+    visits += v(st.visits);
+    copies += ev.filter(e => isCopy(e.x)).reduce((s, e) => s + Number(e.y), 0);
+  }
   if (!Number.isFinite(visits) || !Number.isFinite(copies)) throw new Error('bad numbers');
-  fs.writeFileSync(OUT, JSON.stringify({ visits, copies, days: 7, updated: new Date().toISOString() }, null, 1) + '\n');
+  fs.writeFileSync(OUT, JSON.stringify({ visits, copies, workdays: days.length, updated: new Date().toISOString() }, null, 1) + '\n');
   console.log({ visits, copies });
 })().catch(e => { console.error(e.message); process.exitCode = 1; });
