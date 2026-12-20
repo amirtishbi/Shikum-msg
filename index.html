@@ -14533,7 +14533,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(ru
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 })();
 </script>
-<!-- ===== מונה "ב-7 הימים האחרונים" בכותרת (מחשב בלבד). הנתונים: stats.json בענף stats,
+<!-- ===== מונה "ב-7 הימים האחרונים" בכותרת (מחשב, ובטלפון בשורה מתחת לכותרת). הנתונים: stats.json בענף stats,
      מתעדכן כל חצי שעה ע"י GitHub Action (week-stats.yml) מ-Umami. אם אין נתונים — המונה לא מוצג ===== -->
 <style>
 .live-stats{margin-inline:auto;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 16px;font-size:.92rem;white-space:nowrap}
@@ -14543,11 +14543,10 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(ru
 .live-stats .ls-sep{width:1px;height:16px;background:rgba(255,255,255,.3)}
 .live-stats .ls-dot{width:8px;height:8px;border-radius:50%;background:#7ee8a6;animation:lsPulse 2s infinite}
 @keyframes lsPulse{0%{box-shadow:0 0 0 0 rgba(126,232,166,.7)}70%{box-shadow:0 0 0 8px rgba(126,232,166,0)}100%{box-shadow:0 0 0 0 rgba(126,232,166,0)}}
-@media (max-width:600px){.live-stats{display:none!important}}
+@media (max-width:600px){.header-inner{flex-wrap:wrap}.live-stats{order:10;flex-basis:100%;justify-content:center;margin:8px 0 0;padding:5px 12px;gap:8px;font-size:.8rem;background:rgba(255,255,255,.08)}.live-stats .ls-lbl{font-size:.74rem}.live-stats .ls-num{font-size:1rem}}
 </style>
 <script>
 (function(){
-  if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) return;
   var URL = 'https://raw.githubusercontent.com/amirtishbi/shikum-msg/stats/stats.json';
   function countUp(el, to){
     var t0 = null;
