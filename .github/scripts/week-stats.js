@@ -10,7 +10,13 @@ const isCopy = name =>
   /^העתקה:/.test(name) ||
   (/^וואטסאפ:/.test(name) && !/הצטרפות|כבר בקבוצה/.test(name)) ||
   /^סרטון [^:]+: התחילו לצפות$/.test(name) ||
-  name === 'סרטון: איך זה נוצר';
+  name === 'סרטון: איך זה נוצר' ||
+  name === 'נשימה: התחלה' ||
+  name === 'טופס 2361: פתיחה' ||
+  /^כלי: (מחשבון|חישוב)/.test(name) ||
+  /^חישוב:/.test(name) ||
+  name === 'קישור למייל: פתיחת מייל' ||
+  name === 'בקשת סניף חסר';
 
 (async () => {
   const sh = await (await fetch(`${BASE}/share/${SHARE_ID}`)).json();
