@@ -14012,7 +14012,7 @@ window.closeTrumPrograms = function(){
   <button type="button" class="br-x" onclick="brClose()" aria-label="סגירה">✕</button>
   <section class="br-screen br-on" id="brPick">
     <div class="br-head"><img id="brHeadImg" alt=""><div><h2 class="br-title" id="brTitle">דקה לנשום</h2><p class="br-sub">בחרו תרגיל אחד, ונתחיל יחד</p></div></div>
-    <div class="br-legend" aria-hidden="true"><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 19 C 26 19 14 3 2 3"/></svg><b>עולה</b><span>מכניסים אוויר</span></div><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 11 L2 11"/></svg><b>ישר</b><span>עוצרים</span></div><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 3 C 26 3 14 19 2 19"/></svg><b>יורד</b><span>מוציאים אוויר</span></div></div>
+    <div class="br-legend" aria-hidden="true"><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 19 C 26 19 14 3 2 3"/></svg><b>עולה</b><span>מכניסים באף 👃</span></div><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 11 L2 11"/></svg><b>ישר</b><span>עוצרים</span></div><div class="br-lg"><svg viewBox="0 0 40 22"><path d="M38 3 C 26 3 14 19 2 19"/></svg><b>יורד</b><span>מוציאים בפה 👄</span></div></div>
     <div class="br-grid" id="brPatterns"></div>
     <div class="br-opts">
       <div><span class="br-opt-lbl">משך</span><div class="br-seg" id="brDur" style="display:inline-flex"><button type="button" data-m="1" class="br-sel">דקה</button><button type="button" data-m="2">2 דק'</button><button type="button" data-m="3">3 דק'</button></div></div>
@@ -14108,7 +14108,7 @@ body.dark-mode .br-lg path{stroke:#5eead4}
       <path id="bpAhead" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpPast" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle id="bpDotGlow" r="48" fill="#14b8a6" opacity=".45" filter="url(#bpGlowF)"/>
-      <circle id="bpDot" r="30" fill="#fff" stroke="#0f766e" stroke-width="7"/><circle id="bpDotCore" r="9" fill="#0f766e"/>
+      <circle id="bpDot" r="30" fill="#fff" stroke="#0f766e" stroke-width="7"/><circle id="bpDotCore" r="9" fill="#0f766e"/><text id="bpDotIcon" text-anchor="middle" dominant-baseline="central" font-size="28" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"></text>
     </svg>
     <div id="bpTags"></div>
   </div>
@@ -14119,15 +14119,16 @@ body.dark-mode .br-lg path{stroke:#5eead4}
 (function(){
 const PATTERNS=[
  {id:'sigh',name:'לחזור לעצמנו',when:'',bg:'#e3eef5',ink:'#4a7a99',dk:'#1d3240',
-  steps:[['in',2,'דרך האף'],['in2',1,'להכניס עוד טיפה'],['out',6,'לאט, דרך הפה']]},
+  steps:[['in',2,'לאט ובשקט'],['in2',1,'להכניס עוד טיפה'],['out',6,'לאט, עד הסוף']]},
  {id:'478',name:'הרגעה',when:'',bg:'#ebe8f3',ink:'#6f63a0',dk:'#29243d',
-  steps:[['in',4,'דרך האף, בשקט'],['hold',7,'מחזיקים את האוויר בפנים'],['out',8,'דרך הפה, לאט עד הסוף']]},
+  steps:[['in',4,'לאט ובשקט'],['hold',7,'מחזיקים את האוויר בפנים'],['out',8,'לאט, עד הסוף']]},
  {id:'box',name:'פוקוס',when:'',bg:'#f3ece0',ink:'#a07a3c',dk:'#3a2f1c',
-  steps:[['in',4,'דרך האף'],['hold',4,'האוויר נשאר בפנים'],['out',4,'דרך הפה'],['hold0',4,'בלי אוויר, בנחת']]},
+  steps:[['in',4,'לאט ובשקט'],['hold',4,'האוויר נשאר בפנים'],['out',4,'לאט ובנחת'],['hold0',4,'בלי אוויר, בנחת']]},
  {id:'coh',name:'להעלות אנרגיה',when:'',bg:'#e4efe8',ink:'#4f8a66',dk:'#1c3326',
   steps:[['in',5,'רך ואחיד'],['out',5,'רך ואחיד']]}
 ];
-const WORD={in:'מכניסים',in2:'עוד קצת',hold:'עוצרים',hold0:'עוצרים',out:'מוציאים'};
+const WORD={in:'מכניסים באף',in2:'עוד קצת',hold:'עוצרים',hold0:'עוצרים',out:'מוציאים בפה'};
+const DOT_ICON={in:'👃',in2:'👃',out:'👄'};
 const ARROW={in:' ↑',in2:' ↑',out:' ↓',hold:'',hold0:''};
 const LAND=[[0,'שבו בנוחות','כפות הרגליים על הרצפה'],[3.5,'מורידים את הכתפיים','משחררים את הלסת'],[7,'מתחילים','עקבו אחרי הנקודה']];
 const BACK=[[0,'נושמים רגיל','בלי לשלוט בנשימה'],[3,'מרגישים את הגוף','איך הוא עכשיו?'],[6,'אפשר לחזור ליום','לאט, בלי למהר'],[9,'ולחייך 🙂','כאילו ראינו מישהו שאנחנו ממש אוהבים']];
@@ -14191,7 +14192,7 @@ function draw(){
   $('bpAhead').setAttribute('d',a);$('bpAheadSh').setAttribute('d',a);
   $('bpAheadFill').setAttribute('d',a+' L'+sx(tEnd).toFixed(1)+' '+laneH+' L'+dotX.toFixed(1)+' '+laneH+'Z');
   $('bpPast').setAttribute('d',line(tBeg,t));
-  const yv=yAt(t),landing=t<LAND_D,dr=landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
+  const yv=yAt(t),landing=t<LAND_D,dr=landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));{const gi=segAt(t),ic=gi&&DOT_ICON[gi.k]||'',el=$('bpDotIcon');if(el.textContent!==ic)el.textContent=ic;el.setAttribute('x',dotX);el.setAttribute('y',sy(t)+1);el.setAttribute('font-size',(dr*1.05).toFixed(0));$('bpDotCore').style.display=ic?'none':'';}$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
   const g=segAt(t)||segs[segs.length-1];const into=t-g.s;
   /* כיתוב בתחילת כל קטע, איפה שהפעולה מתחילה: "מכניסים" מתחת לקו התחתון, השאר מעל הקו */
   let html='';
