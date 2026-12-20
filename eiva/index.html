@@ -108,7 +108,7 @@ dt{color:var(--soft);font-weight:600}dd{margin:0}
 <div class="frow" data-i="0"><b><i>1</i>למי מחפשים?</b><div class="chips" id="fPop"></div><button class="sum" data-i="0"></button></div>
 <div class="frow" data-i="1"><b><i>2</i>באיזה אזור?</b><div class="chips" id="fArea"></div><button class="sum" data-i="1"></button></div>
 <div class="frow" data-i="2"><b><i>3</i>מי פונה?</b><div class="chips" id="fKind"></div><button class="sum" data-i="2"></button></div>
-<div class="bar" id="bar"><label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label><button class="clear" id="clear" hidden>מתחילים מחדש</button><span class="count" id="count"></span></div>
+<div class="bar" id="bar"><label><input type="checkbox" id="showPend" checked> להציג גם תוכניות בבירור</label><button class="clear" id="clear" hidden>חיפוש חדש</button><span class="count" id="count"></span></div>
 </div>
 <div class="list" id="list"></div>
 <p style="color:var(--soft);font-size:14px;margin-top:16px" id="upd"></p>
@@ -204,7 +204,7 @@ function autoSkip(){const sp=$('showPend').checked,ok=p=>(sp||!p.pend)&&!p.close
   if(n>1)break;skip.add(step);if(step===1)area='';else kind='';step++;}}
 $('fPop').onclick=pick(0,v=>pop=v);$('fArea').onclick=pick(1,v=>area=v);$('fKind').onclick=pick(2,v=>kind=v);
 document.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{open=+b.dataset.i;draw()});
-$('clear').onclick=()=>{tr('איבה: מתחילים מחדש');kind=pop=area='';step=0;open=null;skip.clear();draw()};
+$('clear').onclick=()=>{tr('איבה: חיפוש חדש');kind=pop=area='';step=0;open=null;skip.clear();draw()};
 $('list').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const p=a.closest('.card')?.querySelector('h3')?.textContent||'';tr(a.classList.contains('ghost')?'איבה: דיווח על שינוי מעמוד העובדים':'איבה: קישור לאתר תוכנית',{program:p})});
 $('list').onchange=e=>{const c=e.target.closest('[data-id]');if(!c)return;if(c.checked)tr('איבה סימון: '+(P.find(p=>p.id===c.dataset.id)||{}).n);c.checked?sel.add(c.dataset.id):sel.delete(c.dataset.id);c.closest('.card').classList.toggle('sel',c.checked);msg()};
 
