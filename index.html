@@ -14109,6 +14109,7 @@ body.dark-mode .br-lg path{stroke:#5eead4}
       <path id="bpAhead" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpPast" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle id="bpDotGlow" r="48" fill="#14b8a6" opacity=".45" filter="url(#bpGlowF)"/>
+      <g id="bpAir" fill="#fff" stroke="#0f766e" stroke-width="2.5"><circle/><circle/><circle/><circle/><circle/></g>
       <circle id="bpDot" r="30" fill="#fff" stroke="#0f766e" stroke-width="7"/><circle id="bpDotCore" r="9" fill="#0f766e"/><image id="bpDotIcon" width="0" height="0" preserveAspectRatio="xMidYMid meet"/>
     </svg>
     <div id="bpTags"></div>
@@ -14195,7 +14196,18 @@ function draw(){
   $('bpAhead').setAttribute('d',a);$('bpAheadSh').setAttribute('d',a);
   $('bpAheadFill').setAttribute('d',a+' L'+sx(tEnd).toFixed(1)+' '+laneH+' L'+dotX.toFixed(1)+' '+laneH+'Z');
   $('bpPast').setAttribute('d',line(tBeg,t));
-  const yv=yAt(t),landing=t<LAND_D,dr=landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));{const gi=segAt(t),ic=gi&&DOT_ICON[gi.k]||'',el=$('bpDotIcon'),sz=ic?dr*(ic===BR_MOUTH?1.7:1.4):0;if(el.getAttribute('href')!==ic)el.setAttribute('href',ic);el.setAttribute('width',sz.toFixed(1));el.setAttribute('height',sz.toFixed(1));el.setAttribute('x',(dotX-sz/2).toFixed(1));el.setAttribute('y',(sy(t)-sz/2).toFixed(1));$('bpDotCore').style.display=ic?'none':'';}$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
+  const yv=yAt(t),landing=t<LAND_D,dr=landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',sy(t));});$('bpDot').setAttribute('r',dr.toFixed(1));{const gi=segAt(t),ic=gi&&DOT_ICON[gi.k]||'',el=$('bpDotIcon'),cy=sy(t),isIn=ic===BR_NOSE,isOut=ic===BR_MOUTH;
+  /* אנימציה: האף "מריח" (פועם קלות) ואוויר נכנס אליו מלמטה; הפה נושף ואוויר יוצא ממנו קדימה */
+  const air=$('bpAir').children;
+  for(let i=0;i<air.length;i++){const c=air[i];
+    if(!(isIn||isOut)||paused&&false){c.setAttribute('opacity',0);continue;}
+    const u=((t*(isIn?.85:.7))+i/air.length)%1,k=i-(air.length-1)/2,o=Math.sin(Math.PI*u)*.9;
+    let x,y,r;
+    if(isIn){const sd=i%2?1:-1,x0=dotX+sd*dr*(2.1+.25*(i>>1)),y0=cy+dr*(.55-.2*(i>>1)),x1=dotX+sd*dr*.45,y1=cy+dr*.2;x=x0+(x1-x0)*u;y=y0+(y1-y0)*u;r=dr*(.13-.06*u);}
+    else{const x0=dotX-dr*.85,y0=cy+k*dr*.12,x1=dotX-dr*2.9,y1=cy+k*dr*.55-dr*.25;x=x0+(x1-x0)*u;y=y0+(y1-y0)*u;r=dr*(.07+.13*u);}
+    c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1));c.setAttribute('r',r.toFixed(1));c.setAttribute('opacity',o.toFixed(2));}
+  const wob=isIn?1+.07*Math.sin(t*7):isOut?1+.05*Math.sin(t*5):1;
+  const sz=ic?dr*(isOut?1.7:1.4)*wob:0;if(el.getAttribute('href')!==ic)el.setAttribute('href',ic);el.setAttribute('width',sz.toFixed(1));el.setAttribute('height',sz.toFixed(1));el.setAttribute('x',(dotX-sz/2-(isOut?dr*.08*Math.sin(t*5):0)).toFixed(1));el.setAttribute('y',(cy-sz/2).toFixed(1));$('bpDotCore').style.display=ic?'none':'';}$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
   const g=segAt(t)||segs[segs.length-1];const into=t-g.s;
   /* כיתוב בתחילת כל קטע, איפה שהפעולה מתחילה: "מכניסים" מתחת לקו התחתון, השאר מעל הקו */
   let html='';
