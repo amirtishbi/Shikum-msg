@@ -35,6 +35,8 @@ async function probe(u) {
 
 function classify(r) {
   if (r.status >= 200 && r.status < 400) return 'ok';
+  /* govforms חוסם גלישה מחו"ל ומחזיר 404 גם כשהטופס תקין — אמיר בודק ידנית מהארץ */
+  if (/^https?:\/\/govforms\.gov\.il\//.test(r.u || '')) return 'unsure';
   if (r.status === 404 || r.status === 410) return 'broken';
   if (r.status === 0 && /ENOTFOUND|EAI_AGAIN_NOPE/.test(r.err || '')) return 'broken';
   return 'unsure'; /* 403/429/5xx/timeout — הרבה אתרי ממשלה חוסמים בוטים; לבדוק ידנית */
@@ -47,8 +49,8 @@ function classify(r) {
     while (queue.length) {
       const u = queue.shift();
       let r = await probe(u);
-      if (classify(r) !== 'ok') { await new Promise(s => setTimeout(s, 3000)); r = await probe(u); }
-      results.push({ u, ...r, kind: classify(r) });
+      if (classify({ u, ...r }) !== 'ok') { await new Promise(s => setTimeout(s, 3000)); r = await probe(u); }
+      results.push({ u, ...r, kind: classify({ u, ...r }) });
     }
   });
   await Promise.all(workers);
