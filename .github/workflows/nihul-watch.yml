@@ -1,0 +1,93 @@
+# התראה על כניסות לדף הניהול של טרום איבה (eiva/nihul.html) — לבקשת אמיר, 21.12.2026
+# ימים א-ה: בדיקה כל חצי שעה מ-07:00 עד 19:00 (שעון ישראל). אם היו כניסות חדשות — תגובה ב-Issue של היום,
+# ו-GitHub שולח אותה במייל לבעל המאגר. ב-20:00 נשלח סיכום של כל היום וה-Issue נסגר.
+# GitHub מפעיל ריצות מתוזמנות באיחור, לכן כל ריצה נשארת פתוחה ובודקת בעצמה כל חצי שעה (כמו מונה השבוע).
+name: מעקב כניסות לניהול טרום איבה
+on:
+  schedule:
+    - cron: '11 4-17 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: nihul-watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: בדיקה כל חצי שעה + סיכום ב-20:00
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          S=.github/scripts/nihul-watch.js
+          gh label create nihul-watch --color 0F6B6B --description "כניסות לדף הניהול של טרום איבה" 2>/dev/null || true
+          today() { TZ=Asia/Jerusalem date +%d.%m.%Y; }
+          issue_num() { gh issue list --label nihul-watch --state all --search "in:title $(today)" --json number,title -q ".[] | select(.title | contains(\"$(today)\")) | .number" | head -1; }
+          issue_state() { gh issue view "$1" --json state -q .state; }
+          last_count() { gh issue view "$1" --json body -q .body | grep -o 'COUNT=[0-9]*' | head -1 | cut -d= -f2; }
+          set_count() { gh issue edit "$1" --body "מעקב כניסות לדף הניהול של טרום איבה ביום $(today). כל תגובה כאן = כניסות חדשות. ב-20:00 יגיע סיכום.
+          <!-- COUNT=$2 -->"; }
+          check() {
+            out=$(node $S check) || return 0
+            n=$(echo "$out" | node -pe 'JSON.parse(require("fs").readFileSync(0)).views')
+            num=$(issue_num)
+            if [ -z "$num" ]; then
+              [ "$n" -gt 0 ] || return 0
+              gh issue create --title "כניסות לניהול טרום איבה — $(today)" --label nihul-watch --assignee "$OWNER" --body "מעקב כניסות לדף הניהול של טרום איבה ביום $(today). ב-20:00 יגיע סיכום.
+          <!-- COUNT=0 -->" >/dev/null
+              num=$(issue_num)
+            fi
+            [ "$(issue_state $num)" = OPEN ] || return 0
+            prev=$(last_count $num); prev=${prev:-0}
+            if [ "$n" -gt "$prev" ]; then
+              gh issue comment $num --body "👀 נכנסו לדף הניהול של טרום איבה: $((n-prev)) צפיות חדשות (עד $(TZ=Asia/Jerusalem date +%H:%M)). מתחילת היום: $n." >/dev/null
+              set_count $num $n
+            fi
+          }
+          summary() {
+            out=$(node $S summary) || out='{"views":0}'
+            body=$(echo "$out" | node -e '
+              const o=JSON.parse(require("fs").readFileSync(0));
+              let t="📋 סיכום היום — דף הניהול של טרום איבה\n\nצפיות: "+o.views+(o.visitors?"\nמבקרים שונים: "+o.visitors:"");
+              if(!o.views) t+="\n\nהיום אף אחד לא נכנס לדף.";
+              if(o.hours&&o.hours.length) t+="\n\nלפי שעה:\n"+o.hours.map(h=>"• "+h[0]+" — "+h[1]).join("\n");
+              if(o.cities&&o.cities.length) t+="\n\nלפי עיר:\n"+o.cities.map(c=>"• "+c[0]+" — "+c[1]).join("\n");
+              console.log(t);')
+            num=$(issue_num)
+            if [ -z "$num" ]; then
+              gh issue create --title "כניסות לניהול טרום איבה — $(today)" --label nihul-watch --assignee "$OWNER" --body "$body" >/dev/null
+              num=$(issue_num)
+            else
+              [ "$(issue_state $num)" = OPEN ] || return 0
+              gh issue comment $num --body "$body" >/dev/null
+            fi
+            gh issue close $num >/dev/null
+          }
+          end=$(( $(date +%s) + 345 * 60 ))
+          while true; do
+            day=$(TZ=Asia/Jerusalem date +%u); hour=$(TZ=Asia/Jerusalem date +%-H)
+            [ "$day" = 5 ] || [ "$day" = 6 ] && break
+            if [ "$hour" -ge 20 ]; then
+              num=$(issue_num)
+              if [ -z "$num" ] || [ "$(issue_state $num)" = OPEN ]; then summary; fi
+              break
+            fi
+            [ "$hour" -ge 7 ] && [ "$hour" -lt 19 ] && check
+            now=$(date +%s)
+            if [ "$hour" -ge 19 ]; then
+              # מחכים לשעה 20:00 לסיכום
+              wait=$(( $(TZ=Asia/Jerusalem date -d 'today 20:00' +%s) - now + 30 ))
+            else
+              wait=1800
+            fi
+            [ $(( now + wait )) -ge "$end" ] && break
+            sleep $wait
+          done
