@@ -8824,6 +8824,26 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     { kind: 'amounts', icon: '💰', name: 'סכומים ותאריכים', kw: 'סכומים סכום תקרה תקרות תעריפים תעריף כמה עולה החזר מקסימלי עדכון' },
     { kind: 'reminder', icon: '📅', name: 'תזכורת ליומן למשתקם', kw: 'תזכורת יומן אירוע חודשי קבלות להזכיר תאריך' }
   ];
+  /* תוכניות טרום שיקום בחיפוש — לפי שם התוכנית; לחיצה פותחת את הכלי עם החיפוש על התוכנית */
+  function srTrumName(p) { return String(p.name || '').replace(/"/g, '').trim(); }
+  function srTrumHits(q, words) {
+    var D = window.TRUM_DATA || [], seen = {}, out = [];
+    if (q.replace(/\s/g, '').length < 2) return out;
+    D.forEach(function (p) {
+      var nm = srTrumName(p), n = sNorm(nm), nl = sLoose(nm);
+      if (!nm || seen[n]) return;
+      var hit = n.includes(q) || words.every(function (w) { var ws = sStem(w); return n.includes(w) || (ws.length >= 3 && nl.includes(ws)); });
+      if (!hit) return;
+      seen[n] = 1; out.push({ name: nm, unsure: !!p.unsure, start: n.indexOf(q) === 0 });
+    });
+    out.sort(function (a, b) { return (a.unsure - b.unsure) || (b.start - a.start); });
+    return out.slice(0, 6);
+  }
+  function srOpenTrum(i) {
+    var h = (window._srTrumLast || [])[i]; if (!h) return;
+    srExitToHome();
+    setTimeout(function () { if (window.openTrumPrograms) window.openTrumPrograms(h.name); }, 60);
+  }
   function srOpenTool(kind) {
     var t = SEARCH_TOOLS.filter(function (x) { return x.kind === kind; })[0];
     srExitToHome();
@@ -8968,8 +8988,11 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     });
 
 
+    const trumHits = srTrumHits(q, words);
+    window._srTrumLast = trumHits;
+
     let html = '';
-    if (!matches.length && !toolHits.length) {
+    if (!matches.length && !toolHits.length && !trumHits.length) {
       html = '<div class="sr-none">'
         + '<div class="big">🤷</div>'
         + '<p class="sr-none-h">לא מצאנו כלום על "' + escHtml(rawq) + '"</p>'
@@ -8977,7 +9000,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         + '<button class="sr-none-btn" onclick="searchNoResultsWa()">✉️ כתבו לאמיר, זה לוקח 10 שניות</button>'
         + '</div>';
     } else {
-      html = '<div class="sr-meta">נמצאו ' + (matches.length + toolHits.length) + ' תוצאות</div>';
+      html = '<div class="sr-meta">נמצאו ' + (matches.length + toolHits.length + trumHits.length) + ' תוצאות</div>';
       /* כלי שהתאים בשם — ראשון; כלי שהתאים רק במילת מפתח — אחרי התוצאות החזקות (שם הודעה/לשונית) */
       const toolStrong = function (t) { const n = sNorm(t.name); return n.includes(q) || words.every(function (w) { return n.includes(w); }); };
       const toolHtml = function (t) {
@@ -8991,6 +9014,17 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
         + '</div>';
       };
       toolHits.filter(toolStrong).forEach(function (t) { html += toolHtml(t); });
+      trumHits.forEach(function (h, i) {
+        html += '<div class="sr-card sr-card-tool" style="--rc:#0F6B6B" onclick="srOpenTrum(' + i + ')">'
+          + '<div class="sr-head"><div class="sr-top">'
+            + '<span class="sr-dyn-ico">🧭</span>'
+            + '<span class="sr-title">' + escHtml(h.name) + '</span>'
+            + '<span class="sr-tag" style="background:#0F6B6B">תוכנית טרום שיקום</span>'
+            + '<span class="sr-acts"><button class="quick-btn sr-q sr-tool-open" title="פתיחת התוכנית" aria-label="פתיחת התוכנית" onclick="event.stopPropagation(); srOpenTrum(' + i + ')">פתח</button></span>'
+          + '</div>'
+          + (h.unsure ? '<div class="sr-dyn-note">לא ברור אם התוכנית עדיין קיימת</div>' : '')
+          + '</div></div>';
+      });
       const weakTools = toolHits.filter(function (t) { return !toolStrong(t); });
       let weakDone = !weakTools.length;
       let srPos = 0;
@@ -13708,17 +13742,17 @@ window._trumDisclaimer=function(){
     d.querySelector('.tm-disc-ok').onclick=()=>d.classList.remove('open'); }
   d.classList.add('open'); setTimeout(()=>{try{d.querySelector('.tm-disc-ok').focus();}catch(e){}},50);
 };
-window._trumMReset=function(){ sel.clear(); pop=area=q=''; step=0; open=null; skipArea=false; $x('txQ').value=''; draw(); msg(); };
+window._trumMReset=function(sq){ sel.clear(); pop=area=''; q=sq||''; step=0; open=null; skipArea=false; $x('txQ').value=q; draw(); msg(); };
 document.addEventListener('keydown',function(e){ if(e.key!=='Escape')return; const ov=$x('trumOverlay'); if(!ov||!ov.classList.contains('open'))return;
   const d=$x('tmDisc'); if(d&&d.classList.contains('open')){d.classList.remove('open');return;} window.closeTrumPrograms(); });
 draw(); msg();
 }
-fetch('trum/programs.json?'+Date.now()).then(r=>r.json()).then(d=>{ DATA=d.programs; trumInit();
+fetch('trum/programs.json?'+Date.now()).then(r=>r.json()).then(d=>{ DATA=d.programs; window.TRUM_DATA=DATA; trumInit();
   const ov=document.getElementById('trumOverlay'); if(ov&&ov.classList.contains('open')&&window._trumMReset) window._trumMReset();
 }).catch(()=>{ const l=document.getElementById('txList'); if(l){ l.hidden=false; l.innerHTML='<p class="tx-empty">לא הצלחתי לטעון את התוכניות. כדאי לרענן את העמוד.</p>'; } });
 
 // ===== פתיחה/סגירה של תצוגת תוכניות טרום שיקום + אנליטיקס =====
-window.openTrumPrograms = function(){
+window.openTrumPrograms = function(sq){
   var ov = document.getElementById('trumOverlay');
   if(!ov) return;
   ov.classList.add('open');
@@ -13726,7 +13760,7 @@ window.openTrumPrograms = function(){
   document.body.classList.add('trum-lock');
   try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('כלי: תוכניות טרום שיקום'); } catch (e) {}
   ov.scrollTop = 0;
-  if (window._trumMReset) window._trumMReset();
+  if (window._trumMReset) window._trumMReset(typeof sq === 'string' ? sq : '');
   if (window._trumDisclaimer) window._trumDisclaimer();
 };
 window.closeTrumPrograms = function(){
