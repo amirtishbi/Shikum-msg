@@ -3779,6 +3779,10 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-msg { white-space: pre-wrap; font-family: inherit; background: var(--x-pre); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.5; max-height: 52vh; overflow: auto; margin: 0; }
 .tx-main-btn { min-height: 48px; border: 0; border-radius: 12px; background: var(--x-teal); color: #fff !important; font-weight: 700; font-size: 17px; }
 .tx-main-btn:disabled { opacity: .45; cursor: default; }
+.tx-btns { display: flex; gap: 10px; }
+.tx-btns .tx-main-btn { flex: 1 1 0; min-width: 0; }
+.tx-wa-btn { background: #25D366; color: #fff !important; }
+.tx-wa-btn[hidden] { display: none; }
 .tx-report { min-height: 48px; border: 2px dashed var(--x-gold); border-radius: 12px; background: transparent; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--x-ink); }
 .tx-side hr { border: 0; border-top: 1px solid var(--x-line); margin: 4px 0; }
 .tx-mbar { display: none; }
@@ -13558,7 +13562,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
       <h2><i class="tx-st">3</i>ההודעה למבוטח</h2>
       <p class="tx-hint" id="txHint">מסמנים בכרטיסים "להוסיף להודעה למבוטח", וההודעה נבנית כאן. אחר כך מעתיקים ושולחים לו בווצאפ או במייל.</p>
       <pre class="tx-msg" id="txMsg" hidden></pre>
-      <button type="button" class="tx-main-btn" id="txCopy" disabled>העתקת ההודעה למבוטח</button>
+      <div class="tx-btns"><button type="button" class="tx-main-btn" id="txCopy" disabled>העתקת ההודעה למבוטח</button><button type="button" class="tx-main-btn tx-wa-btn" id="txWa" disabled hidden>וואטסאפ</button></div>
       <p class="tx-hint" id="txAfter" hidden>הועתק. עכשיו מדביקים בווצאפ או במייל למבוטח.</p>
       <hr>
       <p class="tx-hint">משהו השתנה? תוכנית שנסגרה, פרטים לא מדויקים או תוכנית חדשה?</p>
@@ -13655,7 +13659,9 @@ function line(p,n){
 function msg(){
   const L=[...sel].map(i=>DATA[i]);
   $x('txMsg').hidden=!L.length; $x('txHint').hidden=!!L.length; $x('txCopy').disabled=!L.length;
-  $x('txCopy').textContent=L.length>1?`העתקת ההודעה למבוטח (${L.length} תוכניות)`:'העתקת ההודעה למבוטח';
+  const mob=!(typeof isDesktopDevice==='function'&&isDesktopDevice());
+  $x('txWa').hidden=!mob; $x('txWa').disabled=!L.length;
+  $x('txCopy').textContent=mob?'העתקה':(L.length>1?`העתקת ההודעה למבוטח (${L.length} תוכניות)`:'העתקת ההודעה למבוטח');
   $x('txAfter').hidden=true;
   $x('txMbar').hidden=!L.length; $x('txMtxt').textContent=L.length===1?'נבחרה תוכנית אחת':'נבחרו '+L.length+' תוכניות';
   $x('txMsg').textContent=L.length?`שלום,\n${L.length===1?'ריכזתי עבורך תוכנית טרום שיקום שיכולה להתאים לך':'ריכזתי עבורך תוכניות טרום שיקום שיכולות להתאים לך'}:\n\n${L.map((p,k)=>line(p,k+1)).join('\n\n')}\n\nאם יש שאלות, אני כאן.`:'';
@@ -13678,8 +13684,15 @@ $x('txCopy').onclick=()=>{
   try{ if(L.length===1) umTrack('העתקה: תוכנית טרום שיקום', { program: clean(L[0].name).slice(0,120) });
        else umTrack('העתקה: כמה תוכניות טרום שיקום', { count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200) }); }catch(err){}
   const orig=btn.textContent;
-  const done=ok=>{ btn.textContent=ok?'הועתק ✓':'לא הועתק, סמנו את הטקסט והעתיקו'; if(ok)$x('txAfter').hidden=false; setTimeout(()=>{btn.textContent=orig;},1900); };
+  const done=ok=>{ btn.textContent=ok?'הועתק ✓':'לא הועתק, סמנו את הטקסט והעתיקו'; if(ok){$x('txAfter').hidden=false; trumGoHome();} setTimeout(()=>{btn.textContent=orig;},1900); };
   if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(()=>done(true)).catch(()=>fallbackCopy(text,done)); } else fallbackCopy(text,done);
+};
+function trumGoHome(sub){ if(typeof copyDoneGoHome==='function') copyDoneGoHome(null, sub||'תוכניות טרום שיקום'); setTimeout(()=>window.closeTrumPrograms(),750); }
+$x('txWa').onclick=()=>{
+  const text=$x('txMsg').textContent, L=[...sel].map(i=>DATA[i]); if(!L.length) return;
+  try{ umTrack(L.length===1?'וואטסאפ: תוכנית טרום שיקום':'וואטסאפ: כמה תוכניות טרום שיקום', L.length===1?{ program: clean(L[0].name).slice(0,120) }:{ count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200) }); }catch(err){}
+  if(typeof openWhatsAppSafely==='function') openWhatsAppSafely(text,false);
+  trumGoHome(typeof WA_PASTE_HINT!=='undefined'?WA_PASTE_HINT:'');
 };
 $x('txMgo').onclick=()=>document.querySelector('.tx-side').scrollIntoView({behavior:'smooth'});
 $x('txClose').onclick=()=>window.closeTrumPrograms();
