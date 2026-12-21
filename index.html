@@ -862,6 +862,9 @@ body.dark-mode .sr-ask { background: linear-gradient(160deg, #1c2638 0%, #141b28
   transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 .branch-pill:hover { transform: translateY(-1px); }
+/* שורת סניפי המשנה בכרטיס */
+.branch-picker.branch-sub { margin: 10px 16px 0; padding: 10px 12px; border-radius: 14px; background: rgba(230, 185, 77, 0.16); border: 1.5px solid #e6b94d; }
+.branch-picker.branch-sub[hidden] { display: none; }
 /* כפתור "סניף אחר" — נבדל במסגרת מקווקוות */
 .branch-pill-add { border-style: dashed; opacity: 0.85; }
 .branch-pill-add:hover { background: var(--navy); color: #fff; opacity: 1; }
@@ -2345,6 +2348,7 @@ body.sheet-open { overflow: hidden; }
     opacity: 1; pointer-events: auto;
     transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px))) scale(1);
   }
+  .branch-sub-open .radial-rays line { display: none; }
   /* הגרעין המרכזי: מתכווץ לקפסולה רכה וצרה כדי שהעיגולים יקבלו נשימה בכל הכיוונים */
   .tile-wrap.radial-open > .dashboard-tile {
     width: 172px;
@@ -2364,6 +2368,11 @@ body.sheet-open { overflow: hidden; }
   /* שישה מדריכים: כרטיס אמצעי צר, כדי שלא יסתיר את הכיתובים בצדדים */
   #mobileDashboardGrid > .tile-wrap[data-radial="guides"].radial-open > .dashboard-tile { width: 136px; min-width: 0; margin-inline: auto; justify-self: center; }
 }
+
+/* סניפי משנה בפרח: העלים הרגילים מוסתרים, ובמקומם הסניפים של הקבוצה */
+.branch-sub-open > .tile-petal:not(.petal-sub) { visibility: hidden; pointer-events: none !important; }
+.petal-sub { animation: petalSubIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes petalSubIn { from { scale: 0.4; opacity: 0; } to { scale: 1; opacity: 1; } }
 
 /* ===== סרגל ניווט תחתון קבוע (מובייל בלבד) ===== */
 .bottom-nav { display: none; }
@@ -5351,7 +5360,8 @@ body.dark-mode .ck-box{background:#fffaf0;}
       <button type="button" class="tile-petal" style="--i:2;--tile-color: var(--cat-admin);" onclick="radialBranch('rehovot',event)"><span class="petal-badge"><i class="petal-ico pi-pin" aria-hidden="true"></i></span><span class="petal-label">רחובות</span></button>
       <button type="button" class="tile-petal" style="--i:3;--tile-color: var(--cat-admin);" onclick="radialBranch('ks',event)"><span class="petal-badge"><i class="petal-ico pi-pin" aria-hidden="true"></i></span><span class="petal-label">כפר סבא</span></button>
       <button type="button" class="tile-petal" style="--i:4;--tile-color: var(--cat-admin);" onclick="radialBranch('jerusalem',event)"><span class="petal-badge"><i class="petal-ico pi-pin" aria-hidden="true"></i></span><span class="petal-label">ירושלים</span></button>
-      <button type="button" class="tile-petal petal-add" style="--i:5;--tile-color: var(--cat-admin);" onclick="requestBranch(event)"><span class="petal-badge"><i class="petal-ico pi-plus" aria-hidden="true"></i></span><span class="petal-label">סניף אחר</span></button>
+      <button type="button" class="tile-petal" style="--i:5;--tile-color: var(--cat-admin);" onclick="radialBranchGroup('tveria',event)"><span class="petal-badge"><i class="petal-ico pi-pin" aria-hidden="true"></i></span><span class="petal-label">טבריה ▾</span></button>
+      <button type="button" class="tile-petal petal-add" style="--i:6;--tile-color: var(--cat-admin);" onclick="requestBranch(event)"><span class="petal-badge"><i class="petal-ico pi-plus" aria-hidden="true"></i></span><span class="petal-label">סניף אחר</span></button>
     </div>
   </div>
   <div class="tile-wrap" data-radial="guides">
@@ -8058,7 +8068,14 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
           <button type="button" class="branch-pill" data-branch="rehovot" onclick="selectBranch('rehovot', this)">רחובות</button>
           <button type="button" class="branch-pill" data-branch="ks" onclick="selectBranch('ks', this)">כפר סבא</button>
           <button type="button" class="branch-pill" data-branch="jerusalem" onclick="selectBranch('jerusalem', this)">ירושלים</button>
+          <button type="button" class="branch-pill" data-branch-group="tveria" onclick="openBranchGroup('tveria', this)">טבריה ▾</button>
           <button type="button" class="branch-pill branch-pill-add" onclick="requestBranch(event)">➕ סניף אחר</button>
+        </div>
+        <div class="branch-picker branch-sub" data-group="tveria" onclick="event.stopPropagation()" hidden>
+          <span class="branch-picker-label">לאיזה סניף?</span>
+          <button type="button" class="branch-pill" data-branch="tveria" onclick="selectBranch('tveria', this)">טבריה</button>
+          <button type="button" class="branch-pill" data-branch="tzfat" onclick="selectBranch('tzfat', this)">צפת</button>
+          <button type="button" class="branch-pill" data-branch="kshmona" onclick="selectBranch('kshmona', this)">קריית שמונה</button>
         </div>
         <div class="card-body" id="msg12"></div>
         <div class="card-footer">
@@ -8322,6 +8339,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   /* הודעה בניסיון (data-no-send על ה-.card): חוסמים העתקה/וואטסאפ/מייל מכל מקום — כפתורים, חיפוש */
   function blockNoSend(id) {
     const card = document.getElementById(id)?.closest('.card');
+    if (card && card.hasAttribute('data-branch-pending')) { showToast('קודם בוחרים לאיזה סניף 📍', true); return true; }
     if (!card || !card.hasAttribute('data-no-send')) return false;
     showToast('הודעה בשלב ניסיון: אפשר רק להגיב עליה לאמיר', true);
     return true;
@@ -8592,7 +8610,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     msgFamilyReceipts: 'קבלה קבלות החזר החזרים מצפן זכויות וידאו העלאה חשבונית הגשה',
     msgEivaCenters:    'ספורט בריכה קהילה מתחם מתחמים נפש גוף רוח חוגים כושר',
     msg7:              'טיפול טיפולים אלטרנטיבי החזר קבלה רפורמה נפש אחת',
-    msg12:             'סניף הגעה הגעות כתובת חניה נסיעה רמת גן כפר סבא רמלה רחובות ירושלים',
+    msg12:             'סניף הגעה הגעות כתובת חניה נסיעה רמת גן כפר סבא רמלה רחובות ירושלים טבריה צפת קריית קרית שמונה',
     msg15:             'ויתור סודיות וסר טופס הפניה',
     msgTutoring:       'שיעורי עזר שיעור עזר מורה פרטי מרכז תמיכה ספק בל 395 בל 394 394 395 החזר קבלה מרוכזת סטודנט לימודים השלמת חומר',
     msgLaptop:         'מחשב מחשב נייד לפטופ לפטופים אייפד טאבלט ציוד מכשיר מכשירים טופס 267 החזר רכישה סטודנטים הכשרה מקצועית',
@@ -9438,7 +9456,7 @@ function dashboardTileClick(filterId, tileEl) {
         const t = card ? card.querySelector('.card-toggle-title') : null;
         if (t) name = t.textContent.trim();
         // אם יש בורר בחירה בכרטיס (סניף/מכשיר) — מצרפים את הבחירה הפעילה, כדי שהדוחות ידעו איזו גרסה נשלחה
-        const activePill = card ? card.querySelector('.branch-pill.active') : null;
+        const activePill = card ? (card.querySelector('.branch-sub .branch-pill.active') || card.querySelector('.branch-pill.active')) : null;
         if (activePill) name += ' – ' + activePill.textContent.trim();
       }
       if (!name) name = String(id);
@@ -10686,6 +10704,49 @@ function dashboardTileClick(filterId, tileEl) {
     var petal = ev && ev.target && ev.target.closest ? ev.target.closest('.tile-petal') : null;
     if (typeof showMeetBubble === 'function') showMeetBubble(key, petal);
   }
+  /* עלה של סניף עם סניפי משנה — העלים מתחלפים בסניפים שלו + חזרה (מחשב וטלפון) */
+  function branchSubClose(root) {
+    (root || document).querySelectorAll('.petal-sub').forEach(function (p) { p.remove(); });
+    document.querySelectorAll('.branch-sub-open').forEach(function (b) { 
+      if (root && !root.contains(b)) return;
+      b.classList.remove('branch-sub-open');
+      if (b._coreLbl) { b._coreLbl.el.innerHTML = b._coreLbl.html; b._coreLbl = null; } /* מרכז הפרח חוזר לכיתוב הרגיל */
+    });
+  }
+  function radialBranchGroup(key, ev) {
+    if (ev) ev.stopPropagation();
+    var petal = ev && ev.target && ev.target.closest ? ev.target.closest('.tile-petal') : null;
+    var box = petal ? petal.parentNode : null;
+    if (!box || !BRANCH_GROUPS[key]) return;
+    if (typeof hapticTap === 'function') hapticTap();
+    if (typeof showMeetBubble === 'function') showMeetBubble(key, null); /* סוגר עיגול "תאריך פגישה" של סניף קודם */
+    branchSubClose(box);
+    /* אותו רדיוס כמו העלים הקיימים: --px/--py במחשב, --mx/--my בטלפון */
+    var mob = !!petal.style.getPropertyValue('--mx'), vx = mob ? '--mx' : '--px', vy = mob ? '--my' : '--py';
+    var R = Math.hypot(parseFloat(petal.style.getPropertyValue(vx)), parseFloat(petal.style.getPropertyValue(vy)));
+    var items = BRANCH_GROUPS[key].concat('back'), at = [-90, 0, 180, 90]; /* למעלה, ימין, שמאל, וחזרה למטה */
+    items.forEach(function (k, i) {
+      var b = petal.cloneNode(true), a = at[i] * Math.PI / 180, back = k === 'back';
+      b.classList.add('petal-sub'); if (back) b.classList.add('petal-add');
+      b.removeAttribute('onclick');
+      b.style.setProperty(vx, (Math.cos(a) * R).toFixed(1) + 'px');
+      b.style.setProperty(vy, (Math.sin(a) * R).toFixed(1) + 'px');
+      b.style.animationDelay = (i * 45) + 'ms';
+      b.querySelector('.petal-label').textContent = back ? 'חזרה' : BRANCHES[k].city;
+      if (back) b.querySelector('.petal-badge').textContent = '↩';
+      b.addEventListener('click', function (e) {
+        if (!back) { radialBranch(k, e); return; }
+        e.stopPropagation();
+        if (typeof showMeetBubble === 'function') showMeetBubble(key, null);
+        branchSubClose(box);
+      });
+      box.appendChild(b);
+    });
+    box.classList.add('branch-sub-open');
+    /* מרכז הפרח: "טבריה - סניפים" */
+    var core = mob ? box.querySelector('.m-core-lbl') : box.parentNode.querySelector('.dashboard-tile-label');
+    if (core) { box._coreLbl = { el: core, html: core.innerHTML }; core.textContent = BRANCHES[key].city + ' - סניפים'; }
+  }
   /* עלה ב"מדריכים" — מעבר להודעה במקומה הקבוע (המדריכים נשארים גם בקטגוריות שלהם) */
   function radialGuide(bodyId, ev) {
     if (ev) ev.stopPropagation();
@@ -10785,6 +10846,7 @@ function dashboardTileClick(filterId, tileEl) {
         if (moveHandler) { document.removeEventListener('mousemove', moveHandler); document.removeEventListener('mousedown', moveHandler, true); document.removeEventListener('keydown', moveHandler); moveHandler = null; }
         if (scrollHandler) { window.removeEventListener('scroll', scrollHandler); scrollHandler = null; }
         wrap.classList.remove('radial-open');
+        branchSubClose(wrap);
         if (!anyOpen()) document.body.classList.remove('radial-active');
       }
       wrap._radialClose = close;
@@ -10857,6 +10919,7 @@ function dashboardTileClick(filterId, tileEl) {
     var core = el.querySelector('.m-flower-core');
     var tile = wrap.querySelector('.dashboard-tile');
     stage.querySelectorAll('.tile-petal').forEach(function (p) { p.remove(); });
+    stage.classList.remove('branch-sub-open');
     var color = tile ? getComputedStyle(tile).getPropertyValue('--tile-color') : '';
     el.style.setProperty('--tile-color', color || 'var(--navy)');
     var icon = tile ? (tile.querySelector('.dashboard-tile-icon') || {}).textContent : '';
@@ -11282,8 +11345,16 @@ https://amirtishbi.github.io/madrichim/nechim/
     ks: { city: 'כפר סבא', dir: `📍 רחוב ויצמן 39, כפר סבא.
 קומה 1, יש להציג למאבטחים ת.ז ולציין שהגעתם לעו"ס שיקום.` },
     jerusalem: { city: 'ירושלים', dir: `📍 רחוב בן שטח 4, ירושלים.
-קומה 1.` }
+קומה 1.` },
+    tveria: { city: 'טבריה', dir: `📍 רחוב הגלבוע 1, טבריה. יש להגיד לשומר שהוזמנתם לפקיד שיקום.
+לעלות לקומה 1 ולעקוב אחר השילוט.` },
+    tzfat: { city: 'צפת', dir: `📍 רחוב הפלמ"ח 100, צפת. יש להגיד לשומר שהוזמנתם לפקיד שיקום.
+לאחר הכניסה לסניף יש לפנות ימינה לשיקום.` },
+    kshmona: { city: 'קריית שמונה', dir: `📍 כיכר צה"ל 1, קריית שמונה. יש להגיד לשומר שהוזמנתם לפקיד שיקום.` }
   };
+  /* סניף עם סניפי משנה: לחיצה עליו לא מעתיקה, אלא פותחת בחירה בין הסניפים שלו.
+     להוספת סניף משנה: מוסיפים אותו ל-BRANCHES ולרשימה כאן, וכפתור ב-branch-sub שבכרטיס */
+  const BRANCH_GROUPS = { tveria: ['tveria', 'tzfat', 'kshmona'] };
   const HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   function branchMsg(key, date, time) {
     var b = BRANCHES[key]; if (!b) return '';
@@ -11312,16 +11383,32 @@ https://amirtishbi.github.io/madrichim/nechim/
       if (typeof hapticTap === 'function') hapticTap();
       /* מעקב Umami לפי עיר — העתקה מהפרח */
       try {
-        var BRANCH_CITY_NAMES = { ks: 'כפר סבא', rg: 'רמת גן', ramla: 'רמלה', rehovot: 'רחובות', jerusalem: 'ירושלים' };
-        var cityName = BRANCH_CITY_NAMES[key] || key;
+        var cityName = BRANCHES[key] ? BRANCHES[key].city : key;
         if (window.umami && typeof window.umami.track === 'function') window.umami.track(('העתקה: הגעה לסניף – ' + cityName).slice(0, 50));
       } catch (e) {}
     })();
   }
 
+  /* סניף עם סניפי משנה בכרטיס — פותח שורת בחירה; עד שבוחרים אין הודעה להעתקה/שליחה */
+  function openBranchGroup(key, btn) {
+    const body = document.getElementById('msg12'), card = body && body.closest('.card');
+    const sub = card && card.querySelector('.branch-sub[data-group="' + key + '"]');
+    if (!sub) return;
+    btn.closest('.branch-picker').querySelectorAll('.branch-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    sub.querySelectorAll('.branch-pill').forEach(function (b) { b.classList.remove('active'); });
+    sub.hidden = false;
+    card.setAttribute('data-branch-pending', '');
+    body.textContent = 'בחרו סניף: ' + BRANCH_GROUPS[key].map(function (k) { return BRANCHES[k].city; }).join(', ');
+  }
+
   function selectBranch(key, btn) {
     const body = document.getElementById('msg12');
     if (!body || !BRANCH_DIRECTIONS[key]) return;
+    const bCard = body.closest('.card');
+    bCard.removeAttribute('data-branch-pending');
+    if (!btn.closest('.branch-sub')) bCard.querySelectorAll('.branch-sub').forEach(function (s) {
+      s.hidden = true; s.querySelectorAll('.branch-pill').forEach(function (b) { b.classList.remove('active'); });
+    });
     body.textContent = BRANCH_DIRECTIONS[key];
     const picker = btn.closest('.branch-picker');
     if (picker) picker.querySelectorAll('.branch-pill').forEach(function (b) { b.classList.toggle('active', b === btn); });
