@@ -2,7 +2,7 @@
 name: מונה כניסות והעתקות
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7,22,37,52 * * * *'  # GitHub מעכב לפעמים ריצות מתוזמנות, אז יותר ניסיונות
   workflow_dispatch:
 permissions:
   contents: write

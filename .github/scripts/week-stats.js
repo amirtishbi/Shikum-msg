@@ -45,7 +45,7 @@ const isCopy = name =>
   for (const [a, b] of days) {
     const st = await get('stats?path=c.%2FShikum-msg', a, b);
     const ev = await get('metrics?type=event&limit=2000', a, b);
-    visits += v(st.visits);
+    visits += v(st.pageviews); // "כניסות" = צפיות בדפים (views), לפי בקשת אמיר
     copies += ev.filter(e => isCopy(e.x)).reduce((s, e) => s + Number(e.y), 0);
   }
   if (!Number.isFinite(visits) || !Number.isFinite(copies)) throw new Error('bad numbers');
