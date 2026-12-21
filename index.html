@@ -3757,6 +3757,9 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-how { background:#EEF4F2; color:#12343B; border-radius:8px; padding:6px 10px; }
 .tx-card { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; overflow: hidden; }
 .tx-card.sel { border-color: var(--x-teal); box-shadow: 0 0 0 2px var(--x-teal); }
+.tx-card.unsure { border: 2px dashed #C9962E; }
+.tx-unsure { display: flex; gap: 8px; align-items: start; background: #FBEBC9; color: #6B4A0B; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.tx-unsure b { font-weight: 800; }
 .tx-body { padding: 16px 18px 14px; display: grid; gap: 10px; }
 .tx-head { display: flex; gap: 12px; align-items: start; justify-content: space-between; }
 .tx-head h3 { font-size: 23px; font-weight: 700; margin: 0; line-height: 1.2; }
@@ -13617,8 +13620,8 @@ function qfit(p,i){ const s=q.trim().toLowerCase(); if(!s) return true;
 
 function cardHtml(p,i){
   const site=p.url?`<dt>אתר</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url.replace(/^https?:\/\//,'').split('/')[0])}</a></dd>`:'';
-  return `<article class="tx-card${sel.has(i)?' sel':''}">
-<div class="tx-body"><div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
+  return `<article class="tx-card${sel.has(i)?' sel':''}${p.unsure?' unsure':''}">
+<div class="tx-body">${p.unsure?'<p class="tx-unsure"><span aria-hidden="true">⚠️</span><span><b>לא ברור אם התוכנית עדיין קיימת.</b> כדאי לבדוק מולה לפני ששולחים למבוטח.</span></p>':''}<div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
 <dl>${p.population?`<dt>למי</dt><dd>${esc(p.population)}</dd>`:''}${p.goal?`<dt>מטרה</dt><dd>${esc(p.goal)}</dd>`:''}${p.duration?`<dt>משך</dt><dd>${esc(p.duration)}</dd>`:''}${p.location?`<dt>איפה</dt><dd>${esc(p.location)}</dd>`:''}${p.how?`<dt>איך פונים</dt><dd class="tx-how">${esc(p.how)}</dd>`:''}${site}</dl></div>
 <div class="tx-acts"><label class="tx-pick"><input type="checkbox" data-i="${i}" ${sel.has(i)?'checked':''}> להוסיף להודעה למבוטח</label><a class="tx-ghost" href="trum/nihul.html#${esc(p.id)}" target="_blank" rel="noopener">דיווח על שינוי</a></div>
 </article>`;
@@ -13626,7 +13629,7 @@ function cardHtml(p,i){
 
 function draw(){
   const searching=!!q.trim();
-  const L=DATA.map((p,i)=>({p,i})).filter(o=>searching?qfit(o.p,o.i):fit(o.p,o.i));
+  const L=DATA.map((p,i)=>({p,i})).filter(o=>searching?qfit(o.p,o.i):fit(o.p,o.i)).sort((a,b)=>(a.p.unsure?1:0)-(b.p.unsure?1:0));
   const chip=(v,label,n,cur,dot)=>`<button type="button" class="tx-chip${n||v===cur?'':' zero'}" data-v="${esc(v)}" aria-pressed="${v===cur}">${dot?`<span class="dot" style="background:${dot}"></span>`:''}${esc(label)}<small>${n}</small></button>`;
   const cnt=o=>DATA.filter((p,i)=>fit(p,i,o)).length;
   $x('txPop').innerHTML=chip('','הכול',cnt({pop:''}),pop)+CATS.map(c=>chip(c,c,cnt({pop:c}),pop,GCOL[c])).join('');

@@ -215,7 +215,8 @@
     "גיל 18–44"
    ],
    "url": "",
-   "id": "p15"
+   "id": "p15",
+   "unsure": true
   },
   {
    "category": "עיוורים",
@@ -328,7 +329,8 @@
     "גיל 21+"
    ],
    "url": "",
-   "id": "p23"
+   "id": "p23",
+   "unsure": true
   },
   {
    "category": "הכנה לעיסוק ייחודי כטרום שיקום",
@@ -343,7 +345,8 @@
    ],
    "tags": [],
    "url": "https://www.techjump.co.il/",
-   "id": "p24"
+   "id": "p24",
+   "unsure": true
   },
   {
    "category": "הכנה לעיסוק ייחודי כטרום שיקום",
@@ -358,7 +361,8 @@
    ],
    "tags": [],
    "url": "https://callyachol.co.il/",
-   "id": "p25"
+   "id": "p25",
+   "unsure": true
   },
   {
    "category": "הכנה לעבודה",
@@ -404,7 +408,8 @@
    ],
    "tags": [],
    "url": "https://allgood.org.il/",
-   "id": "p28"
+   "id": "p28",
+   "unsure": true
   },
   {
    "category": "יוצאות ממעגל הזנות",
