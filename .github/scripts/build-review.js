@@ -19,6 +19,7 @@ const [src = 'index.html', out = 'bdika-data.json'] = process.argv.slice(2);
     return [...document.querySelectorAll('section.category .card')].map(c => {
       const body = c.querySelector('.card-body[id]') || c.querySelector('.refund-preview-text[id]');
       if (!body) return null;
+      if (body.id === 'msg12') return null; /* הוראות הגעה: שמות הסניפים והכתובות לא מוצגים בדף הבדיקות (לבקשת אמיר) */
       const t = c.querySelector('.card-toggle-title');
       const panel = [...function* () { for (let e = c; e; e = e.parentElement) yield e.id; }()].find(id => P[id]);
       const boxes = [...c.querySelectorAll('input[type=checkbox]')];
