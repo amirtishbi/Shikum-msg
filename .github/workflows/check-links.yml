@@ -23,8 +23,9 @@ jobs:
           set +e
           node .github/scripts/check-links.js index.html link-report.md
           echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat link-report.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: פתיחת Issue אם יש קישורים שבורים
-        if: steps.run.outputs.code == '2'
+        if: steps.run.outputs.code == '2' && github.event_name == 'schedule'   # בהרצה ידנית רואים את הדוח בלי לפתוח Issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

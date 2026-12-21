@@ -23,7 +23,7 @@ const [src = 'index.html', out = 'bdika-data.json'] = process.argv.slice(2);
       const panel = [...function* () { for (let e = c; e; e = e.parentElement) yield e.id; }()].find(id => P[id]);
       const boxes = [...c.querySelectorAll('input[type=checkbox]')];
       boxes.forEach(x => { if (!x.checked) x.click(); });
-      const pills = [...c.querySelectorAll('.branch-pill:not(.branch-pill-add)')];
+      const pills = [...c.querySelectorAll('.branch-pill:not(.branch-pill-add):not([data-branch-group])')];
       const texts = [];
       if (pills.length) pills.forEach(p => { p.click(); texts.push({ n: p.textContent.trim(), t: clean(body.textContent) }); });
       else texts.push({ n: '', t: clean(body.textContent) });

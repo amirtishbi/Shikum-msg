@@ -4,12 +4,14 @@
 const fs = require('fs');
 
 const FILE = process.argv[2] || 'index.html';
+/* קישורי התוכניות (טרום שיקום / איבה) נמצאים בקבצים נפרדים, ונבדקים יחד עם האתר */
+const EXTRA = ['trum/programs.json', 'eiva/programs.json'];
 const REPORT = process.argv[3] || 'link-report.md';
 const SKIP = [/umami\.is/, /fonts\.(googleapis|gstatic)\.com/, /cdn(js)?\./, /jsdelivr/, /unpkg/, /^https?:\/\/wa\.me/,
   /api\.whatsapp\.com/, /schemas?\./, /w3\.org/, /example\.com/, /localhost/,
   /^http:\/\/x\//, /calendar\.google\.com/, /\$\{/];
 
-const html = fs.readFileSync(FILE, 'utf8');
+const html = [FILE, ...EXTRA].filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const raw = html.match(/https?:\/\/[^\s"'<>`\\)\]]+/g) || [];
 const urls = [...new Set(raw.map(u => u.replace(/[.,;:!?»”]+$/, '').replace(/&amp;/g, '&')))]
   .filter(u => !SKIP.some(r => r.test(u)))
