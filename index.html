@@ -14665,7 +14665,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(ru
     requestAnimationFrame(step);
   }
   function load(){
-    fetch(URL + '?t=' + Math.floor(Date.now() / 300000)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    fetch(URL + '?t=' + Math.floor(Date.now() / 60000)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (!d || !(d.visits > 0)) return;
       var box = document.getElementById('liveStats'); if (!box) return;
       var first = box.hidden; box.hidden = false;
@@ -14675,7 +14675,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(ru
     }).catch(function(){});
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
-  setInterval(load, 30 * 60 * 1000);
+  setInterval(load, 15 * 60 * 1000);
 })();
 </script>
 </body>
