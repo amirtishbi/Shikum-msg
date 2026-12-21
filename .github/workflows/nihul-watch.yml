@@ -30,7 +30,7 @@ jobs:
           S=.github/scripts/nihul-watch.js
           gh label create nihul-watch --color 0F6B6B --description "כניסות לדף הניהול של טרום איבה" 2>/dev/null || true
           today() { TZ=Asia/Jerusalem date +%d.%m.%Y; }
-          issue_num() { gh issue list --label nihul-watch --state all --search "in:title $(today)" --json number,title -q ".[] | select(.title | contains(\"$(today)\")) | .number" | head -1; }
+          issue_num() { gh issue list --label nihul-watch --state all --limit 20 --json number,title -q ".[] | select(.title | contains(\"$(today)\")) | .number" | head -1; }
           issue_state() { gh issue view "$1" --json state -q .state; }
           last_count() { gh issue view "$1" --json body -q .body | grep -o 'COUNT=[0-9]*' | head -1 | cut -d= -f2; }
           set_count() { gh issue edit "$1" --body "מעקב כניסות לדף הניהול של טרום איבה ביום $(today). כל תגובה כאן = כניסות חדשות. ב-20:00 יגיע סיכום.
