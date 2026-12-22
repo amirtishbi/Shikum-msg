@@ -2117,10 +2117,10 @@ body.sheet-open { overflow: hidden; }
   .mobile-dashboard-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    max-width: 880px;
-    margin: 30px auto 34px;
-    padding: 22px 24px 26px;
+    gap: 14px;
+    max-width: 940px;
+    margin: 18px auto 14px;
+    padding: 16px 18px;
     background: color-mix(in srgb, var(--paper-card) 55%, transparent);
     border: 3px solid var(--navy);
     border-radius: 18px;
@@ -2145,24 +2145,6 @@ body.sheet-open { overflow: hidden; }
   }
   /* כפתור חזרה בולט לבחירת קטגוריה — מופיע בשורת הסינון כשנמצאים בתוך קטגוריה */
 
-.mobile-home-title {
-    grid-column: 1 / -1;
-    text-align: center;
-    font-family: 'Heebo', sans-serif;
-    font-size: 1.72rem;
-    font-weight: 700;
-    color: var(--navy);
-    padding: 6px 0 2px;
-  }
-  .mobile-home-title::after {
-    content: '';
-    display: block;
-    width: 64px;
-    height: 3px;
-    background: var(--stamp-red);
-    border-radius: 2px;
-    margin: 9px auto 0;
-  }
   .mobile-dashboard-grid .dashboard-tile { min-height: 158px; cursor: pointer; border-width: 3px; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease; }
   .mobile-dashboard-grid .dashboard-tile:hover {
     transform: translateY(-4px) scale(1.02);
@@ -2514,7 +2496,6 @@ body.sheet-open { overflow: hidden; }
     will-change: opacity, transform;
   }
   .mobile-dashboard-grid.mobile-sub-grid.open { animation: none; }
-  .mobile-sub-grid.open .mobile-home-title,
   .mobile-sub-grid.open .dashboard-tile,
   .mobile-sub-grid.open .sub-grid-back {
     animation: cardEnterSoft 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -2558,25 +2539,7 @@ body.sheet-open { overflow: hidden; }
   .search-inner { max-width: none; width: 100%; padding: 11px 15px; border-radius: 14px; border-width: 2px; }
   .search-inner .search-input { font-size: 1rem; }
   .search-icon { width: 19px; height: 19px; }
-  /* הדגשת מסך הבית: כותרת + אריחים גדולים ובולטים יותר */
-  .mobile-home-title {
-    grid-column: 1 / -1;
-    text-align: center;
-    font-family: 'Heebo', sans-serif;
-    font-size: 1.22rem;
-    font-weight: 700;
-    color: var(--navy);
-    padding: 4px 0 2px;
-  }
-  .mobile-home-title::after {
-    content: '';
-    display: block;
-    width: 56px;
-    height: 3px;
-    background: var(--stamp-red);
-    border-radius: 2px;
-    margin: 7px auto 0;
-  }
+  /* הדגשת מסך הבית: אריחים גדולים ובולטים יותר */
   .dashboard-tile { min-height: 112px; }
   .dashboard-tile-icon { width: 54px; height: 54px; font-size: 1.7rem; }
   .dashboard-tile-label { font-size: 0.88rem; }
@@ -4407,9 +4370,12 @@ body.m-flower-open { overflow: hidden; }
 
 /* מחשב: גם כאן כל האריחים באותו גובה (שם בשתי שורות לא מגדיל אריח אחד) */
 @media (hover: hover) and (pointer: fine) and (min-width: 700px) {
-  #mobileDashboardGrid .dashboard-tile-label { min-height: 2.6em; display: flex; align-items: center; justify-content: center; text-align: center; }
+  #mobileDashboardGrid .dashboard-tile-label { min-height: 1.4em; display: flex; align-items: center; justify-content: center; text-align: center; }
   #mobileDashboardGrid > .tile-wrap { align-items: stretch; }
   #mobileDashboardGrid > .tile-wrap > .dashboard-tile { height: 100%; }
+  /* האריחים ממלאים את המקום: תמונה גדולה יותר, ובלי שוליים ריקים בתחתית מסך הבית */
+  #mobileDashboardGrid .tile-wrap:not(.radial-open) .dashboard-tile-icon.has-img, #mobileDashboardGrid > .dashboard-tile .dashboard-tile-icon.has-img { width: 112px !important; height: 112px !important; }
+  body:not(.mobile-cat-filtered):not(.eiva-search-active):not(.tour-show-all):not(.subgrid-open):not(.search-mode) { padding-bottom: 0; }
 }
 
 /* שיקום מקצועי — האייקון מוגדל מעט */
@@ -4439,7 +4405,6 @@ body.m-flower-open { overflow: hidden; }
 
 @media (hover: none) and (pointer: coarse), (max-width: 699px) {
   .mobile-dashboard-grid .dashboard-tile-icon.has-img { width: 76px !important; height: 76px !important; }
-  .mobile-home-title { margin-top: 2px !important; margin-bottom: 4px !important; }
 }
 
 .bottom-nav-search-ico svg { width: 24px; height: 24px; display: block; margin: 0 auto; color: currentColor; }
@@ -4985,8 +4950,6 @@ document.addEventListener('DOMContentLoaded', function () { applyAmounts(); appl
 .ck-no{background:#fff;color:#1e2a44;border:1.5px solid #d8cfbd;border-radius:999px;padding:8px 12px;font:inherit;cursor:pointer;}
 body.dark-mode .ck-box{background:#fffaf0;}
 
-/* טלפון: בלי הכותרת "למי ההודעה?" — זה כבר ברור. הכותרת של מסך הבית הוסרה גם במחשב */
-@media (max-width:699px), (hover:none) and (pointer:coarse){ .mobile-home-title{display:none !important;} }
 
 /* ===== טלפון: 6 הריבועים ממלאים בדיוק את המסך שבין הכותרת לסרגל התחתון, בלי גלילה, עם עומק ===== */
 @media (max-width:699px), (hover:none) and (pointer:coarse){
@@ -5447,7 +5410,6 @@ body.dark-mode .ck-box{background:#fffaf0;}
 <!-- ===== מסכי בחירת-משנה: שיקום מקצועי ופעולות איבה ===== -->
 <div class="mobile-dashboard-grid mobile-sub-grid" id="subGrid-studies">
   <button type="button" class="sub-grid-back sub-grid-back-top" onclick="closeSubGrid()">➜ חזרה לכל הקטגוריות</button>
-  <div class="mobile-home-title">למי ההודעה?</div>
   <button type="button" class="dashboard-tile" style="--tile-color: var(--cat-studies);" onclick="subTileClick('studies', 'students', this)">
     <span class="dashboard-tile-icon">🎓</span>
     <span class="dashboard-tile-label">סטודנטים</span>
@@ -5472,7 +5434,6 @@ body.dark-mode .ck-box{background:#fffaf0;}
 </div>
 <div class="mobile-dashboard-grid mobile-sub-grid" id="subGrid-eiva">
   <button type="button" class="sub-grid-back sub-grid-back-top" onclick="closeSubGrid()">➜ חזרה לכל הקטגוריות</button>
-  <div class="mobile-home-title">למי ההודעה?</div>
   <button type="button" class="dashboard-tile" style="--tile-color: var(--cat-terror);" onclick="subTileClick('eiva', 'terror', this)">
     <span class="dashboard-tile-icon">🕊️</span>
     <span class="dashboard-tile-label">נכים</span>
@@ -10749,8 +10710,8 @@ function dashboardTileClick(filterId, tileEl) {
     const grid = document.getElementById('subGrid-' + parent);
     if (!grid) return;
     document.querySelectorAll('.mobile-sub-grid.open').forEach(function (g) { g.classList.remove('open'); });
-    /* כניסה מדורגת ורגועה של הכותרת, האריחים וכפתור החזרה */
-    const items = grid.querySelectorAll('.mobile-home-title, .dashboard-tile, .sub-grid-back');
+    /* כניסה מדורגת ורגועה של האריחים וכפתור החזרה */
+    const items = grid.querySelectorAll('.dashboard-tile, .sub-grid-back');
     items.forEach(function (el, idx) { el.style.animationDelay = (idx * 110) + 'ms'; });
     if (window.scrollY > 4) window.scrollTo({ top: 0, behavior: 'auto' });
     grid.classList.add('open');
@@ -10760,7 +10721,7 @@ function dashboardTileClick(filterId, tileEl) {
   function closeSubGrid() {
     document.querySelectorAll('.mobile-sub-grid.open').forEach(function (g) {
       g.classList.remove('open');
-      g.querySelectorAll('.mobile-home-title, .dashboard-tile, .sub-grid-back').forEach(function (el) { el.style.animationDelay = ''; });
+      g.querySelectorAll('.dashboard-tile, .sub-grid-back').forEach(function (el) { el.style.animationDelay = ''; });
     });
     document.body.classList.remove('subgrid-open');
   }
@@ -11114,10 +11075,23 @@ function dashboardTileClick(filterId, tileEl) {
   }
   /* מחשב zoom לגריד במצב נתון (מלא/מכווץ) ומחיל אותו; מחזיר את ה-zoom שנקבע */
   function applyGridZoom(grid, compact) {
+    if (!compact) return gridZoom(grid, false, 0);
+    /* מכווץ: אם הגריד צר מספיק כדי לעמוד בין הכפתורים שבפינות — מותר לו לרדת עד תחתית המסך. בוחרים את הגדול מבין השניים */
+    let L = 0, R = 0;
+    document.querySelectorAll('.side-pill').forEach(function (p) {
+      const r = p.getBoundingClientRect();
+      if (!r.width) return;
+      if (r.left < window.innerWidth / 2) L = Math.max(L, r.right); else R = Math.max(R, window.innerWidth - r.left);
+    });
+    const between = gridZoom(grid, true, 14, Math.max(L, R) + 14);
+    const above = gridZoom(grid, true, 64);
+    return between > above ? gridZoom(grid, true, 14, Math.max(L, R) + 14) : above;
+  }
+  function gridZoom(grid, compact, reserve, sideGap) {
     grid.style.zoom = '';
     const gw = grid.offsetWidth, gh = grid.offsetHeight;
     const gr = grid.getBoundingClientRect();
-    let side = 24;
+    let side = sideGap || 24;
     if (!compact) {
       const L = document.getElementById('leftStack'), R = document.getElementById('homeNew');
       const lr = L && getComputedStyle(L).display !== 'none' ? L.getBoundingClientRect().right : 0;
@@ -11126,13 +11100,13 @@ function dashboardTileClick(filterId, tileEl) {
     }
     const availW = window.innerWidth - side * 2;
     let overflow = document.documentElement.scrollHeight - window.innerHeight;
-    if (compact) overflow = Math.max(overflow, gr.bottom + window.scrollY - (window.innerHeight - 64));
+    if (compact) overflow = Math.max(overflow, gr.bottom + window.scrollY - (window.innerHeight - reserve));
     let availH = gh - overflow - 8;
     if (overflow <= 0 && !compact) {
       const free = window.innerHeight - gr.bottom - (parseFloat(getComputedStyle(grid).marginBottom) || 0);
       availH = gh + Math.max(0, free) - 8;
     }
-    let z = Math.max(0.55, Math.min(availW / gw, availH / gh, 1.12));
+    let z = Math.max(0.55, Math.min(availW / gw, availH / gh, 1.3));
     if (Math.abs(z - 1) > 0.01) grid.style.zoom = z.toFixed(3);
     for (let i = 0; i < 4; i++) {
       const over = document.documentElement.scrollHeight - window.innerHeight;
