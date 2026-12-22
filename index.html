@@ -8627,6 +8627,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     msgLaptop:         'מחשב מחשב נייד לפטופ לפטופים אייפד טאבלט ציוד מכשיר מכשירים טופס 267 החזר רכישה סטודנטים הכשרה מקצועית',
     msgLaptopST:       'מחשב מחשב נייד לפטופ לפטופים אייפד טאבלט ציוד מכשיר מכשירים טופס 267 החזר רכישה סטודנטים הכשרה מקצועית',
     msgTutoringST:     'שיעורי עזר שיעור עזר מורה פרטי ספק ספקים החזר הכשרה מקצועית השלמת חומר',
+    msg20:             'מדריך מדריכים',
     msgB2bReceipts:    'קבלה קבלות החזר העלאה שליחה מסמכים דוח נוכחות מערכת שעות הצעת מחיר B2B בי טו בי קצבאות סניף מטפל לימודים הכשרה',
     msg18:             'העלאת מסמכים מסמך מסמכים קבלה נייד מחשב',
     msgKidsReceipts:   'העלאת מסמכים קבלה קבלות ילד ילדים נייד מחשב החזר',
@@ -8643,11 +8644,14 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   }
   /* כתיב חסר/מלא: מסירים ו/י שאינן אות ראשונה במילה ("שיעורי" = "שעורי" → "שער") */
   function sLoose(s){
-    return sNorm(s).split(' ').map(function (w) { return w ? w[0] + w.slice(1).replace(/[וי]/g, '') : w; }).join(' ');
+    return sNorm(s).split(' ').map(function (w) { return w ? w[0] + w.slice(1).replace(/[וי]/g, '') : w; }).join(' ')
+      .replace(/[ךםןףץ]/g, function (c) { return SOFIT[c]; }); /* אות סופית = רגילה ("מדריך" מול "מדריכים") */
   }
-  /* שורש גס למילה: כתיב חסר + הסרת ת/ה בסוף ("הנגשות" = "הנגשה" → "הנגש") */
+  var SOFIT = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  /* שורש גס למילה: כתיב חסר + הסרת ים (רבים) או ת/ה בסוף ("מדריכים" = "מדריך", "הנגשות" = "הנגשה") */
   function sStem(w){
     var l = sLoose(w);
+    if (/ים$/.test(w)) { var one = sLoose(w.slice(0, -2)); if (one.length >= 3) return one; }
     if (l.length >= 4 && /[תה]$/.test(l)) l = l.slice(0, -1);
     return l;
   }
@@ -9491,6 +9495,24 @@ function dashboardTileClick(filterId, tileEl) {
   }
 
   /* ===== מעקב שימוש בתבניות (Umami) — שם תבנית בעברית, ללא תוכן ההודעה ===== */
+  /* מה נבחר/נכתב בכרטיס — נשלח כפרטי האירוע (Properties). רק בחירות וסניף מטפל */
+  function cardChoices(card) {
+    const out = {};
+    if (!card) return out;
+    card.querySelectorAll('.branch-picker').forEach(function (p) {
+      const on = p.hidden ? null : p.querySelector('.branch-pill.active');
+      if (!on) return;
+      const l = p.querySelector('.branch-picker-label');
+      const key = on.closest('.branch-sub') ? 'סניף משנה' : /סניף/.test(l ? l.textContent : '') ? 'סניף' : (l ? l.textContent.replace(':', '').trim() : 'בחירה');
+      out[key] = on.textContent.replace(/[^\u0590-\u05FFa-zA-Z0-9"' \-]/g, '').trim();
+    });
+    const dept = card.querySelector('.dept-toggle.active');
+    if (dept) out['מחלקה'] = dept.dataset.dept;
+    const br = card.querySelector('#b2bBranch');
+    /* הוקלד רצף ספרות (ת"ז/טלפון בטעות) — לא נשלח */
+    if (br && br.value.trim()) out['סניף מטפל'] = /\d{5,}/.test(br.value.replace(/[\s-]/g, '')) ? 'הוקלד מספר' : br.value.trim().slice(0, 40);
+    return out;
+  }
   function trackUse(action, id, data) {
     if (action === 'העתקה' && typeof window.ckAfterCopy === 'function') { try { window.ckAfterCopy(); } catch (e) {} }
     try {
@@ -9500,6 +9522,8 @@ function dashboardTileClick(filterId, tileEl) {
         const card = el.closest('.card');
         const t = card ? card.querySelector('.card-toggle-title') : null;
         if (t) name = t.textContent.trim();
+        const ch = cardChoices(card);
+        if (Object.keys(ch).length) data = Object.assign(ch, data);
         // אם יש בורר בחירה בכרטיס (סניף/מכשיר) — מצרפים את הבחירה הפעילה, כדי שהדוחות ידעו איזו גרסה נשלחה
         const activePill = card ? (card.querySelector('.branch-sub .branch-pill.active') || card.querySelector('.branch-pill.active')) : null;
         if (activePill) name += ' – ' + activePill.textContent.trim();
@@ -9998,8 +10022,23 @@ function dashboardTileClick(filterId, tileEl) {
   }
   /* חישוב בפועל — נספר פעם אחת לכל פתיחה של המחשבון (לא בכל הקשה) */
   var _calcUsed = {};
+  var _travelTimer = null;
   function trackCalcUse(tool) {
     if (_calcUsed[tool]) return;
+    /* נסיעות: מחכים שיסיימו להקליד, ושולחים גם מה הוזן */
+    if (tool === 'travel') {
+      clearTimeout(_travelTimer);
+      _travelTimer = setTimeout(function () {
+        const g = function (id) { return document.getElementById(id); };
+        const km = parseFloat(g('tcDistance').value), trips = tcGetTrips();
+        if (isNaN(km) || isNaN(trips)) return;
+        _calcUsed.travel = true;
+        umTrack('חישוב: מחשבון נסיעות', {
+          'סוג': g('tcModeStudent').classList.contains('active') ? 'סטודנט' : 'הכשרה מקצועית',
+          'מרחק בק"מ': km, 'נסיעות בחודש': trips, 'רכבת': g('tcTrainToggle').checked ? 'כן' : 'לא', 'תוצאה': g('tcFinalAmount').textContent.trim() });
+      }, 1500);
+      return;
+    }
     _calcUsed[tool] = true;
     var N = { basic: 'מחשבון', travel: 'מחשבון נסיעות' };
     umTrack('חישוב: ' + (N[tool] || tool));
@@ -10599,7 +10638,8 @@ function dashboardTileClick(filterId, tileEl) {
       'סכום לפני מע"מ: ' + document.getElementById('vatValNet').textContent + '\n' +
       'מע"מ (' + rate + '%): ' + document.getElementById('vatValVat').textContent + '\n' +
       'סה"כ כולל מע"מ: ' + document.getElementById('vatValGross').textContent;
-    try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('העתקה: מחשבון מע"מ'); } catch (e) {}
+    try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('העתקה: מחשבון מע"מ', {
+      'פעולה': vatMode === 'add' ? 'הוספת מע"מ' : 'חילוץ מע"מ', 'סכום שהוקלד': document.getElementById('vatAmount').value, 'שיעור מע"מ': rate }); } catch (e) {}
     try {
       await navigator.clipboard.writeText(text);
     } catch (e) {
@@ -12053,6 +12093,11 @@ https://amirtishbi.github.io/madrichim/nechim/
     document.querySelectorAll('.consent-place-preview').forEach(el => { el.textContent = placeValue || '_____'; });
   }
 
+  /* שם המקום/הגורם שהוקלד — לאוממי (אמיר אישר 22.12.2026). רצף ספרות (ת"ז/טלפון) לא נשלח */
+  function consentTrackData() {
+    const v = document.getElementById('consentPlace').value.trim();
+    return { 'שם המקום': /\d{5,}/.test(v.replace(/[\s-]/g, '')) ? 'הוקלד מספר' : v.slice(0, 80) };
+  }
   function buildConsentText() {
     const placeInput = document.getElementById('consentPlace');
     const placeValue = placeInput.value.trim();
@@ -12086,7 +12131,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     const card = btn.closest('.card');
     const text = buildConsentText();
     if (!text) return;
-    trackUse('העתקה', 'ויתור סודיות מותאם אישית');
+    trackUse('העתקה', 'ויתור סודיות מותאם אישית', consentTrackData());
 
     try {
       await navigator.clipboard.writeText(text);
@@ -12108,7 +12153,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     const card = btn.closest('.card');
     const text = buildConsentText();
     if (!text) return;
-    trackUse('וואטסאפ', 'ויתור סודיות מותאם אישית');
+    trackUse('וואטסאפ', 'ויתור סודיות מותאם אישית', consentTrackData());
     openWhatsAppSafely(text, false);
     copyDoneGoHome(btn, WA_PASTE_HINT);
   }
@@ -12117,7 +12162,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     const card = btn.closest('.card');
     const text = buildConsentText();
     if (!text) return;
-    trackUse('מייל', 'ויתור סודיות מותאם אישית');
+    trackUse('מייל', 'ויתור סודיות מותאם אישית', consentTrackData());
     const a = document.createElement('a');
     a.href = 'mailto:?body=' + encodeURIComponent(text);
     document.body.appendChild(a);
