@@ -14400,6 +14400,7 @@ body.dark-mode .br-fb-write{color:#5eead4}
       <path id="bpAheadSh" fill="none" stroke="rgba(20,40,50,.22)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpAhead" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <path id="bpPast" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="bpMarks" fill="#fff" stroke="#0f766e" stroke-width="2"></g>
       <circle id="bpDotGlow" r="48" fill="#14b8a6" opacity=".45" filter="url(#bpGlowF)"/>
       <g id="bpAir" fill="#fff" stroke="#0f766e" stroke-width="2.5"><circle/><circle/><circle/><circle/><circle/></g>
       <circle id="bpDot" r="30" fill="#fff" stroke="#0f766e" stroke-width="7"/><circle id="bpDotCore" r="9" fill="#0f766e"/><image id="bpDotIcon" width="0" height="0" preserveAspectRatio="xMidYMid meet"/>
@@ -14542,11 +14543,12 @@ const B3=(function(){
     env(P.bg,pr,yv);quad(P.bg);gl.enable(gl.BLEND);
     /* דגימת המסלול: צפוף ליד הנקודה, דליל רחוק */
     const C=[],end=total+10,hw=W<700?15:22,th=hw*.36,ground=base+laneTop+(W<700?26:34);
-    const back=-F*.5/ST/pps;for(let a=back;a<62;a+=(a<14?.12:a<30?.25:.5)){const tt=t+a;if(tt<-9)continue;if(tt>end)break;
+    const back=-F*.5/ST/pps,cs=function(a){const tt=t+a;
       const al=a*pps,x=dotX-al*CT,y=base+laneTop-yAt(tt)*amp,z=al*ST,dy=(yAt(tt+.05)-yAt(tt-.05))*amp/.1/pps,l=Math.hypot(1,dy);
       const fade=cl((62-a)/40)*cl((a-back)/3)*cl((tt+9)/4)*cl((end-tt)/4),past=cl((.16-a)/.32);
       /* T=(-CT,dy,ST)/l  S=(ST,0,CT)  N=T×S */
-      C.push([x,y,z,ST,CT,CT*dy/l,1/l,-ST*dy/l,fade,past]);}
+      return [x,y,z,ST,CT,CT*dy/l,1/l,-ST*dy/l,fade,past];};
+    for(let a=back;a<62;a+=(a<14?.12:a<30?.25:.5)){if(t+a<-9)continue;if(t+a>end)break;C.push(cs(a));}
     const zc=function(z){return cl((z+F)/9000)*1.6-.8;};
     const sh=[],vl=[];
     C.forEach(function(c){const g=pj(c[0],ground,c[2]),k=1-.5*cl((ground-c[1])/(amp+40));
@@ -14557,12 +14559,16 @@ const B3=(function(){
     {const g=pj(dotX,ground,0),o=[],h=cl((ground-base-laneTop+yv*amp)/(amp+40)),rx=dr*(1.25+.5*h);for(let i=0;i<40;i++){const a=i/40*6.2832,b=(i+1)/40*6.2832;put(o,g[0],g[1],0,0,0,0,.05,.12,.17,.42-.2*h);put(o,g[0]+Math.cos(a)*rx,g[1]+Math.sin(a)*rx*.3,0,1,0,0,.05,.12,.17,0);put(o,g[0]+Math.cos(b)*rx,g[1]+Math.sin(b)*rx*.3,0,1,0,0,.05,.12,.17,0);}mesh(o,1,gl.TRIANGLES);}
     /* הסרט */
     const o=[];let prev=null;
-    C.forEach(function(c){const ring=[];for(let i=0;i<=NR;i++){const f=i/NR*6.2832,co=Math.cos(f),si=Math.sin(f);
+    const ringAt=function(c,hw,th,m){const ring=[];for(let i=0;i<=NR;i++){const f=i/NR*6.2832,co=Math.cos(f),si=Math.sin(f);
         const p=pj(c[0]+c[3]*hw*co+c[5]*th*si,c[1]-c[6]*th*si,c[2]+c[4]*hw*co+c[7]*th*si);
         const nx=c[3]*co/hw+c[5]*si/th,ny=c[6]*si/th,nz=c[4]*co/hw+c[7]*si/th;
-        ring.push([p[0],p[1],zc(c[2]+c[4]*hw*co+c[7]*th*si),nx*hw,ny*hw,nz*hw,mix(.95,.12,c[9]),mix(.965,.62,c[9]),mix(.95,.57,c[9]),c[8]*.96]);}
+        ring.push([p[0],p[1],zc(c[2]+c[4]*hw*co+c[7]*th*si),nx*hw,ny*hw,nz*hw].concat(m||[mix(.95,.12,c[9]),mix(.965,.62,c[9]),mix(.95,.57,c[9])],c[8]*.96));}
       if(prev)for(let i=0;i<NR;i++){[prev[i],ring[i],prev[i+1],prev[i+1],ring[i],ring[i+1]].forEach(function(q){put.apply(null,[o].concat(q));});}
-      prev=ring;});
+      prev=ring;};
+    C.forEach(function(c){ringAt(c,hw,th);});
+    /* סימון עדין על הסרט בכל מעבר (הכנסה, עצירה, הוצאה): טבעת דקה שמתבהרת כשהבועה מתקרבת */
+    turns().forEach(function(tt){const a=tt-t;if(a<back||a>26)return;const w=(W<700?4.5:6)/pps,near=Math.max(0,1-Math.abs(a)/1.6);prev=null;
+      [-w,w].forEach(function(e){const c=cs(a+e),p=c[9];ringAt(c,hw*1.16,th*1.5,[mix(mix(.36,.16,near),.50,p),mix(mix(.70,.74,near),.86,p),mix(mix(.67,.68,near),.80,p)]);});});
     gl.enable(gl.DEPTH_TEST);mesh(o,0,gl.TRIANGLES);gl.disable(gl.DEPTH_TEST);
     /* הבועה */
     const by=orbY(dr),p=P.or;env(p,pr,yv);const q=dr*1.55;gl.uniform4f(p.u.O,dotX/W,by/H,q/W,W/H);gl.uniform4f(p.u.T,yv,.86,0,0);quad(p);
@@ -14589,6 +14595,8 @@ function build(){
 }
 const ease=function(p){return .5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,p)));};
 function segAt(tt){if(tt<0)return null;for(let i=0;i<segs.length;i++){if(tt<segs[i].s+segs[i].d)return segs[i];}return null;}
+/* רגעי המעבר בין שלבי הנשימה */
+function turns(){return segs.filter(function(g,i){return g.stage===1||(i&&segs[i-1].stage===1);}).map(function(g){return g.s;});}
 function yAt(tt){const g=segAt(tt);if(!g)return 0;return g.y0+(g.y1-g.y0)*ease((tt-g.s)/g.d);}
 let W,H,laneH,laneTop,pps,dotX,amp,base;
 function layout(){W=innerWidth;H=innerHeight;const phone=W<700;
@@ -14605,6 +14613,7 @@ function draw(){
   $('bpAhead').setAttribute('d',a);$('bpAheadSh').setAttribute('d',a);
   if(!b3)$('bpAheadFill').setAttribute('d',a+' L'+sx(tEnd).toFixed(1)+' '+laneH+' L'+dotX.toFixed(1)+' '+laneH+'Z');
   if(!b3)$('bpPast').setAttribute('d',line(tBeg,t));
+  $('bpMarks').innerHTML=b3?'':turns().filter(function(x){return x>tBeg&&x<tEnd;}).map(function(x){return '<circle r="5" cx="'+sx(x).toFixed(1)+'" cy="'+sy(x).toFixed(1)+'"/>';}).join('');
   const yv=yAt(t),landing=t<LAND_D,dr=b3?(W<700?38:46)*(landing?.86+.05*Math.sin(t*1.6):.86+.42*yv):landing?30*(.95+.12*Math.sin(t*2.4)):30*(.85+.3*yv),dy=b3?B3.orbY(dr)-laneTop:sy(t);if(b3)B3.render(dr);['bpDot','bpDotGlow','bpDotCore'].forEach(function(id){$(id).setAttribute('cx',dotX);$(id).setAttribute('cy',dy);});$('bpDot').setAttribute('r',dr.toFixed(1));{const gi=segAt(t),ic=gi&&DOT_ICON[gi.k]||'',el=$('bpDotIcon'),cy=dy,isIn=ic===BR_NOSE,isOut=ic===BR_MOUTH;
   /* אנימציה: האף "מריח" (פועם קלות) ואוויר נכנס אליו מלמטה; הפה נושף ואוויר יוצא ממנו קדימה */
   const air=$('bpAir').children;
@@ -14619,9 +14628,12 @@ function draw(){
   const sz=ic?dr*(isOut?1.7:1.4)*(b3?.72:1)*wob:0;if(el.getAttribute('href')!==ic)el.setAttribute('href',ic);el.setAttribute('width',sz.toFixed(1));el.setAttribute('height',sz.toFixed(1));el.setAttribute('x',(dotX-sz/2-(isOut?dr*.08*Math.sin(t*5):0)).toFixed(1));el.setAttribute('y',(cy-sz/2).toFixed(1));$('bpDotCore').style.display=ic?'none':'';}$('bpDotGlow').setAttribute('r',(dr*1.6).toFixed(1));$('bpDotCore').setAttribute('r',(dr*.3).toFixed(1));
   const g=segAt(t)||segs[segs.length-1];const into=t-g.s;
   /* כיתוב בתחילת כל קטע, איפה שהפעולה מתחילה: "מכניסים" מתחת לקו התחתון, השאר מעל הקו */
+  /* המילים על המסלול מלמדות את הקצב: מוצגות עד סוף הנשימה הראשונה, נעלמות לאט, וחוזרות רק בשלב הסיום */
+  const learnt=segs.filter(function(x){return x.br===1;}).pop(),clean=learnt?learnt.s+learnt.d:0,tagOp=t<total-BACK_D?1-ease((t-clean)/1.5):ease((t-total+BACK_D)/1.5);
+  $('bpTags').style.opacity=tagOp.toFixed(2);$('bpH').style.opacity=(.8*(g.stage===1?tagOp:1)).toFixed(2);
   let html='';
   for(let i=0;i<segs.length;i++){const s=segs[i];
-    if(s.s>tEnd||s.s+s.d<tBeg||!WORD[s.k]||s.k==='in2')continue;
+    if(s.br!==1||s.s>tEnd||s.s+s.d<tBeg||!WORD[s.k]||s.k==='in2')continue;
     const now=s===g||(g.k==='in2'&&s===segs[segs.indexOf(g)-1]);
     const below=(s.k==='in'||s.k==='hold0');
     let x=sx(s.s)-4,y=sy(s.s),off=16;if(now){x=dotX;y=dy;off=b3?dr+(below?26:14):30*(.85+.3*yAt(t))+10;}else if(b3){if(s.s<t||s.s-t>(W<700?14:15)||x>dotX-dr-10||x<(W<700?104:90))continue;off=22;}
