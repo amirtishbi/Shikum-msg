@@ -1,6 +1,6 @@
 // מונה "בשבוע האחרון": 7 הימים האחרונים בלי שישי ושבת. שולף מ-Umami (דרך קישור השיתוף, בלי מפתח) כניסות לאתר התבניות
 // ושימושים (העתקה, וואטסאפ, צפייה בסרטון, נשימה, טופס 2361, מחשבונים, פתיחת מייל, בקשת סניף חסר), ושומר ל-stats.json.
-// האתר קורא את הקובץ מענף stats (כדי לא לגרום לבנייה מחדש של האתר ולרענון אוטומטי אצל הצוות).
+// באתר מוצג רק מספר המשתמשים (users), לפי בקשת אמיר מ-29.12.2026. האתר קורא את הקובץ מענף stats (כדי לא לגרום לבנייה מחדש של האתר ולרענון אוטומטי אצל הצוות).
 const fs = require('fs');
 const BASE = 'https://cloud.umami.is/analytics/eu/api';
 const SHARE_ID = 'q4hxx6QNVmyeoB8g';
@@ -48,7 +48,11 @@ const isCopy = name =>
     visits += v(st.pageviews); // "כניסות" = צפיות בדפים (views), לפי בקשת אמיר
     copies += ev.filter(e => isCopy(e.x)).reduce((s, e) => s + Number(e.y), 0);
   }
+  // "משתמשים" = מכשירים שונים ב-7 הימים האחרונים. שליפה אחת על כל הטווח (כולל שישי ושבת), כדי שמי שנכנס בכמה ימים ייספר פעם אחת
+  const wk = await get('stats?path=c.%2FShikum-msg', ilMidnight(ilMidnight(now) - 6 * 864e5 + 12 * 36e5), now);
+  const users = v(wk.visitors);
+  if (!(users > 0)) throw new Error('bad users: ' + JSON.stringify(wk).slice(0, 200));
   if (!Number.isFinite(visits) || !Number.isFinite(copies)) throw new Error('bad numbers');
-  fs.writeFileSync(OUT, JSON.stringify({ visits, copies, workdays: days.length, updated: new Date().toISOString() }, null, 1) + '\n');
-  console.log({ visits, copies });
+  fs.writeFileSync(OUT, JSON.stringify({ users, visits, copies, workdays: days.length, updated: new Date().toISOString() }, null, 1) + '\n');
+  console.log({ users, visits, copies });
 })().catch(e => { console.error(e.message); process.exitCode = 1; });
