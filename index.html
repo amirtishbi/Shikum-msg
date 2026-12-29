@@ -5003,24 +5003,22 @@ body.dark-mode .ck-box{background:#fffaf0;}
       <h1>כל התבניות<br class="h1-br"> במקום אחד!</h1>
       <p>שיקום מקצועי</p>
     </div>
-    <div class="live-stats ls-wait" id="liveStats" title="ימי א׳–ה׳ בשבוע האחרון" aria-label="פעילות באתר בשבוע האחרון (בלי שישי ושבת)">
+    <div class="live-stats ls-wait" id="liveStats" aria-label="משתמשים באתר בשבוע האחרון">
       <span class="ls-dot" aria-hidden="true"></span>
       <span class="ls-lbl">בשבוע האחרון</span>
-      <span class="ls-item"><b class="ls-num" id="lsVisits">000</b> כניסות</span>
-      <span class="ls-sep" aria-hidden="true"></span>
-      <span class="ls-item"><b class="ls-num" id="lsCopies">000</b> העתקות</span>
+      <span class="ls-item"><b class="ls-num" id="lsUsers">000</b> משתמשים</span>
     </div>
     <script>
-    /* מונה "ב-7 הימים האחרונים" (מחשב, ובטלפון בשורה מתחת לכותרת). הנתונים: stats.json בענף stats, מתעדכן כל חצי שעה
+    /* מונה "ב-7 הימים האחרונים" (מחשב, ובטלפון בשורה מתחת לכותרת). מוצג רק מספר המשתמשים, בלי טקסט בריחוף (לפי בקשת אמיר). הנתונים: stats.json בענף stats, מתעדכן כל רבע שעה
        ע"י GitHub Action (week-stats.yml) מ-Umami. המקום של השורה שמור מהרגע הראשון: מוצג מיד המספר האחרון שנשמר
        במכשיר, ומתחלף כשמגיע החדש. אם אין שום נתון — השורה מוסתרת */
     (function(){
       var URL = 'https://raw.githubusercontent.com/amirtishbi/shikum-msg/stats/stats.json', KEY = 'shikum_week_stats';
-      var box = document.getElementById('liveStats'), v = document.getElementById('lsVisits'), c = document.getElementById('lsCopies'), have = false;
+      var box = document.getElementById('liveStats'), v = document.getElementById('lsUsers'), have = false;
       function fit(){ window.dispatchEvent(new Event('resize')); }
       function show(d){
-        if (!d || !(d.visits > 0)) return false;
-        v.textContent = Number(d.visits).toLocaleString('he-IL'); c.textContent = Number(d.copies || 0).toLocaleString('he-IL');
+        if (!d || !(d.users > 0)) return false;
+        v.textContent = Number(d.users).toLocaleString('he-IL');
         box.classList.remove('ls-wait'); have = true;
         if (box.hidden) { box.hidden = false; fit(); }
         return true;
@@ -5032,7 +5030,7 @@ body.dark-mode .ck-box{background:#fffaf0;}
         fetch(URL + '?t=' + Math.floor(Date.now() / 60000)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           clearTimeout(t);
           if (!show(d)) return none();
-          try { localStorage.setItem(KEY, JSON.stringify({ visits: d.visits, copies: d.copies })); } catch (e) {}
+          try { localStorage.setItem(KEY, JSON.stringify({ users: d.users })); } catch (e) {}
         }).catch(function(){ clearTimeout(t); none(); });
       }
       load();
