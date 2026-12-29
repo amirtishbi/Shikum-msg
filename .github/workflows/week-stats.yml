@@ -1,4 +1,4 @@
-# מונה "ב-7 הימים האחרונים" (כניסות + העתקות) — שולף מ-Umami ושומר stats.json בענף stats
+# מונה "שימושים באתר" (סכום מצטבר) — שולף מ-Umami ושומר stats.json בענף stats
 # GitHub מפעיל ריצות מתוזמנות באיחור של שעות, לכן בימים א-ה כל ריצה נשארת פתוחה ומעדכנת בעצמה כל רבע שעה,
 # והריצה הבאה ממתינה בתור (concurrency) ומתחילה כשהיא מסתיימת.
 name: מונה כניסות והעתקות
@@ -24,10 +24,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           update() {
-            node /tmp/week-stats.js /tmp/stats.json || return 1
-            if git fetch -q --depth 1 origin stats; then
+            # קודם מביאים את הקובץ הקודם: הסכום המצטבר ממשיך ממנו
+            rm -f /tmp/prev.json
+            if git ls-remote --exit-code --heads origin stats > /dev/null; then
+              git fetch -q --depth 1 origin stats && git show FETCH_HEAD:stats.json > /tmp/prev.json || return 1
+              node /tmp/week-stats.js /tmp/stats.json /tmp/prev.json || return 1
               git checkout -q -f -B stats FETCH_HEAD || return 1
             else
+              [ $? = 2 ] || return 1   # 2 = הענף לא קיים. כל שגיאה אחרת: לא מאפסים את הסכום
+              node /tmp/week-stats.js /tmp/stats.json || return 1
               git checkout -q --orphan stats && git rm -rfq . || return 1
             fi
             cp /tmp/stats.json stats.json
