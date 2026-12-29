@@ -8270,7 +8270,7 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
   }
 
   // ===== זיהוי אפליקציה מותקנת =====
-  // נפתח מהאייקון (כאפליקציה) → נספר ב-Umami, ונשמר סימון במכשיר. מעכשיו כפתור ההוספה וההדגשה
+  // נפתח מהאייקון (כאפליקציה) → נשמר סימון במכשיר (בלי ספירה ב-Umami). מעכשיו כפתור ההוספה וההדגשה
   // לא יוצגו במכשיר הזה — לא באפליקציה ולא כשנכנסים דרך Chrome הרגיל
   const APP_FLAG_KEY = 'installed_as_app';
   function isAppMode() {
@@ -8292,10 +8292,6 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     }
     if (isAppMode()) {
       markAppInstalled();
-      // נשלח אחרי טעינת הדף, כשהגדרות Umami כבר מוכנות
-      window.addEventListener('load', function () {
-        try { umTrackNav('כניסה מהאפליקציה (' + device() + ')'); } catch (e) {}
-      });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
     window.addEventListener('appinstalled', function () {
