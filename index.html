@@ -3697,9 +3697,9 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-close:hover { background: rgba(255,255,255,.1); }
 .tx-libbtn { min-height: 44px; border: 0; background: var(--x-gold); color: #231903 !important; border-radius: 999px; padding: 0 20px; font-weight: 800; font-size: 16px; white-space: nowrap; }
 .tx-libbtn:hover { background: #F3C06A; }
-/* הספרייה (trum/sifria.html) נפתחת מעל הכלי, במחשב בלבד */
+/* הספרייה (trum/sifria.html) נפתחת מעל הכלי, במחשב ובטלפון */
 .tx-lib { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; border: 0; background: #F3EFE6; }
-@media (max-width: 1199px) { .tx-libbtn { display: none; } }
+@media (max-width: 600px) { .tx-topr .tx-libbtn { flex: 1 0 100%; order: 3; min-height: 48px; } }
 .tx-main { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 24px; padding-top: 22px; padding-bottom: 60px; align-items: start; }
 .tx-filters { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; padding: 14px 16px 4px; margin-bottom: 16px; display: grid; gap: 10px; }
 .tx-frow { display: grid; grid-template-columns: 6.4em minmax(0,1fr); gap: 10px; align-items: start; padding: 6px 0; }
@@ -3773,7 +3773,7 @@ body.dark-mode .tx-card.unsure { background: #2A2A1C; }
 @media (max-width: 600px) {
   .tx-wrap { padding: 0 16px; }
   .tx-top .tx-wrap { align-items: stretch; flex-direction: column; }
-  .tx-topr { order: -1; flex-wrap: nowrap; gap: 8px; }
+  .tx-topr { order: -1; gap: 8px; }
   .tx-close { padding: 0 12px; font-size: 14px; }
   .tx-q { flex: 1 1 0; width: 0; min-width: 0; padding: 0 14px; }
   .tx-frow.now .tx-chip { min-height: 46px; font-size: 16px; padding: 0 14px; }
@@ -14004,7 +14004,12 @@ window.trumLib={
   copied(ids){ const L=ids.map(id=>DATA.find(p=>p.id===id)).filter(Boolean); if(!L.length)return;
     try{ if(L.length===1) umTrack('העתקה: תוכנית טרום שיקום', { program: clean(L[0].name).slice(0,120), from: 'ספרייה' });
          else umTrack('העתקה: כמה תוכניות טרום שיקום', { count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
-    trumGoHome(); }
+    trumGoHome(); },
+  mobile(){ return !(typeof isDesktopDevice==='function'&&isDesktopDevice()); },
+  whatsapp(ids,text){ const L=ids.map(id=>DATA.find(p=>p.id===id)).filter(Boolean); if(!L.length)return;
+    try{ umTrack(L.length===1?'וואטסאפ: תוכנית טרום שיקום':'וואטסאפ: כמה תוכניות טרום שיקום', L.length===1?{ program: clean(L[0].name).slice(0,120), from: 'ספרייה' }:{ count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
+    if(typeof openWhatsAppSafely==='function') openWhatsAppSafely(text,false);
+    trumGoHome(typeof WA_PASTE_HINT!=='undefined'?WA_PASTE_HINT:''); }
 };
 $x('txLib').onclick=()=>window.trumLib.open();
 
