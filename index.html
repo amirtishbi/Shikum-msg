@@ -5401,7 +5401,7 @@ body.dark-mode .ck-box{background:#fffaf0;}
       <button type="button" class="tile-petal" style="--i:2;--tile-color: var(--navy);" onclick="radialTool('travel',event)"><span class="petal-badge"><i class="petal-ico pi-bus" aria-hidden="true"></i></span><span class="petal-label">נסיעות</span></button>
       <button type="button" class="tile-petal" style="--i:3;--tile-color: var(--navy);" onclick="radialTool('attendance',event)"><span class="petal-badge"><i class="petal-ico pi-clock" aria-hidden="true"></i></span><span class="petal-label">נוכחות</span></button>
       <button type="button" class="tile-petal" style="--i:4;--tile-color: var(--navy);" onclick="radialTool('trum',event)"><span class="petal-badge"><i class="petal-ico pi-cap" aria-hidden="true"></i></span><span class="petal-label">טרום שיקום</span></button>
-      <button type="button" class="tile-petal" style="--i:5;--tile-color: var(--navy);" onclick="radialTool('reminder',event)"><span class="petal-badge"><i class="petal-ico pi-calendar" aria-hidden="true"></i></span><span class="petal-label">תזכורת ליומן</span></button>
+      <!-- תזכורת ליומן: מוסתר מ-30.12.2026 <button type="button" class="tile-petal" style="--i:5;--tile-color: var(--navy);" onclick="radialTool('reminder',event)"><span class="petal-badge"><i class="petal-ico pi-calendar" aria-hidden="true"></i></span><span class="petal-label">תזכורת ליומן</span></button> -->
     </div>
   </div>
 </div>
@@ -8984,7 +8984,8 @@ https://govforms.gov.il/mw/forms/tVitour_sodiout_refuit@btl.gov.il#!detailsPlain
     { kind: 'attendance', icon: '🕐', name: 'שעון נוכחות', kw: 'נוכחות שעון שעות יציאה כניסה' },
     { kind: 'trum', icon: '🧭', name: 'תוכניות טרום שיקום', kw: 'טרום שיקום תוכניות תכניות' },
     { kind: 'amounts', icon: '💰', name: 'סכומים ותאריכים', kw: 'סכומים סכום תקרה תקרות תעריפים תעריף כמה עולה החזר מקסימלי עדכון' },
-    { kind: 'reminder', icon: '📅', name: 'תזכורת ליומן למשתקם', kw: 'תזכורת יומן אירוע חודשי קבלות להזכיר תאריך' }
+    // תזכורת ליומן: מוסתר מ-30.12.2026
+    // { kind: 'reminder', icon: '📅', name: 'תזכורת ליומן למשתקם', kw: 'תזכורת יומן אירוע חודשי קבלות להזכיר תאריך' }
   ];
   /* תוכניות טרום שיקום בחיפוש — לפי שם התוכנית; לחיצה פותחת את הכלי עם החיפוש על התוכנית */
   function srTrumName(p) { return String(p.name || '').replace(/"/g, '').trim(); }
@@ -13219,6 +13220,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
         </span>
         <span class="tools-hub-card-arrow">←</span>
       </button>
+      <!-- תזכורת ליומן: מוסתר מ-30.12.2026
       <button type="button" class="tools-hub-card" onclick="closeToolsHub(); openReminder();">
         <span class="tools-hub-card-emoji">📅</span>
         <span class="tools-hub-card-text">
@@ -13226,7 +13228,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
           <span class="tools-hub-card-desc">הודעה עם קישור שמוסיף למבוטח תזכורת ליומן, חוזרת או חד פעמית.</span>
         </span>
         <span class="tools-hub-card-arrow">←</span>
-      </button>
+      </button> -->
 
       <p class="tools-hub-empty-note">כלים נוספים יתווספו כאן בהמשך 🙂</p>
 
@@ -14153,7 +14155,7 @@ window.closeTrumPrograms = function(){
     { pose: 'wave', title: 'היי, אני העצלן של האתר 👋', text: 'בא לכם סיור של חצי דקה? אראה לכם איפה הכול נמצא.', next: 'יאללה, בואו', skip: 'לא עכשיו' },
     { sel: '#mobileDashboardGrid', pose: 'point', title: 'הכול מסודר לפי נושאים', text: 'לוחצים על אריח, ונפתח עיגול עם כל מה שיש בו. בוחרים הודעה, וכפתורי העתק, וואטסאפ ומייל כבר מחכים.' },
     { sel: '.search-inner', pose: 'point', title: 'לא זוכרים איפה משהו?', text: 'מקלידים כאן מילה, גם רק חלק ממנה, ומגיעים ישר להודעה.' },
-    { sel: '[data-radial="tools"]', pose: 'point', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, תזכורת ליומן, סכומים ותאריכים מעודכנים, ועוד.' },
+    { sel: '[data-radial="tools"]', pose: 'point', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, סכומים ותאריכים מעודכנים, ועוד.' },
     { sel: '#homeNew, #pillNew', pose: 'point', title: 'מה חדש?', text: 'כאן מופיעות ההודעות והכלים שנוספו לאחרונה, כדי שלא תפספסו.' },
     { sel: '#leftStack, #pillJoin', pose: 'point', title: 'אני כאן בשבילכם', text: 'חסרה לכם הודעה? כתבו לי. ורוצים לשמוע ראשונים על כל עדכון? סרקו את הקוד והצטרפו לקבוצת הווצאפ השקטה.' },
     { sel: '.changelog-btn', pose: 'point', title: 'רוצים לחזור לסיור?', text: 'הכפתור "סיור באתר" למעלה מפעיל את הסיור הזה שוב, בכל רגע.' },
@@ -14164,7 +14166,7 @@ window.closeTrumPrograms = function(){
     { sel: '#mobileDashboardGrid', pose: 'point', title: 'הכול מסודר לפי נושאים', text: 'לוחצים על אריח, ונפתח עיגול עם כל מה שיש בו. בוחרים הודעה, וכפתורי העתק ווואטסאפ כבר מחכים.' },
     { sel: '#bottomNavSearch', pose: 'down', title: 'לא זוכרים איפה משהו?', text: 'כאן מחפשים. מקלידים מילה, גם רק חלק ממנה, ומגיעים ישר להודעה.' },
     { sel: '#bottomNavGuides', pose: 'down', title: 'מדריכים', text: 'מדריכים מוכנים לשליחה, למבוטחים ולספקים: איך להעלות קבלות, איך להגיש חשבוניות, ועוד.' },
-    { sel: '#bottomNavTools', pose: 'down', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, תזכורת ליומן, סכומים ותאריכים מעודכנים.' },
+    { sel: '#bottomNavTools', pose: 'down', title: 'כלים שחוסכים זמן', text: 'מחשבון נסיעות, שעון נוכחות, סכומים ותאריכים מעודכנים.' },
     { sel: '.changelog-btn', pose: 'point', title: 'רוצים לחזור לסיור?', text: 'לחיצה על סימן השאלה למעלה מפעילה את הסיור הזה שוב, בכל רגע.' },
     { pose: 'thumbs', title: 'זהו, אתם מוכנים! 🎉', text: 'האתר כולו שלכם. בהצלחה!', next: 'הבא', skip: null },
     /* חלון אחרון בטלפון: המלצה חמה לפתוח את האתר גם במחשב במשרד */
