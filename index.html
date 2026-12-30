@@ -3695,6 +3695,11 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-q { min-height: 44px; width: 260px; max-width: 100%; border: 0; border-radius: 999px; padding: 0 18px; font-size: 16px; background: #F6F3EC; color: #12343B !important; }
 .tx-close { min-height: 44px; border: 1.5px solid rgba(246,243,236,.45); background: transparent; color: #F6F3EC !important; border-radius: 999px; padding: 0 18px; font-weight: 700; font-size: 15px; white-space: nowrap; }
 .tx-close:hover { background: rgba(255,255,255,.1); }
+.tx-libbtn { min-height: 44px; border: 0; background: var(--x-gold); color: #231903 !important; border-radius: 999px; padding: 0 20px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+.tx-libbtn:hover { background: #F3C06A; }
+/* הספרייה (trum/sifria.html) נפתחת מעל הכלי, במחשב בלבד */
+.tx-lib { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; border: 0; background: #F3EFE6; }
+@media (max-width: 1199px) { .tx-libbtn { display: none; } }
 .tx-main { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 24px; padding-top: 22px; padding-bottom: 60px; align-items: start; }
 .tx-filters { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; padding: 14px 16px 4px; margin-bottom: 16px; display: grid; gap: 10px; }
 .tx-frow { display: grid; grid-template-columns: 6.4em minmax(0,1fr); gap: 10px; align-items: start; padding: 6px 0; }
@@ -3724,7 +3729,8 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-how { background:#EEF4F2; color:#12343B; border-radius:8px; padding:6px 10px; }
 .tx-card { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; overflow: hidden; }
 .tx-card.sel { border-color: var(--x-teal); box-shadow: 0 0 0 2px var(--x-teal); }
-.tx-card.unsure { border: 2px dashed #C9962E; }
+.tx-card.unsure { border: 3px dashed #C9962E; background: #FFF8E6; }
+body.dark-mode .tx-card.unsure { background: #2A2A1C; }
 .tx-unsure { display: flex; gap: 8px; align-items: start; background: #FBEBC9; color: #6B4A0B; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 17px; font-weight: 600; line-height: 1.4; }
 .tx-unsure b { font-weight: 800; }
 .tx-body { padding: 16px 18px 14px; display: grid; gap: 10px; }
@@ -13839,6 +13845,7 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
     <div><h1>תוכניות טרום שיקום</h1><p>מסמנים תוכניות שמתאימות למבוטח, ושולחים לו הודעה כתובה.</p></div>
     <div class="tx-topr">
       <input class="tx-q" id="txQ" type="search" placeholder="חיפוש תוכנית או עיר…" autocomplete="off" aria-label="חיפוש תוכנית">
+      <button type="button" class="tx-libbtn" id="txLib">כל התוכניות במבט אחד</button>
       <button type="button" class="tx-close" id="txClose">✕ חזרה לתבניות</button>
     </div>
   </div></div>
@@ -13912,7 +13919,7 @@ function qfit(p,i){ const s=q.trim().toLowerCase(); if(!s) return true;
 function cardHtml(p,i){
   const site=p.url?`<dt>אתר</dt><dd><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url.replace(/^https?:\/\//,'').split('/')[0])}</a></dd>`:'';
   return `<article class="tx-card${sel.has(i)?' sel':''}${p.unsure?' unsure':''}">
-<div class="tx-body">${p.unsure?'<p class="tx-unsure"><span aria-hidden="true">⚠️</span><span><b>לא ברור אם התוכנית עדיין קיימת.</b> כדאי לבדוק מולה לפני ששולחים למבוטח.</span></p>':''}<div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
+<div class="tx-body">${p.unsure?'<p class="tx-unsure"><span aria-hidden="true">⚠️</span><span><b>לא ידוע אם התוכנית עדיין קיימת.</b> כדאי לבדוק מולה לפני ששולחים למבוטח.</span></p>':''}<div class="tx-head"><div><h3>${esc(clean(p.name))}</h3>${p.tags.length?`<div class="tx-pops">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div><span class="tx-tag" style="background:${GCOL[p.g]}">${esc(p.g)}</span></div>
 <dl>${p.population?`<dt>למי</dt><dd>${esc(p.population)}</dd>`:''}${p.goal?`<dt>מטרה</dt><dd>${esc(p.goal)}</dd>`:''}${p.duration?`<dt>משך</dt><dd>${esc(p.duration)}</dd>`:''}${p.location?`<dt>איפה</dt><dd>${esc(p.location)}</dd>`:''}${p.how?`<dt>איך פונים</dt><dd class="tx-how">${esc(p.how)}</dd>`:''}${site}</dl></div>
 <div class="tx-acts"><label class="tx-pick"><input type="checkbox" data-i="${i}" ${sel.has(i)?'checked':''}> להוסיף להודעה למבוטח</label><a class="tx-ghost" href="trum/nihul.html#${esc(p.id)}" target="_blank" rel="noopener">דיווח על שינוי</a></div>
 </article>`;
@@ -13990,6 +13997,16 @@ $x('txWa').onclick=()=>{
 };
 $x('txMgo').onclick=()=>document.querySelector('.tx-side').scrollIntoView({behavior:'smooth'});
 $x('txClose').onclick=()=>window.closeTrumPrograms();
+/* הספרייה: כל התוכניות על מדפים, אותם נתונים (trum/programs.json) */
+window.trumLib={
+  open(){ if($x('txLibFrame'))return; const f=document.createElement('iframe'); f.id='txLibFrame'; f.className='tx-lib'; f.title='ספריית תוכניות טרום שיקום'; f.allow='clipboard-write'; f.src='trum/sifria.html?'+Date.now(); f.onload=()=>{try{f.contentWindow.focus();}catch(e){}}; $x('trumOverlay').appendChild(f); },
+  close(){ const f=$x('txLibFrame'); if(f){ f.remove(); $x('txLib').focus(); } },
+  copied(ids){ const L=ids.map(id=>DATA.find(p=>p.id===id)).filter(Boolean); if(!L.length)return;
+    try{ if(L.length===1) umTrack('העתקה: תוכנית טרום שיקום', { program: clean(L[0].name).slice(0,120), from: 'ספרייה' });
+         else umTrack('העתקה: כמה תוכניות טרום שיקום', { count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
+    trumGoHome(); }
+};
+$x('txLib').onclick=()=>window.trumLib.open();
 
 window._trumDisclaimer=function(){
   let d=$x('tmDisc');
@@ -14023,6 +14040,7 @@ window.openTrumPrograms = function(sq){
 window.closeTrumPrograms = function(){
   var ov = document.getElementById('trumOverlay');
   if(!ov) return;
+  var lf = document.getElementById('txLibFrame'); if (lf) lf.remove();
   ov.classList.remove('open');
   ov.setAttribute('aria-hidden','true');
   document.body.classList.remove('trum-lock');
