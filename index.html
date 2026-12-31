@@ -3695,11 +3695,9 @@ body.dark-mode .trum-overlay { --x-bg:#0E1C1F; --x-card:#152A2E; --x-ink:#EAF2F0
 .tx-q { min-height: 44px; width: 260px; max-width: 100%; border: 0; border-radius: 999px; padding: 0 18px; font-size: 16px; background: #F6F3EC; color: #12343B !important; }
 .tx-close { min-height: 44px; border: 1.5px solid rgba(246,243,236,.45); background: transparent; color: #F6F3EC !important; border-radius: 999px; padding: 0 18px; font-weight: 700; font-size: 15px; white-space: nowrap; }
 .tx-close:hover { background: rgba(255,255,255,.1); }
-.tx-libbtn { min-height: 44px; border: 0; background: var(--x-gold); color: #231903 !important; border-radius: 999px; padding: 0 20px; font-weight: 800; font-size: 16px; white-space: nowrap; }
-.tx-libbtn:hover { background: #F3C06A; }
+#trumOverlay > :not(.tx-lib) { display: none !important; }
 /* הספרייה (trum/sifria.html) נפתחת מעל הכלי, במחשב ובטלפון */
 .tx-lib { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; border: 0; background: #F3EFE6; }
-@media (max-width: 600px) { .tx-topr .tx-libbtn { flex: 1 0 100%; order: 3; min-height: 48px; } }
 .tx-main { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 24px; padding-top: 22px; padding-bottom: 60px; align-items: start; }
 .tx-filters { background: var(--x-card); border: 1px solid var(--x-line); border-radius: 18px; padding: 14px 16px 4px; margin-bottom: 16px; display: grid; gap: 10px; }
 .tx-frow { display: grid; grid-template-columns: 6.4em minmax(0,1fr); gap: 10px; align-items: start; padding: 6px 0; }
@@ -13845,7 +13843,6 @@ https://www.btl.gov.il/benefits/Victims_of_Hostilities/Casualties_benefits/Pages
     <div><h1>תוכניות טרום שיקום</h1><p>מסמנים תוכניות שמתאימות למבוטח, ושולחים לו הודעה כתובה.</p></div>
     <div class="tx-topr">
       <input class="tx-q" id="txQ" type="search" placeholder="חיפוש תוכנית או עיר…" autocomplete="off" aria-label="חיפוש תוכנית">
-      <button type="button" class="tx-libbtn" id="txLib">כל התוכניות במבט אחד</button>
       <button type="button" class="tx-close" id="txClose">✕ חזרה לתבניות</button>
     </div>
   </div></div>
@@ -13999,8 +13996,8 @@ $x('txMgo').onclick=()=>document.querySelector('.tx-side').scrollIntoView({behav
 $x('txClose').onclick=()=>window.closeTrumPrograms();
 /* הספרייה: כל התוכניות על מדפים, אותם נתונים (trum/programs.json) */
 window.trumLib={
-  open(){ if($x('txLibFrame'))return; const f=document.createElement('iframe'); f.id='txLibFrame'; f.className='tx-lib'; f.title='ספריית תוכניות טרום שיקום'; f.allow='clipboard-write'; f.src='trum/sifria.html?'+Date.now(); f.onload=()=>{try{f.contentWindow.focus();}catch(e){}}; $x('trumOverlay').appendChild(f); },
-  close(){ const f=$x('txLibFrame'); if(f){ f.remove(); $x('txLib').focus(); } },
+  open(sq){ if($x('txLibFrame'))return; const f=document.createElement('iframe'); f.id='txLibFrame'; f.className='tx-lib'; f.title='ספריית תוכניות טרום שיקום'; f.allow='clipboard-write'; f.src='trum/sifria.html?v='+Date.now()+(sq?'&q='+encodeURIComponent(sq):''); f.onload=()=>{try{f.contentWindow.focus();}catch(e){}}; $x('trumOverlay').appendChild(f); },
+  close(){ window.closeTrumPrograms(); },
   copied(ids){ const L=ids.map(id=>DATA.find(p=>p.id===id)).filter(Boolean); if(!L.length)return;
     try{ if(L.length===1) umTrack('העתקה: תוכנית טרום שיקום', { program: clean(L[0].name).slice(0,120), from: 'ספרייה' });
          else umTrack('העתקה: כמה תוכניות טרום שיקום', { count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
@@ -14012,7 +14009,7 @@ window.trumLib={
     if(typeof openWhatsAppSafely==='function') openWhatsAppSafely(text,false);
     trumGoHome(typeof WA_PASTE_HINT!=='undefined'?WA_PASTE_HINT:''); }
 };
-$x('txLib').onclick=()=>window.trumLib.open();
+
 
 window._trumDisclaimer=function(){
   let d=$x('tmDisc');
@@ -14041,7 +14038,8 @@ window.openTrumPrograms = function(sq){
   try { if (window.umami && typeof window.umami.track === 'function') window.umami.track('כלי: תוכניות טרום שיקום'); } catch (e) {}
   ov.scrollTop = 0;
   if (window._trumMReset) window._trumMReset(typeof sq === 'string' ? sq : '');
-  if (window._trumDisclaimer) window._trumDisclaimer();
+  /* מ-31.12.2026 הספרייה היא התצוגה היחידה. התצוגה הישנה (שאלות וכרטיסים) נשארת בקוד, מוסתרת */
+  window.trumLib.open(typeof sq === 'string' ? sq : '');
 };
 window.closeTrumPrograms = function(){
   var ov = document.getElementById('trumOverlay');
