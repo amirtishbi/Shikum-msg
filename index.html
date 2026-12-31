@@ -14005,6 +14005,7 @@ window.trumLib={
     try{ if(L.length===1) umTrack('העתקה: תוכנית טרום שיקום', { program: clean(L[0].name).slice(0,120), from: 'ספרייה' });
          else umTrack('העתקה: כמה תוכניות טרום שיקום', { count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
     trumGoHome(); },
+  answered(name,text){ try{ umTrack('טרום שיקום: תשובה לבירור', { program: name, answer: String(text).slice(0,300) }); }catch(err){} },
   mobile(){ return !(typeof isDesktopDevice==='function'&&isDesktopDevice()); },
   whatsapp(ids,text){ const L=ids.map(id=>DATA.find(p=>p.id===id)).filter(Boolean); if(!L.length)return;
     try{ umTrack(L.length===1?'וואטסאפ: תוכנית טרום שיקום':'וואטסאפ: כמה תוכניות טרום שיקום', L.length===1?{ program: clean(L[0].name).slice(0,120), from: 'ספרייה' }:{ count: L.length, programs: L.map(p=>clean(p.name)).join(' | ').slice(0,200), from: 'ספרייה' }); }catch(err){}
