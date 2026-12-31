@@ -185,7 +185,21 @@
    "url": "https://www.shikumil.org.il/",
    "id": "p12",
    "short": "אבחון וטיפול שיקומי רקנאטי",
-   "place": "6 ערים"
+   "place": "6 ערים",
+   "links": [
+    {
+     "n": "מכון רקנאטי",
+     "u": "https://www.shikumil.org.il/"
+    },
+    {
+     "n": "מכון משאבים",
+     "u": "https://mashabim4u.co.il/"
+    },
+    {
+     "n": "היחידה הנוירופסיכולוגית",
+     "u": "https://shikumta.com/"
+    }
+   ]
   },
   {
    "category": "מחלימים מסרטן",
