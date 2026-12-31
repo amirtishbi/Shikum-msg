@@ -11158,8 +11158,8 @@ function dashboardTileClick(filterId, tileEl) {
     /* אזור הפעלה = כל שטח ה"פרח": מהמרכז עד מעבר לעיגולים. כל עוד העכבר בתוך המעגל — פתוח;
        נסגר (אחרי 200ms) רק כשהעכבר יוצא מהמעגל כולו, כך שהוא לא נסגר בדרך אל עיגול. */
     var HIT_RADIUS = R + 50, HIT_SQ = HIT_RADIUS * HIT_RADIUS;
-    /* גודל הפרח על המסך: הצלחת ממלאת 92% מגובה החלון (או מרוחבו, אם הוא צר יותר). 1 = הגודל המקורי, וזה המינימום */
-    function flowerScale() { return Math.max(1, Math.min(window.innerWidth, window.innerHeight) * 0.92 / (2 * (R + 82))); }
+    /* גודל הפרח על המסך: הצלחת ממלאת 60% מגובה החלון (או מרוחבו, אם הוא צר יותר). 1 = הגודל המקורי, וזה המינימום */
+    function flowerScale() { return Math.max(1, Math.min(window.innerWidth, window.innerHeight) * 0.598 / (2 * (R + 82))); }
     document.querySelectorAll('.tile-wrap[data-radial]').forEach(function (wrap) {
       var timer = null, moveHandler = null, scrollHandler = null, cx = 0, cy = 0;
       /* המרכז מחושב פעם אחת בפתיחה (ומתעדכן רק בגלילה) — כדי לא להכריח חישוב פריסה בכל תזוזת עכבר */
